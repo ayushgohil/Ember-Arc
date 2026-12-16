@@ -40,7 +40,7 @@ Data flows one way. The database emits streams, providers combine them into read
 
 Drift tables, all in `lib/data/database.dart`:
 
-- `Habits`: name, icon key, colour, task type, schedule, goal, reminders, timer session length, limit mode, link and more
+- `Habits`: name, optional category, icon key, colour, task type, schedule, goal, reminders, timer session length, limit mode, link and more
 - `Completions`: one row per habit per day, holding an amount (taps, or seconds for timed habits)
 - `DayNotes`: the journal note for a day
 - `ActiveTimers`: a running or paused timer, stored as banked seconds plus a start time so it survives the app closing
@@ -49,6 +49,12 @@ Drift tables, all in `lib/data/database.dart`:
 The generated `*.g.dart` files are not committed. Run `dart run build_runner build --delete-conflicting-outputs` after changing a table.
 
 **Changing the schema:** raise `schemaVersion`, add a step to the migration that keeps existing data (usually `m.addColumn`), and test it. Old backups must still restore (see `lib/data/backup.dart`).
+
+## Dashboard
+
+Schema 14 adds a category label to each habit. Older rows and JSON backups default to an empty label. The dashboard groups labels without regard to case or extra spaces, using the first spelling in saved order. Unassigned habits appear last when grouping is enabled.
+
+`lib/ui/home/dashboard.dart` derives the visible habits from the selected day. The status counts reflect the selected category. Off days are separate from scheduled habits. The daily progress bar and completion celebration use every due habit on that date. Changing dates resets the filters. Only the grouping and Up Next display preferences persist between launches.
 
 ## Days, schedules and streaks
 

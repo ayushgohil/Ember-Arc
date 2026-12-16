@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/day.dart';
 import '../core/goals.dart';
+import '../core/habit_category.dart';
 import '../core/streak.dart';
 import '../health/health_writer.dart';
 import '../core/timer.dart';
@@ -311,7 +312,9 @@ class HabitActions {
     String linkUrl = '',
     bool writeToHealth = false,
     DateTime? endDate,
+    String category = '',
   }) => _db.insertHabit(HabitsCompanion.insert(
+    category: Value(categoryLabel(category)),
     name: name, iconKey: iconKey, colorValue: colorValue, healthMetric: Value(healthMetric),
     unitLabel: Value(unitLabel), stepSize: Value(stepSize), extraReminders: Value(extraReminders), sessionSeconds: Value(sessionSeconds), limitMode: Value(limitMode), linkUrl: Value(linkUrl), writeToHealth: Value(writeToHealth),
     createdAt: startDate == null ? const Value.absent() : Value(startDate),
@@ -341,9 +344,11 @@ class HabitActions {
     String linkUrl = '',
     bool writeToHealth = false,
     DateTime? endDate,
+    String? category,
   }) async {
     final before = await (_db.select(_db.habits)..where((h) => h.id.equals(id))).getSingleOrNull();
     await _db.updateHabit(id, HabitsCompanion(
+    category: category == null ? const Value.absent() : Value(categoryLabel(category)),
     name: Value(name), iconKey: Value(iconKey), colorValue: Value(colorValue), healthMetric: Value(healthMetric),
     unitLabel: Value(unitLabel), stepSize: Value(stepSize), extraReminders: Value(extraReminders), sessionSeconds: Value(sessionSeconds), limitMode: Value(limitMode), linkUrl: Value(linkUrl), writeToHealth: Value(writeToHealth),
     createdAt: startDate == null ? const Value.absent() : Value(startDate),

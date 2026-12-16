@@ -45,6 +45,8 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(habit.name, style: Theme.of(context).textTheme.titleLarge),
+                      if (habit.category.isNotEmpty)
+                        Text(habit.category, style: TextStyle(color: EmberColors.glow)),
                       Text(view.schedule.describe(), style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: EmberColors.textMuted)),
                     ],
                   ),

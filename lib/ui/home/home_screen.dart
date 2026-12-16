@@ -18,6 +18,8 @@ import '../common/text_dialogs.dart';
 import '../backup/backup_screen.dart';
 import '../library/habit_library_screen.dart';
 import '../timer/running_timers_banner.dart';
+import 'dashboard.dart';
+import 'dashboard_controls.dart';
 import 'habit_details_sheet.dart';
 import 'habit_tile.dart';
 
@@ -115,6 +117,8 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final viewsAsync = ref.watch(habitViewsProvider);
     final selectedDay = ref.watch(todayProvider);
+    final filter = ref.watch(dashboardFilterProvider);
+    final grouped = ref.watch(groupRingsProvider) ?? true;
     ref.listen<AsyncValue<List<HabitView>>>(habitViewsProvider, (previous, next) {
       final before = previous?.valueOrNull;
       final after = next.valueOrNull;
@@ -154,18 +158,37 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ];
                 }
+                final dashboard = Dashboard(views, selectedDay, filter);
                 return [
                   SliverToBoxAdapter(child: _GoldState(visible: _allDueDone(views, selectedDay))),
-                  SliverToBoxAdapter(
-                    child: _UpNext(
-                      views: views,
-                      day: selectedDay,
-                      onTap: (view) => _handleHabitTap(context, ref, view, selectedDay),
-                      onDetails: (view) => showHabitDetails(context, ref, view, selectedDay),
-                      onReorder: (ids) => ref.read(habitActionsProvider).reorder(ids),
+                  SliverToBoxAdapter(child: DashboardControls(dashboard: dashboard)),
+                  if (dashboard.visible.isEmpty)
+                    const SliverToBoxAdapter(child: NoMatchingHabits())
+                  else ...[
+                    SliverToBoxAdapter(
+                      child: _UpNext(
+                        views: dashboard.visible,
+                        day: selectedDay,
+                        onTap: (view) => _handleHabitTap(context, ref, view, selectedDay),
+                        onDetails: (view) => showHabitDetails(context, ref, view, selectedDay),
+                        onReorder: (ids) => ref.read(habitActionsProvider).reorder(ids),
+                      ),
                     ),
-                  ),
-                  _buildGrid(context, ref, views, selectedDay),
+                    if (grouped && dashboard.canGroup) ...[
+                      for (final key in dashboard.categories.keys)
+                        if (dashboard.groups.containsKey(key)) ...[
+                          SliverToBoxAdapter(
+                            child: _CategoryHeader(
+                              label: dashboard.categoryTitle(key),
+                              count: dashboard.groups[key]!.length,
+                            ),
+                          ),
+                          _buildGrid(context, ref, dashboard.groups[key]!, selectedDay),
+                          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                        ],
+                    ] else
+                      _buildGrid(context, ref, dashboard.visible, selectedDay),
+                  ],
                 ];
               },
               loading: () => const [SliverFillRemaining(hasScrollBody: false, child: Center(child: CircularProgressIndicator()))],
@@ -179,11 +202,11 @@ class HomeScreen extends ConsumerWidget {
   }
 
   Widget _buildGrid(BuildContext context, WidgetRef ref, List<HabitView> list, DateTime day) {
-    const columns = 3;
     const spacing = 14.0;
     const sidePadding = 20.0;
     return SliverLayoutBuilder(
       builder: (context, constraints) {
+        final columns = (constraints.crossAxisExtent / 120).floor().clamp(2, 6);
         final tileWidth = (constraints.crossAxisExtent - sidePadding * 2 - spacing * (columns - 1)) / columns;
         return SliverToBoxAdapter(
           child: Padding(
@@ -194,6 +217,7 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 for (final view in list)
                   SizedBox(
+                    key: ValueKey(view.habit.id),
                     width: tileWidth,
                     child: HabitTile(
                       name: view.habit.name,
@@ -215,6 +239,30 @@ class HomeScreen extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _CategoryHeader extends StatelessWidget {
+  const _CategoryHeader({required this.label, required this.count});
+  final String label;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 0, 22, 14),
+      child: Row(
+        children: [
+          Flexible(
+            child: Text(label, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          ),
+          const SizedBox(width: 8),
+          Text('$count', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: EmberColors.textMuted)),
+          const SizedBox(width: 12),
+          Expanded(child: Divider(color: EmberColors.track)),
+        ],
+      ),
     );
   }
 }
@@ -245,8 +293,13 @@ class _Header extends StatelessWidget {
             children: [
               Icon(Icons.local_fire_department_rounded, color: EmberColors.ember, size: 20),
               const SizedBox(width: 6),
-              Text('EMBER', style: textTheme.labelLarge?.copyWith(color: EmberColors.ember, letterSpacing: 3, fontWeight: FontWeight.w700)),
-              const Spacer(),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text('EMBER', style: textTheme.labelLarge?.copyWith(color: EmberColors.ember, letterSpacing: 3, fontWeight: FontWeight.w700)),
+                ),
+              ),
               IconButton(
                 tooltip: 'Daily note',
                 onPressed: onNote,
@@ -303,7 +356,32 @@ class _Header extends StatelessWidget {
           ),
           if (total > 0) ...[
             const SizedBox(height: 12),
-            Text('$done of $total due habits done', style: textTheme.bodyMedium?.copyWith(color: EmberColors.glow)),
+            Row(
+              children: [
+                Expanded(child: Text('$done of $total due habits done', style: textTheme.bodyMedium)),
+                const SizedBox(width: 10),
+                Text('${(100 * done / total).round()}%',
+                    style: textTheme.titleSmall?.copyWith(color: EmberColors.glow, fontWeight: FontWeight.w700)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(end: done / total),
+              duration: const Duration(milliseconds: 320),
+              curve: Curves.easeOutCubic,
+              builder: (_, value, __) => LinearProgressIndicator(
+                key: const Key('day-progress'),
+                value: value,
+                minHeight: 7,
+                borderRadius: BorderRadius.circular(6),
+                color: EmberColors.ember,
+                backgroundColor: EmberColors.track,
+                semanticsLabel: 'Due habits completed',
+              ),
+            ),
+          ] else if (views?.isNotEmpty ?? false) ...[
+            const SizedBox(height: 12),
+            Text('No habits due on this day', style: textTheme.bodyMedium?.copyWith(color: EmberColors.textMuted)),
           ],
         ],
       ),
@@ -338,7 +416,7 @@ class _GoldState extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('All sparks lit', style: TextStyle(color: Color(0xFFFFD36A), fontWeight: FontWeight.w800, fontSize: 16)),
-                        Text('Every habit due today is complete. Keep the glow going.', style: TextStyle(color: Color(0xFFFFE9B0))),
+                        Text('Every habit due on this day is complete.', style: TextStyle(color: Color(0xFFFFE9B0))),
                       ],
                     ),
                   ),
@@ -448,9 +526,12 @@ class _UpNextState extends ConsumerState<_UpNext> {
                 // pending-first display order never leaks into the saved order.
                 final itemIsPending = item.schedule.isDue(day) && !item.isDone;
                 bool isPending(HabitView v) => v.schedule.isDue(day) && !v.isDone;
+                // Preserve the slots of hidden categories, statuses and dates.
+                final active = ref.read(habitsProvider).valueOrNull;
+                if (active == null) return;
                 onReorder(
                   reorderWithinGroup(
-                    persisted: views.map((v) => v.habit.id).toList(),
+                    persisted: active.map((h) => h.id).toList(),
                     displayedAfterMove: moved.map((v) => v.habit.id).toList(),
                     group: {
                       for (final v in views)

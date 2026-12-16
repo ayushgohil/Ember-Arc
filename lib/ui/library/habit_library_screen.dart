@@ -57,7 +57,7 @@ class HabitLibraryScreen extends ConsumerWidget {
                     key: ValueKey(habit.id),
                     leading: const Icon(Icons.drag_handle),
                     title: Text(habit.name),
-                    subtitle: const Text('Drag to change dashboard order'),
+                    subtitle: Text(habit.category.isEmpty ? 'Drag to change dashboard order' : habit.category),
                   );
                 },
               ),

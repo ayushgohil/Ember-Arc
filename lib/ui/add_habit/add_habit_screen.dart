@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/day.dart';
+import '../../core/habit_category.dart';
 import '../../core/habit_icons.dart';
 import '../../core/health.dart';
 import '../../core/reminder_plan.dart';
@@ -29,6 +30,7 @@ class AddHabitScreen extends ConsumerStatefulWidget {
 
 class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   final _name = TextEditingController();
+  final _category = TextEditingController();
   final _target = TextEditingController(text: '1');
   final _duration = TextEditingController(text: '30');
   final _session = TextEditingController();
@@ -78,6 +80,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
     _startDate = startOfDay(h.createdAt);
     _endDate = h.endDate == null ? null : startOfDay(h.endDate!);
     _name.text = h.name;
+    _category.text = h.category;
     _target.text = h.dailyTarget.toString();
     _unit.text = h.unitLabel;
     _link.text = h.linkUrl;
@@ -106,6 +109,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   @override
   void dispose() {
     _name.dispose();
+    _category.dispose();
     _target.dispose();
     _duration.dispose();
     _session.dispose();
@@ -315,6 +319,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   }
 
   List<(IconData, String)> _summaryChips(BuildContext context) => [
+        if (_category.text.trim().isNotEmpty) (Icons.folder_outlined, categoryLabel(_category.text)),
         (Icons.flag_rounded, _goalText()),
         (Icons.repeat_rounded, _scheduleValue.describe()),
         if (dayKey(_startDate) != currentDayKey()) (Icons.event_rounded, 'Starts ${DateFormat('d MMM').format(_startDate)}'),
@@ -413,6 +418,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       final existing = ref.read(habitsProvider).valueOrNull?.length ?? 0;
       savedHabitId = await actions.add(
         name: name,
+        category: _category.text,
         iconKey: _icon,
         colorValue: _color.toARGB32(),
         schedule: schedule,
@@ -443,6 +449,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       await actions.edit(
         id: widget.habit!.id,
         name: name,
+        category: _category.text,
         iconKey: _icon,
         colorValue: _color.toARGB32(),
         schedule: schedule,
@@ -606,6 +613,11 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
 
   List<Widget> _basicsStep(BuildContext context) {
     final editing = widget.habit != null;
+    final habits = ref.watch(allHabitsProvider).valueOrNull;
+    final categories = categoryNames([
+      if (habits != null) for (final h in habits) h.category,
+      'Health', 'Learning', 'Work', 'Personal',
+    ]).values.toList();
     return [
       const SizedBox(height: 16),
       TextField(
@@ -644,6 +656,44 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
           ),
         ),
       ],
+      const SizedBox(height: 20),
+      TextField(
+        key: const Key('habit-category'),
+        controller: _category,
+        textCapitalization: TextCapitalization.words,
+        maxLength: 32,
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          labelText: 'Category (optional)',
+          hintText: 'Choose below or type a new category',
+          prefixIcon: const Icon(Icons.folder_outlined),
+          counterText: '',
+          suffixIcon: _category.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'Clear category',
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () => setState(_category.clear),
+                ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      SizedBox(
+        height: 48,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: categories.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          itemBuilder: (context, i) {
+            final label = categories[i];
+            return ChoiceChip(
+              label: Text(label),
+              selected: categoryKey(_category.text) == categoryKey(label),
+              onSelected: (selected) => setState(() => _category.text = selected ? label : ''),
+            );
+          },
+        ),
+      ),
       const _Label('Icon'),
       IconPicker(selected: _icon, color: _color, onChanged: (key) => setState(() => _icon = key)),
       const _Label('Colour'),
