@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import '../core/day.dart';
 import '../core/goals.dart';
+import '../core/health.dart';
 import '../core/streak.dart';
 import 'database.dart';
 import 'providers.dart';
@@ -36,9 +38,34 @@ Future<String> exportBackupJson(AppDatabase db, {DateTime? now}) async {
   return const JsonEncoder.withIndent('  ').convert(data);
 }
 
-/// Replaces all data with the contents of a backup made by [exportBackupJson].
-/// Nothing is changed if the file is invalid.
-Future<RestoreSummary> restoreBackupJson(AppDatabase db, String source) async {
+/// The exact data shown for confirmation. Parsing never writes to the database.
+class BackupPreview {
+  BackupPreview._(this._habits, this._completions, this._notes, this._goals);
+
+  final List<Habit> _habits;
+  final List<Completion> _completions;
+  final List<DayNote> _notes;
+  final List<HabitGoal> _goals;
+
+  int get habits => _habits.length;
+  int get days => _completions.length;
+  int get notes => _notes.length;
+
+  Future<RestoreSummary> restore(AppDatabase db) async {
+    await db.replaceAllData(
+      habitRows: _habits,
+      completionRows: _completions,
+      noteRows: _notes,
+      goalRows: _goals,
+    );
+    return RestoreSummary(habits: habits, days: days);
+  }
+}
+
+Future<RestoreSummary> restoreBackupJson(AppDatabase db, String source) async =>
+    previewBackupJson(source).restore(db);
+
+BackupPreview previewBackupJson(String source) {
   final Object? decoded;
   try {
     decoded = jsonDecode(source);
@@ -56,7 +83,8 @@ Future<RestoreSummary> restoreBackupJson(AppDatabase db, String source) async {
 
   List<T> rows<T>(String key, T Function(Map<String, dynamic>) parse) {
     final list = root[key];
-    if (list == null) return <T>[];
+    // Older files may have no goal history. Recreate it from the habits.
+    if (key == 'habitGoals' && !root.containsKey(key)) return <T>[];
     if (list is! List) throw BackupException('The backup is damaged ($key).');
     return [
       for (final item in list)
@@ -86,13 +114,37 @@ Future<RestoreSummary> restoreBackupJson(AppDatabase db, String source) async {
     throw BackupException('The backup is damaged (habits do not match their history).');
   }
 
-  await db.replaceAllData(
-    habitRows: habitRows,
-    completionRows: completionRows,
-    noteRows: noteRows,
-    goalRows: goalRows,
-  );
-  return RestoreSummary(habits: habitRows.length, days: completionRows.length);
+  if (habitRows.isEmpty && noteRows.isEmpty) {
+    throw BackupException('This backup is empty. Your data has not been changed.');
+  }
+
+  bool validDay(String key) {
+    final parsed = DateTime.tryParse(key);
+    return parsed != null && dayKey(parsed) == key;
+  }
+
+  bool invalidSchedule(int type) => type < 0 || type >= ScheduleType.values.length;
+  bool invalidTime(int hour, int minute) => hour < 0 || hour > 23 || minute < 0 || minute > 59;
+  if (habitRows.any((h) =>
+          h.name.trim().isEmpty || h.name.length > 60 || h.stepSize < 1 ||
+          h.healthMetric < 0 || h.healthMetric >= HealthMetric.values.length ||
+          h.intervalDays < 1 || targetForHabit(h) < 1 ||
+          invalidTime(h.reminderHour, h.reminderMinute) ||
+          invalidTime(h.partialNudgeHour, h.partialNudgeMinute) ||
+          h.taskType < 0 || h.taskType >= HabitTaskType.values.length ||
+          invalidSchedule(h.scheduleType) || hasEndedBefore(h.endDate, h.createdAt)) ||
+      completionRows.any((c) => !validDay(c.day) || c.amount < 0) ||
+      noteRows.any((n) => !validDay(n.day)) ||
+      goalRows.any((g) => !validDay(g.effectiveFrom) || invalidSchedule(g.scheduleType) ||
+          g.target < 1 || g.intervalDays < 1) ||
+      {for (final c in completionRows) c.id}.length != completionRows.length ||
+      {for (final g in goalRows) g.id}.length != goalRows.length ||
+      {for (final c in completionRows) (c.habitId, c.day)}.length != completionRows.length ||
+      {for (final g in goalRows) (g.habitId, g.effectiveFrom)}.length != goalRows.length ||
+      {for (final n in noteRows) n.day}.length != noteRows.length) {
+    throw BackupException('The backup contains invalid or duplicate entries.');
+  }
+  return BackupPreview._(habitRows, completionRows, noteRows, goalRows);
 }
 
 String _csv(String value) =>
@@ -121,7 +173,7 @@ Future<String> exportHistoryCsv(AppDatabase db) async {
       c.amount,
       timed ? 'seconds' : 'times',
       goal,
-      c.amount >= goal ? 'yes' : 'no',
+      meetsGoal(c.amount, goal, limit: habit.limitMode) ? 'yes' : 'no',
     ].join(','));
   }
   return out.toString();

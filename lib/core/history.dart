@@ -4,6 +4,7 @@
 library;
 
 import 'day.dart';
+import 'goals.dart';
 import 'streak.dart';
 
 /// How a single day looks on the habit calendar.
@@ -47,12 +48,14 @@ DayState dayStateFor({
   required DateTime day,
   required DateTime today,
   required DateTime start,
+  bool limit = false,
 }) {
   final d = startOfDay(day);
   final t = startOfDay(today);
   if (d.isBefore(startOfDay(start))) return DayState.beforeStart;
   if (d.isAfter(t)) return DayState.future;
-  if (target > 0 && amount >= target) return DayState.done;
+  if (target > 0 && meetsGoal(amount, target, limit: limit)) return DayState.done;
+  if (limit) return DayState.missed;
   if (amount > 0) return DayState.partial;
 
   final judgedPerDay = schedule.type == ScheduleType.daily ||

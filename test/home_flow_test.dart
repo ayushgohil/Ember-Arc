@@ -24,6 +24,7 @@ Future<AppDatabase> startApp(
   WidgetTester tester, {
   bool withHabit = false,
   bool timed = false,
+  Future<void> Function(AppDatabase)? seed,
 }) async {
   // A typical phone: 411 x 800 logical pixels.
   tester.view.devicePixelRatio = 1;
@@ -31,6 +32,7 @@ Future<AppDatabase> startApp(
   addTearDown(tester.view.reset);
 
   final db = AppDatabase.forTesting(NativeDatabase.memory());
+  if (seed != null) await tester.runAsync(() => seed(db));
   if (withHabit) {
     await tester.runAsync(
       () => db.insertHabit(
@@ -70,6 +72,34 @@ Future<void> openMenu(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('ended habits move out of reorder and open their saved history',
+      timeout: const Timeout(Duration(seconds: 45)), (tester) async {
+    final today = currentDay();
+    final last = addDays(today, -2);
+    final db = await startApp(tester, seed: (db) async {
+      final id = await db.insertHabit(HabitsCompanion.insert(
+        name: 'December reading', iconKey: 'book', colorValue: 0xFFFF6B2C,
+        createdAt: Value(addDays(today, -9)), endDate: Value(last),
+      ));
+      await db.setCompletion(habitId: id, day: dayKey(last), amount: 1);
+      await db.insertHabit(HabitsCompanion.insert(
+        name: 'Still active', iconKey: 'book', colorValue: 0xFFFF6B2C,
+        createdAt: Value(today), endDate: Value(today),
+      ));
+    });
+    await tester.tap(find.byTooltip('Habit library'));
+    await settle(tester);
+    expect(find.text('December reading'), findsNothing);
+    expect(find.text('Still active'), findsOneWidget);
+    await tester.tap(find.text('Ended'));
+    await settle(tester);
+    await tester.tap(find.text('December reading'));
+    await settle(tester);
+    expect(find.text('1 done'), findsOneWidget);
+    expect(find.byKey(Key('day-${dayKey(last)}')), findsOneWidget);
+    await shutDown(tester, db);
+  });
+
   testWidgets('create a habit, open its menu, pause it and resume it', (
     tester,
   ) async {

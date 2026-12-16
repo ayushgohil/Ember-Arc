@@ -45,7 +45,7 @@ class HealthSync {
         final first = startOfDay(habit.createdAt);
         for (var i = days - 1; i >= 0; i--) {
           final day = addDays(today, -i);
-          if (day.isBefore(first)) continue;
+          if (day.isBefore(first) || hasEndedBefore(habit.endDate, day)) continue;
           final value = await _source.amountForDay(metric, day);
           if (value == null) continue;
           final key = dayKey(day);

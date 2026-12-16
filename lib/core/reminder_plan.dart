@@ -5,8 +5,7 @@ library;
 import 'day.dart';
 import 'streak.dart';
 
-/// How many days ahead reminders are scheduled. They are topped up every time
-/// the app opens or something changes.
+/// The foreground schedules this many days. Android renews the window daily.
 const reminderHorizonDays = 10;
 
 /// Which of a day's reminders this is: the main one, the second "nudge", or
@@ -88,6 +87,18 @@ List<PlannedReminder> planReminders({
   }
   return out;
 }
+
+/// A background pass only fills gaps after today. A missing alarm today may
+/// have been deliberately cancelled by a completion or a notification action.
+Iterable<PlannedReminder> remindersToRenew(
+  int habitId,
+  DateTime now,
+  Iterable<PlannedReminder> plan,
+  Set<int> pending,
+) =>
+    plan.where((r) =>
+        startOfDay(r.when).isAfter(startOfDay(now)) &&
+        !pending.contains(reminderNotificationId(habitId, r.when, slot: r.slot)));
 
 /// Notification ids for dated reminders: one block of 1000 per habit, six ids
 /// (see the slots above) for each day of a 160-day cycle. Kept well away from

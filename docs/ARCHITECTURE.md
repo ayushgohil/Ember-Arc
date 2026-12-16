@@ -61,6 +61,12 @@ The generated `*.g.dart` files are not committed. Run `dart run build_runner bui
 
 `TimerState` in `lib/core/timer.dart` stores banked seconds and when it last started running, so the elapsed time is always recomputed from the clock. `SessionPlan` splits a goal into sessions, and `timerShares` divides a timer that crosses a day change between the days it ran on. Notifications for session ends and the goal are scheduled in `habit_notification_service.dart`.
 
+## Reminder renewal
+
+Ember schedules ten days of dated reminders in the foreground. When a habit has reminders enabled, Android job 2101 renews the window about once a day. It persists across reboot. The headless Dart entry point in `lib/main.dart` reads active habits and fills missing future slots without replacing today's notifications or timer alerts. Android can defer the job. Opening Ember still rebuilds the schedule.
+
+To check on a device, enable a daily reminder, close the activity and run `adb shell cmd jobscheduler run -f com.nextlyr.ember 2101` on the following day. Check that the last scheduled day advances and repeated runs do not duplicate notifications. Disable all reminders and check that the job disappears from `adb shell dumpsys jobscheduler`.
+
 ## Home-screen widgets
 
 Android widgets can only show pictures, so the cards are drawn in Dart:

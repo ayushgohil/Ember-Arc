@@ -10,6 +10,7 @@ void main() {
     DateTime? now,
     Schedule schedule = const Schedule(),
     DateTime? startDate,
+    DateTime? endDate,
     bool nudge = false,
     bool done = false,
     int days = 3,
@@ -18,6 +19,7 @@ void main() {
         now: now ?? morning,
         schedule: schedule,
         startDate: startDate ?? start,
+        endDate: endDate,
         hour: 20,
         minute: 0,
         nudgeEnabled: nudge,
@@ -74,6 +76,28 @@ void main() {
   test('nothing is planned before a future start date', () {
     final reminders = plan(startDate: DateTime(2026, 11, 22), days: 4);
     expect(reminders.map((r) => r.when.day), [22, 23]);
+  });
+
+  test('renewal fills only future gaps and extends the original window', () {
+    final original = plan(days: reminderHorizonDays, nudge: true);
+    int id(PlannedReminder r) => reminderNotificationId(7, r.when, slot: r.slot);
+    final pending = original.map(id).toSet();
+    final now = DateTime(2026, 11, 26, 9);
+    final next = plan(now: now, days: reminderHorizonDays, nudge: true);
+    pending.remove(id(next.first)); // A cancelled reminder today.
+    pending.remove(id(next[3])); // Tomorrow's missing nudge.
+    final topUp = remindersToRenew(7, now, next, pending).toList();
+    expect(topUp, hasLength(13));
+    expect(topUp.first.when, DateTime(2026, 11, 27, 21, 30));
+    expect(topUp.last.when, DateTime(2026, 12, 5, 21, 30));
+    pending.addAll(topUp.map(id));
+    expect(remindersToRenew(7, now, next, pending), isEmpty);
+  });
+
+  test('a renewal respects the inclusive end date after a long absence', () {
+    final now = DateTime(2026, 12, 3, 9);
+    final next = plan(now: now, endDate: DateTime(2026, 12, 4));
+    expect(remindersToRenew(7, now, next, {}).single.when, DateTime(2026, 12, 4, 20));
   });
 
   test('notification ids stay in the habit block and never repeat inside the horizon', () {

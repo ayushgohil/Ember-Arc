@@ -108,6 +108,23 @@ void main() {
     expect(await amountOn(id, today), 0);
   });
 
+  test('skips paused habits and stops after the inclusive end date', () async {
+    final paused = await stepsHabit();
+    await db.pauseHabit(paused);
+    final ended = await stepsHabit();
+    final last = addDays(today, -1);
+    await db.updateHabit(ended, HabitsCompanion(endDate: Value(last)));
+    final health = FakeHealth({'steps:${dayKey(last)}': 900, 'steps:${dayKey(today)}': 2000});
+    expect(await HealthSync(db, health).syncNow(days: 2, now: today), 1);
+    expect(health.reads, 1);
+    expect(await amountOn(ended, last), 900);
+    expect(await amountOn(ended, today), 0);
+    expect(await amountOn(paused, last), 0);
+    await db.resumeHabit(paused);
+    expect(await HealthSync(db, health).syncNow(days: 1, now: today), 1);
+    expect(await amountOn(paused, today), 2000);
+  });
+
   test('sleep habits store seconds', () async {
     final id = await db.insertHabit(
       HabitsCompanion.insert(

@@ -16,7 +16,7 @@ Future<void> settle(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<AppDatabase> startApp(WidgetTester tester, {bool timed = false}) async {
+Future<AppDatabase> startApp(WidgetTester tester, {bool timed = false, bool quantity = false}) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(411, 900);
   addTearDown(tester.view.reset);
@@ -28,6 +28,9 @@ Future<AppDatabase> startApp(WidgetTester tester, {bool timed = false}) async {
         name: 'DSA learning',
         iconKey: 'code',
         colorValue: 0xFFFF6B2C,
+        dailyTarget: Value(quantity ? 500 : 1),
+        stepSize: Value(quantity ? 250 : 1),
+        unitLabel: Value(quantity ? 'ml' : ''),
         taskType: Value(
           timed ? HabitTaskType.timed.index : HabitTaskType.normal.index,
         ),
@@ -59,6 +62,23 @@ Future<void> openStats(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('calendar taps use the configured quantity step and reset after completion',
+      timeout: const Timeout(Duration(seconds: 45)), (tester) async {
+    final db = await startApp(tester, quantity: true);
+    final habit = (await tester.runAsync(() => db.select(db.habits).getSingle()))!;
+    await openStats(tester);
+    final key = currentDayKey();
+    final cell = find.byKey(Key('day-$key'));
+    for (final expected in [250, 500, 0]) {
+      await tester.ensureVisible(cell);
+      await tester.pumpAndSettle();
+      await tester.tap(cell);
+      await settle(tester);
+      expect(await tester.runAsync(() => db.loggedAmount(habit.id, key)), expected);
+    }
+    await shutDown(tester, db);
+  });
+
   testWidgets('open stats, log today on the calendar, undo it, switch charts', (
     tester,
   ) async {

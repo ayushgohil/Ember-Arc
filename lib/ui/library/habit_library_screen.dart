@@ -1,9 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
+import '../../core/day.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
 import '../../theme/ember_theme.dart';
+import '../add_habit/add_habit_screen.dart';
+import '../stats/habit_stats_screen.dart';
 
 class HabitLibraryScreen extends ConsumerWidget {
   const HabitLibraryScreen({super.key});
@@ -12,18 +16,26 @@ class HabitLibraryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final paused = ref.watch(pausedHabitsProvider);
     final archived = ref.watch(archivedHabitsProvider);
-    final active = ref.watch(habitsProvider);
+    ref.watch(dayStartProvider);
+    final today = currentDay();
+    final available = ref.watch(habitsProvider);
+    bool ended(Habit h) => hasEndedBefore(h.endDate, today);
+    final active = available.whenData((rows) => rows.where((h) => !ended(h)).toList());
+    final finished = available.whenData((rows) => rows.where(ended).toList()
+      ..sort((a, b) => b.endDate!.compareTo(a.endDate!)));
     final actions = ref.read(habitActionsProvider);
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Habit library'),
           bottom: const TabBar(
+            labelPadding: EdgeInsets.symmetric(horizontal: 4),
             tabs: [
               Tab(text: 'Reorder'),
               Tab(text: 'Paused'),
               Tab(text: 'Archived'),
+              Tab(text: 'Ended'),
             ],
           ),
         ),
@@ -65,6 +77,33 @@ class HabitLibraryScreen extends ConsumerWidget {
               actionLabel: 'Restore',
               icon: Icons.unarchive_outlined,
               onAction: actions.restore,
+            ),
+            finished.when(
+              data: (items) => items.isEmpty
+                  ? const Center(child: Text('No ended habits'))
+                  : ListView.builder(
+                      itemCount: items.length,
+                      itemBuilder: (context, index) {
+                        final habit = items[index];
+                        return ListTile(
+                          leading: const Icon(Icons.history_rounded),
+                          title: Text(habit.name),
+                          subtitle: Text('Ended ${DateFormat.yMMMd().format(habit.endDate!)}'),
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                            builder: (_) => HabitStatsScreen(habitId: habit.id),
+                          )),
+                          trailing: IconButton(
+                            tooltip: 'Edit habit',
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => AddHabitScreen(habit: habit),
+                            )),
+                          ),
+                        );
+                      },
+                    ),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => Center(child: Text('Could not load habits: $e')),
             ),
           ],
         ),

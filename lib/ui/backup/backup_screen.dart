@@ -71,25 +71,35 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         final picked = await FilePicker.pickFiles();
         if (picked.isEmpty) return;
         final bytes = await picked.first.readAsBytes();
-        final text = utf8.decode(bytes, allowMalformed: true);
+        final BackupPreview preview;
+        try {
+          preview = previewBackupJson(utf8.decode(bytes));
+        } on FormatException {
+          throw BackupException('This file is not a valid backup.');
+        }
         if (!mounted) return;
         final ok = await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
             title: const Text('Replace everything?'),
-            content: const Text('All habits and history in Ember now will be replaced by what is in this backup. This cannot be undone.'),
+            content: Text(
+              'This backup contains ${preview.habits} habits, ${preview.days} logged days '
+              'and ${preview.notes} notes.\n\n'
+              'It will replace your habits, history and notes and clear active timers. '
+              'This cannot be undone.',
+            ),
             actions: [
               TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
               FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('Replace')),
             ],
           ),
         );
-        if (ok != true) return;
+        if (ok != true || !mounted) return;
 
         final db = ref.read(databaseProvider);
         final service = HabitNotificationService.instance;
         final before = await db.select(db.habits).get();
-        final summary = await restoreBackupJson(db, text);
+        final summary = await preview.restore(db);
         // Reminders and timer notifications belong to the old data.
         for (final habit in before) {
           await service.cancelHabit(habit.id);
