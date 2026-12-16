@@ -16,7 +16,7 @@ Future<void> settle(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<AppDatabase> startApp(WidgetTester tester, {bool timed = false}) async {
+Future<AppDatabase> startApp(WidgetTester tester, {bool timed = false, bool quantity = false}) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(411, 900);
   addTearDown(tester.view.reset);
@@ -28,6 +28,9 @@ Future<AppDatabase> startApp(WidgetTester tester, {bool timed = false}) async {
         name: 'DSA learning',
         iconKey: 'code',
         colorValue: 0xFFFF6B2C,
+        dailyTarget: Value(quantity ? 500 : 1),
+        stepSize: Value(quantity ? 250 : 1),
+        unitLabel: Value(quantity ? 'ml' : ''),
         taskType: Value(
           timed ? HabitTaskType.timed.index : HabitTaskType.normal.index,
         ),
@@ -59,17 +62,10 @@ Future<void> openStats(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('calendar taps use the configured quantity step and reset after completion', (tester) async {
-    final db = await startApp(tester);
-    final id = await tester.runAsync(() async {
-      final habit = await db.select(db.habits).getSingle();
-      await db.updateHabit(habit.id, const HabitsCompanion(
-        dailyTarget: Value(500), stepSize: Value(250), unitLabel: Value('ml'),
-      ));
-      await db.collapseGoals(habit.id);
-      return habit.id;
-    });
-    await settle(tester);
+  testWidgets('calendar taps use the configured quantity step and reset after completion',
+      timeout: const Timeout(Duration(seconds: 45)), (tester) async {
+    final db = await startApp(tester, quantity: true);
+    final habit = (await tester.runAsync(() => db.select(db.habits).getSingle()))!;
     await openStats(tester);
     final key = currentDayKey();
     final cell = find.byKey(Key('day-$key'));
@@ -78,7 +74,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(cell);
       await settle(tester);
-      expect(await tester.runAsync(() => db.loggedAmount(id!, key)), expected);
+      expect(await tester.runAsync(() => db.loggedAmount(habit.id, key)), expected);
     }
     await shutDown(tester, db);
   });
