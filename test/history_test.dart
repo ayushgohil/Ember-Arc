@@ -66,6 +66,16 @@ void main() {
       expect(state(0, schedule: weekly), DayState.open);
     });
 
+    test('a timed limit counts zero and the exact boundary, never excess', () {
+      DayState limited(int used) => dayStateFor(
+            schedule: const Schedule(), amount: used, target: 600,
+            day: today, today: today, start: start, limit: true,
+          );
+      expect(limited(0), DayState.done);
+      expect(limited(600), DayState.done);
+      expect(limited(601), DayState.missed);
+    });
+
     test('a zero target is never done', () {
       expect(state(-1, amount: 5, target: 0), DayState.partial);
     });

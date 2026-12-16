@@ -300,7 +300,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Habits that are filled in from a health app and still in use.
   Future<List<Habit>> healthLinkedHabits() =>
-      (select(habits)..where((h) => h.healthMetric.isBiggerThanValue(0) & h.archivedAt.isNull())).get();
+      (select(habits)..where((h) => h.healthMetric.isBiggerThanValue(0) & h.archivedAt.isNull() & h.pausedAt.isNull())).get();
 
   /// What is logged for a habit on a day (`yyyy-MM-dd`); 0 if nothing.
   Future<int> loggedAmount(int habitId, String day) async {

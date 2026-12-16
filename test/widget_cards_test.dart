@@ -28,9 +28,26 @@ void main() {
 
   Future<CardHabit> card(int id) async {
     final view = (await loadViewsOn(db, today)).firstWhere((v) => v.habit.id == id);
-    final history = (await loadHistoriesOn(db, today)).firstWhere((h) => h.habit.id == id);
-    return buildCardHabit(view, history, today);
+    return buildCardHabit(view, view.history, today);
   }
+
+  test('the widget view and history share the same active habit snapshot', () async {
+    final id = await habit(target: 2);
+    await db.pauseHabit(await habit());
+    await habit(created: DateTime(2026, 11, 19));
+    final ended = await habit();
+    await db.updateHabit(ended, HabitsCompanion(endDate: Value(DateTime(2026, 11, 17))));
+    await db.setCompletion(habitId: id, day: '2026-11-18', amount: 1);
+    final first = (await loadViewsOn(db, today)).single;
+    expect(first.habit.id, id);
+    expect(first.history.amounts['2026-11-18'], first.countToday);
+    expect(first.history.doneDays, isEmpty);
+    await db.setCompletion(habitId: id, day: '2026-11-18', amount: 2);
+    final next = (await loadViewsOn(db, today)).single;
+    expect(next.isDone, isTrue);
+    expect(next.history.doneDays, contains('2026-11-18'));
+    expect(first.countToday, 1);
+  });
 
   test('the week card covers Monday to Sunday and leaves days ahead empty', () async {
     final id = await habit(target: 2);

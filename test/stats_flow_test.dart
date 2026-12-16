@@ -59,6 +59,30 @@ Future<void> openStats(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('calendar taps use the configured quantity step and reset after completion', (tester) async {
+    final db = await startApp(tester);
+    final id = await tester.runAsync(() async {
+      final habit = await db.select(db.habits).getSingle();
+      await db.updateHabit(habit.id, const HabitsCompanion(
+        dailyTarget: Value(500), stepSize: Value(250), unitLabel: Value('ml'),
+      ));
+      await db.collapseGoals(habit.id);
+      return habit.id;
+    });
+    await settle(tester);
+    await openStats(tester);
+    final key = currentDayKey();
+    final cell = find.byKey(Key('day-$key'));
+    for (final expected in [250, 500, 0]) {
+      await tester.ensureVisible(cell);
+      await tester.pumpAndSettle();
+      await tester.tap(cell);
+      await settle(tester);
+      expect(await tester.runAsync(() => db.loggedAmount(id!, key)), expected);
+    }
+    await shutDown(tester, db);
+  });
+
   testWidgets('open stats, log today on the calendar, undo it, switch charts', (
     tester,
   ) async {

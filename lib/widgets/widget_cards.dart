@@ -33,35 +33,37 @@ class WidgetCards {
 
   String? _last;
   bool _running = false;
-  bool _again = false;
+  Future<void> Function()? _pending;
 
   /// Redraws the cards for [day] if anything changed since the last time.
   /// Overlapping calls are folded into one more pass.
-  Future<void> sync(AppDatabase db, DateTime day, {Directory? folder, bool notifyWidgets = true}) async {
-    if (_running) {
-      _again = true;
-      return;
-    }
+  Future<void> sync(
+    AppDatabase db,
+    DateTime day, {
+    List<HabitView>? views,
+    Directory? folder,
+    bool notifyWidgets = true,
+  }) async {
+    _pending = () async => _pass(views ?? await loadViewsOn(db, day), day, folder, notifyWidgets);
+    if (_running) return;
     _running = true;
     try {
-      do {
-        _again = false;
-        await _pass(db, day, folder, notifyWidgets);
-      } while (_again);
-    } catch (error) {
-      debugPrint('Ember widget cards: $error');
+      while (_pending != null) {
+        final pass = _pending!;
+        _pending = null;
+        try {
+          await pass();
+        } catch (error) {
+          debugPrint('Ember widget cards: $error');
+        }
+      }
     } finally {
       _running = false;
     }
   }
 
-  Future<void> _pass(AppDatabase db, DateTime day, Directory? folder, bool notifyWidgets) async {
-    final views = await loadViewsOn(db, day);
-    final histories = {for (final h in await loadHistoriesOn(db, day)) h.habit.id: h};
-    final cards = [
-      for (final v in views)
-        if (histories[v.habit.id] != null) buildCardHabit(v, histories[v.habit.id]!, day),
-    ];
+  Future<void> _pass(List<HabitView> views, DateTime day, Directory? folder, bool notifyWidgets) async {
+    final cards = [for (final view in views) buildCardHabit(view, view.history, day)];
     final fingerprint = cards.map((c) => c.fingerprint).join('\n');
     if (fingerprint == _last) return;
 

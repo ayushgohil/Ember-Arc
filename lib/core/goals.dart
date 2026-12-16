@@ -6,6 +6,10 @@ library;
 import 'day.dart';
 import 'streak.dart';
 
+/// A limit includes the boundary. Other goals require at least the target.
+bool meetsGoal(int amount, int target, {required bool limit}) =>
+    limit ? amount <= target : amount >= target;
+
 /// The goal in force from [from] (a `yyyy-MM-dd` day key) until the next change.
 class GoalVersion {
   const GoalVersion({required this.from, required this.target, required this.schedule});
@@ -55,7 +59,7 @@ class GoalTimeline {
   /// Days whose logged amount reached that day's own goal.
   Set<String> doneDays(Map<String, int> amounts) => {
         for (final e in amounts.entries)
-          if (e.value >= targetOn(parseDayKey(e.key))) e.key,
+          if (meetsGoal(e.value, targetOn(parseDayKey(e.key)), limit: false)) e.key,
       };
 
   /// For a limit habit ("stay under 30 minutes"): every day from [from]
@@ -68,7 +72,7 @@ class GoalTimeline {
     final last = startOfDay(through);
     for (var i = 0; !day.isAfter(last) && i < 4000; i++, day = addDays(day, 1)) {
       final key = dayKey(day);
-      if ((amounts[key] ?? 0) <= targetOn(day)) days.add(key);
+      if (meetsGoal(amounts[key] ?? 0, targetOn(day), limit: true)) days.add(key);
     }
     return days;
   }

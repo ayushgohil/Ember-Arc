@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -12,6 +13,11 @@ import '../core/timer.dart';
 import '../data/database.dart';
 import '../data/day_start.dart';
 import '../data/providers.dart' show scheduleForHabit;
+
+const reminderRefreshChannel = MethodChannel('com.nextlyr.ember/reminder_refresh');
+
+bool needsReminder(Habit h, DateTime now) =>
+    h.reminderEnabled && h.archivedAt == null && h.pausedAt == null && !hasEndedBefore(h.endDate, now);
 
 class HabitNotificationService {
   HabitNotificationService._();
@@ -63,6 +69,10 @@ class HabitNotificationService {
   /// Schedules every habit's reminders. [doneToday] are the habits already
   /// finished today, which get no reminder for the rest of the day.
   Future<void> syncAll(List<Habit> habits, {Set<int> doneToday = const {}}) async {
+    final now = DateTime.now();
+    await _safely(() => reminderRefreshChannel.invokeMethod<void>(
+          'setEnabled', habits.any((h) => needsReminder(h, now)),
+        ));
     for (final habit in habits) {
       await syncHabit(habit, doneToday: doneToday.contains(habit.id));
     }
@@ -74,10 +84,31 @@ class HabitNotificationService {
   Future<void> _syncHabit(Habit habit, bool doneToday) async {
     await initialize();
     await _cancelHabit(habit.id);
-    if (!habit.reminderEnabled || habit.archivedAt != null || habit.pausedAt != null) return;
+    final now = DateTime.now();
+    if (!needsReminder(habit, now)) return;
+    for (final reminder in _plan(habit, now, doneToday)) {
+      await _schedule(habit: habit, reminder: reminder);
+    }
+  }
 
-    final plan = planReminders(
-      now: DateTime.now(),
+  /// Runs in a headless Flutter engine. Never clear pending alarms here.
+  Future<void> renewReminders(List<Habit> habits) async {
+    final now = DateTime.now();
+    final enabled = habits.where((h) => needsReminder(h, now));
+    if (enabled.isEmpty) return;
+    await initialize();
+    final pending = {for (final r in await _plugin.pendingNotificationRequests()) r.id};
+    for (final habit in enabled) {
+      final plan = _plan(habit, now, true);
+      for (final reminder in remindersToRenew(habit.id, now, plan, pending)) {
+        await _schedule(habit: habit, reminder: reminder);
+      }
+    }
+  }
+
+  List<PlannedReminder> _plan(Habit habit, DateTime now, bool doneToday) {
+    return planReminders(
+      now: now,
       schedule: scheduleForHabit(habit),
       startDate: habit.createdAt,
       endDate: habit.endDate,
@@ -89,9 +120,6 @@ class HabitNotificationService {
       doneToday: doneToday,
       extraTimes: parseExtraReminders(habit.extraReminders),
     );
-    for (final reminder in plan) {
-      await _schedule(habit: habit, reminder: reminder);
-    }
   }
 
   Future<void> _schedule({required Habit habit, required PlannedReminder reminder}) async {

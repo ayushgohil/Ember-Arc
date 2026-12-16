@@ -24,7 +24,7 @@ class HabitStatsScreen extends ConsumerStatefulWidget {
 }
 
 class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
-  late DateTime _month = DateTime(currentDay().year, currentDay().month);
+  DateTime? _month;
   _Range _range = _Range.week;
 
   @override
@@ -38,7 +38,8 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
     }
     final habit = history.habit;
     final color = Color(habit.colorValue);
-    final today = currentDay();
+    final now = currentDay();
+    final today = hasEndedBefore(habit.endDate, now) ? startOfDay(habit.endDate!) : now;
 
     return Scaffold(
       appBar: AppBar(
@@ -57,7 +58,7 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
           const SizedBox(height: 24),
           _CalendarCard(
             history: history,
-            month: _month,
+            month: _month ?? DateTime(today.year, today.month),
             today: today,
             color: color,
             onMonthChanged: (m) => setState(() => _month = m),
@@ -100,7 +101,7 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
       );
     } else {
       final done = current >= history.targetOn(day);
-      await actions.setDayAmount(history.habit.id, day, done ? 0 : current + 1);
+      await actions.setDayAmount(history.habit.id, day, done ? 0 : current + history.habit.stepSize);
     }
   }
 }
@@ -242,8 +243,9 @@ class _CalendarCard extends StatelessWidget {
                               day: day,
                               today: today,
                               start: start,
+                              limit: history.habit.limitMode,
                             ),
-                            isToday: day == today,
+                            isToday: day == currentDay(),
                             color: color,
                             onTap: () => onDayTap(day),
                           ),
@@ -350,8 +352,10 @@ class _ChartCard extends StatelessWidget {
       case _Range.week:
       case _Range.month:
         final n = range == _Range.week ? 7 : 30;
-        values = dailyProgress(amounts: history.amounts, targetOf: history.targetOn, end: today, days: n);
         final dates = [for (var i = n - 1; i >= 0; i--) addDays(today, -i)];
+        values = history.habit.limitMode
+            ? [for (final d in dates) history.doneDays.contains(dayKey(d)) ? 1.0 : 0.0]
+            : dailyProgress(amounts: history.amounts, targetOf: history.targetOn, end: today, days: n);
         labels = [
           for (final d in dates) range == _Range.week ? DateFormat('E').format(d) : '${d.day}',
         ];

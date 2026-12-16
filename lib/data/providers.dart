@@ -42,16 +42,16 @@ final completionsProvider =StreamProvider<List<Completion>>((ref) => ref.watch(d
 
 class HabitView {
   const HabitView({
-    required this.habit,
+    required this.history,
     required this.countToday,
-    required this.stats,
     required this.schedule,
     required this.target,
     this.atRisk = false,
   });
-  final Habit habit;
+  final HabitHistory history;
+  Habit get habit => history.habit;
   final int countToday;
-  final HabitStats stats;
+  HabitStats get stats => history.stats;
   final Schedule schedule;
 
   /// What counts as done on the viewed day (the goal in force on that day).
@@ -60,7 +60,7 @@ class HabitView {
 
   /// Not doing this today would end its streak (only set when viewing today).
   final bool atRisk;
-  bool get isDone => habit.limitMode ? countToday <= target : countToday >= target;
+  bool get isDone => meetsGoal(countToday, target, limit: habit.limitMode);
 
   /// "750 / 2000 ml" while a counted habit is partly done, otherwise null.
   String? get progressText {
@@ -117,33 +117,6 @@ DateTime _throughDay(Habit habit, DateTime today) {
   return startOfDay(end);
 }
 
-HabitStats _statsFor(Habit habit, GoalTimeline timeline, Map<String, int> amounts, DateTime day) {
-  final today = _throughDay(habit, day);
-  return calculateHabitStats(
-    // Periods are laid out with the current schedule. Each day is judged
-    // against the goal that applied on that day.
-    schedule: timeline.latest.schedule,
-    doneDays: _doneDays(habit, timeline, amounts, today),
-    createdAt: habit.createdAt,
-    today: today,
-    taskType: HabitTaskType.values[habit.taskType],
-    twoDayRule: habit.twoDayRule,
-    dayProgress: _progressByDay(habit, timeline, amounts, today),
-  );
-}
-
-/// The days that count as done. A limit habit is done on every day it stayed
-/// within its limit, logged or not; any other habit on the days it reached its goal.
-Set<String> _doneDays(Habit habit, GoalTimeline timeline, Map<String, int> amounts, DateTime through) =>
-    habit.limitMode
-        ? timeline.underLimitDays(amounts, habit.createdAt, through)
-        : timeline.doneDays(amounts);
-
-Map<String, double> _progressByDay(Habit habit, GoalTimeline timeline, Map<String, int> amounts, DateTime through) =>
-    habit.limitMode
-        ? {for (final key in _doneDays(habit, timeline, amounts, through)) key: 1.0}
-        : timeline.progressByDay(amounts);
-
 AsyncValue<List<HabitView>> _viewsFor(
   AsyncValue<List<Habit>> h,
   AsyncValue<List<Completion>> c,
@@ -160,53 +133,47 @@ AsyncValue<List<HabitView>> _viewsFor(
   for (final item in completions) {
     (byHabit[item.habitId] ??= {})[item.day] = item.amount;
   }
+  final goalsByHabit = <int, List<HabitGoal>>{};
+  for (final goal in goals) {
+    (goalsByHabit[goal.habitId] ??= []).add(goal);
+  }
   final key = dayKey(day);
   return AsyncValue.data([
     for (final habit in habits)
       // A habit doesn't exist before it started or after it ended.
       if (hasStartedBy(habit.createdAt, day) && !hasEndedBefore(habit.endDate, day))
-        _view(habit, timelineFor(habit, goals), byHabit[habit.id] ?? const {}, day, key),
+        _view(
+          habit, timelineFor(habit, goalsByHabit[habit.id] ?? const []),
+          byHabit[habit.id] ?? const {}, day, key,
+        ),
   ]);
 }
 
 /// The habits as they look on [day], read straight from [db]. Used where no
 /// providers exist, such as the home-screen widget's background tap.
 Future<List<HabitView>> loadViewsOn(AppDatabase db, DateTime day) async {
-  final habits = await db.activeHabitsNow();
-  final completions = await db.select(db.completions).get();
-  final goals = await db.select(db.habitGoals).get();
-  return _viewsFor(
-        AsyncValue.data(habits),
-        AsyncValue.data(completions),
-        AsyncValue.data(goals),
-        day,
-      ).valueOrNull ??
-      const [];
-}
-
-/// Every active habit's history as of [day], read straight from [db].
-Future<List<HabitHistory>> loadHistoriesOn(AppDatabase db, DateTime day) async {
-  final habits = await db.activeHabitsNow();
-  final completions = await db.select(db.completions).get();
-  final goals = await db.select(db.habitGoals).get();
-  final byHabit = <int, Map<String, int>>{};
-  for (final item in completions) {
-    (byHabit[item.habitId] ??= {})[item.day] = item.amount;
-  }
-  return [
-    for (final habit in habits)
-      if (hasStartedBy(habit.createdAt, day) && !hasEndedBefore(habit.endDate, day))
-        buildHistory(habit, timelineFor(habit, goals), byHabit[habit.id] ?? const {}, day),
-  ];
+  return db.transaction(() async {
+    final habits = (await db.activeHabitsNow()).where((h) =>
+        hasStartedBy(h.createdAt, day) && !hasEndedBefore(h.endDate, day)).toList();
+    if (habits.isEmpty) return <HabitView>[];
+    final ids = habits.map((h) => h.id).toList();
+    final completions = await (db.select(db.completions)..where((c) => c.habitId.isIn(ids))).get();
+    final goals = await (db.select(db.habitGoals)..where((g) => g.habitId.isIn(ids))).get();
+    return _viewsFor(
+      AsyncValue.data(habits), AsyncValue.data(completions), AsyncValue.data(goals), day,
+    ).requireValue;
+  });
 }
 
 /// The habits as they look on the day being viewed on Home.
 final habitViewsProvider = Provider<AsyncValue<List<HabitView>>>((ref) {
+  final selected = ref.watch(todayProvider);
+  if (selected == currentDay()) return ref.watch(liveTodayViewsProvider);
   return _viewsFor(
     ref.watch(habitsProvider),
     ref.watch(completionsProvider),
     ref.watch(goalsProvider),
-    ref.watch(todayProvider),
+    selected,
   );
 });
 
@@ -224,20 +191,20 @@ final liveTodayViewsProvider = Provider<AsyncValue<List<HabitView>>>((ref) {
 
 HabitView _view(Habit habit, GoalTimeline timeline, Map<String, int> amounts, DateTime day, String key) {
   final isToday = key == currentDayKey();
+  final history = buildHistory(habit, timeline, amounts, day);
   return HabitView(
     atRisk: isToday &&
         !habit.limitMode &&
         streakAtRisk(
           schedule: timeline.latest.schedule,
-          doneDays: _doneDays(habit, timeline, amounts, day),
+          doneDays: history.doneDays,
           createdAt: habit.createdAt,
           today: day,
           taskType: HabitTaskType.values[habit.taskType],
           twoDayRule: habit.twoDayRule,
         ),
-    habit: habit,
+    history: history,
     countToday: amounts[key] ?? 0,
-    stats: _statsFor(habit, timeline, amounts, day),
     schedule: timeline.scheduleOn(day),
     target: timeline.targetOn(day),
   );
@@ -263,18 +230,32 @@ class HabitHistory {
   int targetOn(DateTime day) => timeline.targetOn(day);
   Schedule scheduleOn(DateTime day) => timeline.scheduleOn(day);
 
-  /// Days that count as done (see [_doneDays]).
+  /// Days that count as done under their historical targets.
   final Set<String> doneDays;
   int get totalDone => doneDays.length;
 }
 
 HabitHistory buildHistory(Habit habit, GoalTimeline timeline, Map<String, int> amounts, DateTime today) {
+  final through = _throughDay(habit, today);
+  final done = habit.limitMode
+      ? timeline.underLimitDays(amounts, habit.createdAt, through)
+      : timeline.doneDays(amounts);
   return HabitHistory(
     habit: habit,
     amounts: amounts,
-    stats: _statsFor(habit, timeline, amounts, today),
+    stats: calculateHabitStats(
+      schedule: timeline.latest.schedule,
+      doneDays: done,
+      createdAt: habit.createdAt,
+      today: through,
+      taskType: HabitTaskType.values[habit.taskType],
+      twoDayRule: habit.twoDayRule,
+      dayProgress: habit.limitMode
+          ? {for (final key in done) key: 1.0}
+          : timeline.progressByDay(amounts),
+    ),
     timeline: timeline,
-    doneDays: _doneDays(habit, timeline, amounts, _throughDay(habit, today)),
+    doneDays: done,
   );
 }
 

@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
+import 'data/database.dart';
 import 'data/day_start.dart';
+import 'notifications/habit_notification_service.dart';
 import 'security/app_lock.dart';
 
 Future<void> main() async {
@@ -13,4 +15,24 @@ Future<void> main() async {
     overrides: [appLockInitialProvider.overrideWithValue(locked)],
     child: const EmberApp(),
   ));
+}
+
+/// Android's periodic job runs this entry point without starting the UI.
+@pragma('vm:entry-point')
+Future<void> refreshEmberReminders() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  var success = false;
+  try {
+    final db = AppDatabase();
+    try {
+      await HabitNotificationService.instance.renewReminders(await db.activeHabitsNow());
+    } finally {
+      await db.close();
+    }
+    success = true;
+  } catch (error) {
+    debugPrint('Ember reminder renewal: $error');
+  } finally {
+    await reminderRefreshChannel.invokeMethod<void>('finished', success);
+  }
 }

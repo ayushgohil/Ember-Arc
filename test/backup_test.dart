@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:ember/core/day.dart';
@@ -109,6 +111,53 @@ void main() {
     }
     final habits = await target.select(target.habits).get();
     expect(habits.single.name, 'Keep');
+  });
+
+  test('preview counts the exact rows and accepts older files without goals', () async {
+    final data = jsonDecode(await exportBackupJson(source)) as Map<String, dynamic>;
+    data.remove('habitGoals');
+    final preview = previewBackupJson(jsonEncode(data));
+    expect(preview.habits, 2);
+    expect(preview.days, 2);
+    expect(preview.notes, 1);
+    final target = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(target.close);
+    await preview.restore(target);
+    expect(await target.select(target.habitGoals).get(), hasLength(2));
+  });
+
+  test('empty or incomplete restores preserve habits, timers, notes and history', () async {
+    final id = (await source.select(source.habits).get()).last.id;
+    await source.startTimer(id, today);
+    final before = await exportBackupJson(source, now: today);
+    final valid = jsonDecode(before) as Map<String, dynamic>;
+    final completions = valid['completions'] as List;
+    final habits = valid['habits'] as List;
+    for (final bad in [
+      {'app': 'ember', 'version': 1},
+      {...valid, 'habits': [], 'completions': [], 'dayNotes': [], 'habitGoals': []},
+      for (final key in ['habits', 'completions', 'dayNotes']) {...valid}..remove(key),
+      {...valid, 'habitGoals': null},
+      {...valid, 'dayNotes': [{'day': '2026-02-30', 'note': 'Invalid'}]},
+      {...valid, 'completions': [...completions, ...completions]},
+      {...valid, 'completions': [{...completions.first as Map, 'habitId': 9999}]},
+      {...valid, 'habits': [{...habits.first as Map, 'stepSize': 0}, ...habits.skip(1)]},
+    ]) {
+      await expectLater(restoreBackupJson(source, jsonEncode(bad)), throwsA(isA<BackupException>()));
+      expect(await exportBackupJson(source, now: today), before);
+      expect(await source.getTimer(id), isNotNull);
+    }
+  });
+
+  test('CSV checks limits against the target in effect on the logged day', () async {
+    final id = (await source.select(source.habits).get()).singleWhere((h) => h.name == 'Study').id;
+    await source.updateHabit(id, const HabitsCompanion(limitMode: Value(true)));
+    await source.setCompletion(habitId: id, day: dayKey(addDays(today, -3)), amount: 1801);
+    await source.setCompletion(habitId: id, day: dayKey(today), amount: 3600);
+    final csv = await exportHistoryCsv(source);
+    expect(csv, contains('900,seconds,1800,yes'));
+    expect(csv, contains('1801,seconds,1800,no'));
+    expect(csv, contains('3600,seconds,3600,yes'));
   });
 
   test('a backup without goal rows gets starting goals', () async {

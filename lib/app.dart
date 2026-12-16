@@ -31,7 +31,6 @@ class _EmberAppState extends ConsumerState<EmberApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _syncReminders();
     LauncherShortcuts.instance.initialize(_onShortcut);
     _syncHealth();
     HomeScreenWidget.instance.registerTaps();
@@ -89,7 +88,7 @@ class _EmberAppState extends ConsumerState<EmberApp>
     if (views == null) return;
     final today = currentDay();
     HomeScreenWidget.instance.sync(views, today);
-    WidgetCards.instance.sync(ref.read(databaseProvider), today);
+    WidgetCards.instance.sync(ref.read(databaseProvider), today, views: views);
     _resyncRemindersIfChanged(views);
     LauncherShortcuts.instance.sync(views, today);
     final pending = _pendingShortcut;
@@ -113,7 +112,7 @@ class _EmberAppState extends ConsumerState<EmberApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
-    _syncReminders();
+    _reminderFingerprint = null;
     _refreshTimers();
     _syncHealth();
     // The day may have changed while the app was away.
@@ -145,33 +144,24 @@ class _EmberAppState extends ConsumerState<EmberApp>
   /// Reminders depend on which habits are finished today and on each habit's
   /// reminder and schedule settings, so schedule them again when those change.
   void _resyncRemindersIfChanged(List<HabitView> views) {
+    // Include future starts too. They need alarms even before they appear on Home.
+    final habits = ref.read(habitsProvider).valueOrNull;
+    if (habits == null) return;
+    final now = DateTime.now();
+    // Between midnight and a custom day start the app still shows yesterday.
+    final done = {
+      if (currentDay(now) == startOfDay(now))
+        for (final v in views)
+          if (v.isDone && v.habit.reminderEnabled) v.habit.id,
+    };
     final fingerprint = [
-      for (final v in views)
-        '${v.habit.id}:${v.isDone}:${v.habit.reminderEnabled}:${v.habit.reminderHour}:${v.habit.reminderMinute}:'
-            '${v.habit.partialNudgeEnabled}:${v.habit.partialNudgeHour}:${v.habit.partialNudgeMinute}:'
-            '${v.habit.scheduleType}:${v.habit.weekdayMask}:${v.habit.intervalDays}',
+      dayKey(now),
+      for (final h in habits)
+        if (h.reminderEnabled) '${h.id}:${h.hashCode}:${done.contains(h.id)}',
     ].join('|');
     if (fingerprint == _reminderFingerprint) return;
     _reminderFingerprint = fingerprint;
-    _syncReminders();
-  }
-
-  Future<void> _syncReminders() async {
-    try {
-      final db = ref.read(databaseProvider);
-      final habits = await db.select(db.habits).get();
-      final views = await loadViewsOn(db, currentDay());
-      await HabitNotificationService.instance.syncAll(
-        habits,
-        // Reminders are for calendar dates. Between midnight and the day
-        // start, "today" in the app is still yesterday, so nothing is done yet.
-        doneToday: currentDay() == startOfDay(DateTime.now())
-            ? {for (final v in views) if (v.isDone) v.habit.id}
-            : const {},
-      );
-    } catch (_) {
-      // A notification setup failure must never prevent the habit tracker opening.
-    }
+    HabitNotificationService.instance.syncAll(habits, doneToday: done);
   }
 
   @override

@@ -42,6 +42,19 @@ void main() {
     expect(await logTapFromWidget(db, id, today), isFalse);
   });
 
+  test('concurrent taps both count and a paused habit ignores automation', () async {
+    final id = await add(target: 3);
+    final taps = await Future.wait([
+      logTapFromWidget(db, id, today),
+      logTapFromWidget(db, id, today),
+    ]);
+    expect(taps, [true, true]);
+    expect(await logged(id), 2);
+    await db.pauseHabit(id);
+    expect(await completeFromAutomation(db, id, today), isFalse);
+    expect(await logged(id), 2);
+  });
+
   test('timed and Health Connect habits are left to the app', () async {
     final timed = await add(taskType: 2);
     final health = await add(healthMetric: 1);

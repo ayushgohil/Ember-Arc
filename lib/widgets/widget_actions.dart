@@ -14,25 +14,37 @@ import 'widget_cards.dart';
 /// when the habit is gone, not scheduled that day, already done, timed or
 /// linked to Health Connect: those are done inside the app.
 Future<bool> logTapFromWidget(AppDatabase db, int habitId, DateTime day) async {
-  final views = await loadViewsOn(db, day);
-  final view = views.where((v) => v.habit.id == habitId).firstOrNull;
-  if (view == null) return false;
-  if (view.habit.taskType == HabitTaskType.timed.index || view.habit.healthMetric != 0) return false;
-  if (!view.schedule.isDue(day) || view.isDone) return false;
-  final amount = view.countToday + view.habit.stepSize;
-  await db.setCompletion(habitId: habitId, day: dayKey(day), amount: amount);
-  await mirrorToHealth(view.habit, view.countToday, amount, day);
-  return true;
+  return _log(db, habitId, day, complete: false);
 }
 
-/// Marks a plain habit done for [day] in one go (for automation apps).
-Future<bool> completeFromAutomation(AppDatabase db, int habitId, DateTime day) async {
-  final views = await loadViewsOn(db, day);
-  final view = views.where((v) => v.habit.id == habitId).firstOrNull;
-  if (view == null || view.habit.healthMetric != 0 || view.habit.limitMode) return false;
-  if (!view.schedule.isDue(day) || view.isDone) return false;
-  await db.setCompletion(habitId: habitId, day: dayKey(day), amount: view.target);
-  await mirrorToHealth(view.habit, view.countToday, view.target, day);
+/// Marks a habit done for the day in one go (for automation apps).
+Future<bool> completeFromAutomation(AppDatabase db, int habitId, DateTime day) =>
+    _log(db, habitId, day, complete: true);
+
+/// Only read the tapped habit and its requested day. Read and update together
+/// so that two taps cannot both start from the same amount.
+Future<bool> _log(AppDatabase db, int habitId, DateTime day, {required bool complete}) async {
+  final change = await db.transaction<(Habit, int, int)?>(() async {
+    final habit = await (db.select(db.habits)..where((h) => h.id.equals(habitId))).getSingleOrNull();
+    if (habit == null || habit.archivedAt != null || habit.pausedAt != null ||
+        habit.healthMetric != 0 || habit.limitMode ||
+        !hasStartedBy(habit.createdAt, day) || hasEndedBefore(habit.endDate, day) ||
+        (!complete && habit.taskType == HabitTaskType.timed.index)) {
+      return null;
+    }
+    final goals = await (db.select(db.habitGoals)..where((g) => g.habitId.equals(habitId))).get();
+    final goal = timelineFor(habit, goals).at(day);
+    if (!goal.schedule.isDue(day)) return null;
+
+    final key = dayKey(day);
+    final before = await db.loggedAmount(habitId, key);
+    if (before >= goal.target) return null;
+    final after = complete ? goal.target : before + habit.stepSize;
+    await db.setCompletion(habitId: habitId, day: key, amount: after);
+    return (habit, before, after);
+  });
+  if (change == null) return false;
+  await mirrorToHealth(change.$1, change.$2, change.$3, day);
   return true;
 }
 
@@ -68,8 +80,8 @@ Future<void> emberWidgetBackground(Uri? uri) async {
       await HabitNotificationService.instance.cancelToday(id);
     }
     // Redraw the widget right away with the new progress.
-    await HomeScreenWidget.instance.sync(await loadViewsOn(db, day), day);
-    await WidgetCards.instance.sync(db, day);
+    await HomeScreenWidget.instance.sync(views, day);
+    await WidgetCards.instance.sync(db, day, views: views);
   } catch (error) {
     debugPrint('Ember widget tap: $error');
   } finally {
