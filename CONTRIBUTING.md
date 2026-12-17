@@ -6,8 +6,8 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Ways to help
 
-- **Report a bug** with the [bug form](https://github.com/ayushgohil/Habit-Tracker-APP/issues/new?template=bug_report.yml). The more exact the steps, the faster it gets fixed.
-- **Suggest a feature** with the [feature form](https://github.com/ayushgohil/Habit-Tracker-APP/issues/new?template=feature_request.yml). Explain the problem you want solved, not only the solution.
+- **Report a bug** with the [bug form](https://github.com/ayushgohil/Ember-Arc/issues/new?template=bug_report.yml). The more exact the steps, the faster it gets fixed.
+- **Suggest a feature** with the [feature form](https://github.com/ayushgohil/Ember-Arc/issues/new?template=feature_request.yml). Explain the problem you want solved, not only the solution.
 - **Pick up an issue.** Issues labelled `good first issue` are small and self-contained. Comment on one so nobody else starts the same work.
 - **Test on your phone.** Try a release on a different Android version or brand and tell us what breaks.
 
@@ -18,8 +18,8 @@ For anything bigger than a small fix, please open an issue first and say what yo
 You need the Flutter SDK (3.27 or newer), JDK 17 and the Android SDK. Android Studio installs the last two.
 
 ```bash
-git clone https://github.com/<your-username>/Habit-Tracker-APP.git
-cd Habit-Tracker-APP
+git clone https://github.com/<your-username>/Ember-Arc.git
+cd Ember-Arc
 
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs

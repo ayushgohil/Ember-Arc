@@ -1,8 +1,8 @@
 name: ember
 description: Ember Arc — a private, local-first habit and streak tracker for Android.
 publish_to: "none"
-repository: https://github.com/ayushgohil/Habit-Tracker-APP
-issue_tracker: https://github.com/ayushgohil/Habit-Tracker-APP/issues
+repository: https://github.com/ayushgohil/Ember-Arc
+issue_tracker: https://github.com/ayushgohil/Ember-Arc/issues
 version: 0.2.0+2
 
 environment:

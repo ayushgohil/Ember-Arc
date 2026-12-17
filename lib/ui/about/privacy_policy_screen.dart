@@ -45,7 +45,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
               Text(description, style: text.bodyMedium?.copyWith(color: EmberColors.textMuted)),
             ],
             const SizedBox(height: 16),
-            const SelectableText('github.com/ayushgohil/Habit-Tracker-APP/issues'),
+            const SelectableText('github.com/ayushgohil/Ember-Arc/issues'),
           ],
         ),
       ),

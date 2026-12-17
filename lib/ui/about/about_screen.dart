@@ -7,7 +7,7 @@ import '../../theme/ember_theme.dart';
 import '../common/open_link.dart';
 import 'privacy_policy_screen.dart';
 
-const emberRepository = 'https://github.com/ayushgohil/Habit-Tracker-APP';
+const emberRepository = 'https://github.com/ayushgohil/Ember-Arc';
 const appInfoChannel = MethodChannel('com.nextlyr.ember/app_info');
 
 /// Read the installed APK version so releases and CI build numbers stay in

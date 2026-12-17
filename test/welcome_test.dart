@@ -6,6 +6,7 @@ import 'package:ember/ui/about/about_screen.dart';
 import 'package:ember/ui/about/privacy_policy_screen.dart';
 import 'package:ember/ui/add_habit/add_habit_screen.dart';
 import 'package:ember/ui/backup/backup_screen.dart';
+import 'package:ember/ui/common/open_link.dart';
 import 'package:ember/ui/welcome/welcome_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'home_flow_test.dart' show settle, shutDown, startApp;
+
+class _RecordingLinkOpener implements LinkOpener {
+  final opened = <String>[];
+
+  @override
+  Future<bool> open(String url) async {
+    opened.add(url);
+    return true;
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -128,11 +139,37 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('About opens the renamed source and issue tracker URLs', (tester) async {
+    final originalOpener = linkOpener;
+    final recorder = _RecordingLinkOpener();
+    linkOpener = recorder;
+    addTearDown(() => linkOpener = originalOpener);
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: AboutScreen())));
+    await tester.pumpAndSettle();
+    final source = find.byKey(const Key('about-source'));
+    await tester.scrollUntilVisible(source, 120);
+    await tester.tap(source);
+    await tester.pumpAndSettle();
+    final issues = find.byKey(const Key('about-issues'));
+    await tester.scrollUntilVisible(issues, 120);
+    await tester.tap(issues);
+    await tester.pumpAndSettle();
+    expect(recorder.opened, [
+      'https://github.com/ayushgohil/Ember-Arc',
+      'https://github.com/ayushgohil/Ember-Arc/issues',
+    ]);
+  });
+
   testWidgets('public permission rationale shows policy without any providers', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: PrivacyPolicyScreen(standalone: true)));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('privacy-policy-content')), findsOneWidget);
     expect(find.byTooltip('Close'), findsOneWidget);
+    final contact = find.byWidgetPredicate((widget) =>
+        widget is SelectableText &&
+        widget.data == 'github.com/ayushgohil/Ember-Arc/issues');
+    await tester.scrollUntilVisible(contact, 200, scrollable: find.byType(Scrollable).first);
+    expect(contact, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
