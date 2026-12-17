@@ -34,6 +34,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await settle(tester);
     expect(find.byKey(const Key('welcome-screen')), findsOneWidget);
+    expect(find.byKey(const Key('welcome-logo')), findsOneWidget);
     final chip = find.byKey(const Key('language-gu'));
     await tester.scrollUntilVisible(chip, 160);
     await tester.pumpAndSettle();
@@ -118,6 +119,8 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: AboutScreen())));
     await tester.pumpAndSettle();
     expect(find.text('Version 0.2.0 (103)'), findsOneWidget);
+    expect(find.text('Ember Arc'), findsOneWidget);
+    expect(find.byKey(const Key('about-logo')), findsOneWidget);
     await tester.tap(find.byKey(const Key('about-privacy')));
     await tester.pumpAndSettle();
     expect(find.byType(PrivacyPolicyScreen), findsOneWidget);

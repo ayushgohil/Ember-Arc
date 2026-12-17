@@ -1,4 +1,4 @@
-# Releasing Ember
+# Releasing Ember Arc
 
 Releases are built by GitHub Actions. Nothing is built or published when you push to `main`; a release happens when you push a version tag.
 
@@ -8,9 +8,11 @@ Releases are built by GitHub Actions. Nothing is built or published when you pus
 - [ ] Fresh install offers welcome, three languages, create, skip and restore. Existing or archived habits and notes survive an in-place signed upgrade.
 - [ ] On a physical device, check app lock, notifications and snooze, timer actions, widgets, backup and restore, Health Connect and its privacy link.
 - [ ] Check Hindi and Gujarati glyphs, larger text, screen-reader labels, reduced motion and small-screen layouts.
-- [ ] Export a backup and verify a restore on a separate test installation. Verify the installed version under **Look and day → About Ember**.
+- [ ] Export a backup and verify a restore on a separate test installation. Verify the installed version under **Look and day → About Ember Arc**.
 - [ ] Review the [privacy policy](../PRIVACY.md), [store draft](STORE_LISTING.md) and [screenshot capture plan](screenshots/README.md).
 - [ ] Verify the previous signing certificate and that build numbers increase. Test an upgrade from the previous signed APK.
+- [ ] Check the launcher icon under circle and squircle masks, the Android 13+ themed icon, all seven widgets, the Quick Settings tile, status-bar notification icon, and splash in system light and dark modes.
+- [ ] Restore a pre-rename backup (including a version-1 file if available). The JSON marker remains `"app": "ember"`; only the exported filenames change to `ember-arc-backup-*.json` and `ember-arc-history-*.csv`.
 
 ## Cut a release
 
@@ -29,7 +31,7 @@ Releases are built by GitHub Actions. Nothing is built or published when you pus
    git tag v0.2.0
    git push origin v0.2.0
    ```
-4. Watch the **Release** run in the Actions tab. It checks that the tag matches `pubspec.yaml`, runs `flutter analyze` and `flutter test`, builds three signed APKs (`arm64-v8a`, `armeabi-v7a`, `x86_64`), writes `SHA256SUMS.txt` and publishes a GitHub Release with notes generated from the merged pull requests.
+4. Watch the **Release** run in the Actions tab. It checks that the tag matches `pubspec.yaml`, runs `flutter analyze` and `flutter test`, builds three signed APKs (`arm64-v8a`, `armeabi-v7a`, `x86_64`), writes `SHA256SUMS.txt`, names the files `ember-arc-<tag>-<abi>.apk` (for example `ember-arc-v0.2.0-arm64-v8a.apk`), and publishes a GitHub Release titled `Ember Arc <version>` with notes generated from the merged pull requests.
 5. Open the release and edit the notes if you want to highlight the best changes.
 
 A tag with a dash, such as `v0.3.0-beta.1`, is published as a pre-release.
@@ -60,7 +62,9 @@ keyPassword=...
 
 ## Draft release notes for the next release
 
-- Set up Ember with a first-run welcome, language choice and quick links to habit creation or backup restore.
+- Ember is now Ember Arc, with a new launcher icon and logo. Existing installations and backups remain compatible.
+
+- Set up Ember Arc with a first-run welcome, language choice and quick links to habit creation or backup restore.
 - Open About for the installed build, source, licenses and privacy policy.
 - Read the privacy policy directly from Health Connect without opening habit history.
 - Improved habit ring accessibility, reduced-motion handling, and loading and retry states.
@@ -70,4 +74,4 @@ The final notes should also summarize all merged features since the previous rel
 ## Notes
 
 - Release workflows run on GitHub's servers; forks cannot read your secrets, so a fork cannot publish a release signed with your key.
-- Anyone who forks Ember should create their own signing key and change the application id (`com.nextlyr.ember`) if they publish their own build.
+- Anyone who forks Ember Arc should create their own signing key and change the application id (`com.nextlyr.ember`) if they publish their own build.

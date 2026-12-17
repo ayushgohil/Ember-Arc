@@ -18,7 +18,7 @@ void main() {
     );
 
     await tester.pump();
-    expect(find.text('EMBER'), findsOneWidget);
+    expect(find.text('Ember Arc'), findsOneWidget);
     expect(find.text('Light your first ember'), findsOneWidget);
   });
 }

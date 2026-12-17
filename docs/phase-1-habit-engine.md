@@ -1,4 +1,4 @@
-# Ember habit engine — Phase 1
+# Ember Arc habit engine — Phase 1
 
 ## Habit lifecycle
 

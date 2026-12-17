@@ -1,0 +1,381 @@
+{
+  "detailed-dark": {
+    "file": "svg/ember-arc-detailed-dark.svg",
+    "title": "Detailed \u00b7 dark",
+    "colors": [
+      "#201A18",
+      "#963725",
+      "#E74E2B",
+      "#FF7848",
+      "#FFBB6B",
+      "#FFE5CA"
+    ],
+    "group": "detailed",
+    "width": 512,
+    "height": 512
+  },
+  "detailed-light": {
+    "file": "svg/ember-arc-detailed-light.svg",
+    "title": "Detailed \u00b7 light",
+    "colors": [
+      "#FFF1DF",
+      "#813222",
+      "#A74424",
+      "#C44A28",
+      "#E56E3D",
+      "#B73A21",
+      "#E76538",
+      "#FFAA57",
+      "#FFE5CA"
+    ],
+    "group": "detailed",
+    "width": 512,
+    "height": 512
+  },
+  "basic-dark": {
+    "file": "svg/ember-arc-basic-dark.svg",
+    "title": "Basic \u00b7 dark",
+    "colors": [
+      "#201A18",
+      "#FF7848",
+      "#FFE5CA"
+    ],
+    "group": "logo",
+    "width": 512,
+    "height": 512
+  },
+  "basic-light": {
+    "file": "svg/ember-arc-basic-light.svg",
+    "title": "Basic \u00b7 light",
+    "colors": [
+      "#FFF1DF",
+      "#A74424",
+      "#C4512A"
+    ],
+    "group": "logo",
+    "width": 512,
+    "height": 512
+  },
+  "mono-black-on-white": {
+    "file": "svg/ember-arc-mono-black-on-white.svg",
+    "title": "Black on white",
+    "colors": [
+      "#FFFFFF",
+      "#000000"
+    ],
+    "group": "monochrome",
+    "width": 512,
+    "height": 512
+  },
+  "mono-white-on-black": {
+    "file": "svg/ember-arc-mono-white-on-black.svg",
+    "title": "White on black",
+    "colors": [
+      "#000000",
+      "#FFFFFF"
+    ],
+    "group": "monochrome",
+    "width": 512,
+    "height": 512
+  },
+  "mono-ember-transparent": {
+    "file": "svg/ember-arc-mono-ember-transparent.svg",
+    "title": "One-colour ember \u00b7 transparent",
+    "colors": [
+      "#FF7848"
+    ],
+    "group": "monochrome",
+    "width": 512,
+    "height": 512
+  },
+  "warm-dark": {
+    "file": "svg/ember-arc-warm-dark.svg",
+    "title": "Warm ember \u00b7 dark",
+    "colors": [
+      "#201A18",
+      "#FF7848",
+      "#FFBB6B"
+    ],
+    "group": "palette",
+    "width": 512,
+    "height": 512
+  },
+  "warm-light": {
+    "file": "svg/ember-arc-warm-light.svg",
+    "title": "Warm ember \u00b7 light",
+    "colors": [
+      "#FFF1DF",
+      "#E74E2B",
+      "#A74424"
+    ],
+    "group": "palette",
+    "width": 512,
+    "height": 512
+  },
+  "blue-dark": {
+    "file": "svg/ember-arc-blue-dark.svg",
+    "title": "Cool blue \u00b7 dark",
+    "colors": [
+      "#17232E",
+      "#67A9FF",
+      "#BAE3FF"
+    ],
+    "group": "palette",
+    "width": 512,
+    "height": 512
+  },
+  "blue-light": {
+    "file": "svg/ember-arc-blue-light.svg",
+    "title": "Cool blue \u00b7 light",
+    "colors": [
+      "#F0F7FF",
+      "#245DA9",
+      "#174676"
+    ],
+    "group": "palette",
+    "width": 512,
+    "height": 512
+  },
+  "green-dark": {
+    "file": "svg/ember-arc-green-dark.svg",
+    "title": "Green \u00b7 dark",
+    "colors": [
+      "#14241D",
+      "#53C78C",
+      "#B6F2C6"
+    ],
+    "group": "palette",
+    "width": 512,
+    "height": 512
+  },
+  "green-light": {
+    "file": "svg/ember-arc-green-light.svg",
+    "title": "Green \u00b7 light",
+    "colors": [
+      "#F0F8EF",
+      "#258352",
+      "#225F3C"
+    ],
+    "group": "palette",
+    "width": 512,
+    "height": 512
+  },
+  "purple-dark": {
+    "file": "svg/ember-arc-purple-dark.svg",
+    "title": "Purple \u00b7 dark",
+    "colors": [
+      "#221A2D",
+      "#B18AF7",
+      "#E0C8FF"
+    ],
+    "group": "palette",
+    "width": 512,
+    "height": 512
+  },
+  "purple-light": {
+    "file": "svg/ember-arc-purple-light.svg",
+    "title": "Purple \u00b7 light",
+    "colors": [
+      "#F6F0FC",
+      "#7750B5",
+      "#55308F"
+    ],
+    "group": "palette",
+    "width": 512,
+    "height": 512
+  },
+  "cream-dark": {
+    "file": "svg/ember-arc-cream-dark.svg",
+    "title": "Cream & burnt orange \u00b7 dark",
+    "colors": [
+      "#201A18",
+      "#FFE5CA",
+      "#FF7848"
+    ],
+    "group": "palette",
+    "width": 512,
+    "height": 512
+  },
+  "cream-light": {
+    "file": "svg/ember-arc-cream-light.svg",
+    "title": "Cream & burnt orange \u00b7 light",
+    "colors": [
+      "#FFF1DF",
+      "#A74424"
+    ],
+    "group": "palette",
+    "width": 512,
+    "height": 512
+  },
+  "adaptive-foreground": {
+    "file": "svg/ember-arc-adaptive-foreground.svg",
+    "title": "Adaptive foreground \u00b7 transparent",
+    "colors": [
+      "#FF7848",
+      "#FFE5CA"
+    ],
+    "group": "android",
+    "width": 512,
+    "height": 512
+  },
+  "adaptive-background": {
+    "file": "svg/ember-arc-adaptive-background.svg",
+    "title": "Adaptive background \u00b7 solid",
+    "colors": [
+      "#201A18"
+    ],
+    "group": "android",
+    "width": 512,
+    "height": 512
+  },
+  "adaptive-monochrome": {
+    "file": "svg/ember-arc-adaptive-monochrome.svg",
+    "title": "Adaptive monochrome \u00b7 alpha mask",
+    "colors": [
+      "#FFFFFF"
+    ],
+    "group": "android",
+    "width": 512,
+    "height": 512
+  },
+  "mask-circle": {
+    "file": "svg/ember-arc-mask-circle.svg",
+    "title": "Mask \u00b7 circle",
+    "colors": [
+      "#201A18",
+      "#FF7848",
+      "#FFE5CA"
+    ],
+    "group": "mask",
+    "width": 512,
+    "height": 512
+  },
+  "mask-rounded-square": {
+    "file": "svg/ember-arc-mask-rounded-square.svg",
+    "title": "Mask \u00b7 rounded square",
+    "colors": [
+      "#201A18",
+      "#FF7848",
+      "#FFE5CA"
+    ],
+    "group": "mask",
+    "width": 512,
+    "height": 512
+  },
+  "mask-squircle": {
+    "file": "svg/ember-arc-mask-squircle.svg",
+    "title": "Mask \u00b7 squircle",
+    "colors": [
+      "#201A18",
+      "#FF7848",
+      "#FFE5CA"
+    ],
+    "group": "mask",
+    "width": 512,
+    "height": 512
+  },
+  "horizontal-dark": {
+    "file": "svg/ember-arc-horizontal-dark.svg",
+    "title": "Horizontal \u00b7 dark",
+    "colors": [
+      "#201A18",
+      "#FF7848",
+      "#FFE5CA"
+    ],
+    "group": "lockup",
+    "width": 512,
+    "height": 512
+  },
+  "stacked-dark": {
+    "file": "svg/ember-arc-stacked-dark.svg",
+    "title": "Stacked \u00b7 dark",
+    "colors": [
+      "#201A18",
+      "#FF7848",
+      "#FFE5CA"
+    ],
+    "group": "lockup",
+    "width": 512,
+    "height": 512
+  },
+  "wordmark-dark": {
+    "file": "svg/ember-arc-wordmark-dark.svg",
+    "title": "Wordmark \u00b7 dark",
+    "colors": [
+      "#201A18",
+      "#FFE5CA"
+    ],
+    "group": "lockup",
+    "width": 512,
+    "height": 512
+  },
+  "horizontal-wide-dark": {
+    "file": "svg/ember-arc-horizontal-wide-dark.svg",
+    "title": "Wide horizontal \u00b7 dark",
+    "colors": [
+      "#FF7848",
+      "#FFE5CA"
+    ],
+    "group": "wide",
+    "width": 1024,
+    "height": 360
+  },
+  "horizontal-light": {
+    "file": "svg/ember-arc-horizontal-light.svg",
+    "title": "Horizontal \u00b7 light",
+    "colors": [
+      "#FFF1DF",
+      "#A74424",
+      "#C4512A"
+    ],
+    "group": "lockup",
+    "width": 512,
+    "height": 512
+  },
+  "stacked-light": {
+    "file": "svg/ember-arc-stacked-light.svg",
+    "title": "Stacked \u00b7 light",
+    "colors": [
+      "#FFF1DF",
+      "#A74424",
+      "#C4512A"
+    ],
+    "group": "lockup",
+    "width": 512,
+    "height": 512
+  },
+  "wordmark-light": {
+    "file": "svg/ember-arc-wordmark-light.svg",
+    "title": "Wordmark \u00b7 light",
+    "colors": [
+      "#FFF1DF",
+      "#C4512A"
+    ],
+    "group": "lockup",
+    "width": 512,
+    "height": 512
+  },
+  "horizontal-wide-light": {
+    "file": "svg/ember-arc-horizontal-wide-light.svg",
+    "title": "Wide horizontal \u00b7 light",
+    "colors": [
+      "#A74424",
+      "#C4512A"
+    ],
+    "group": "wide",
+    "width": 1024,
+    "height": 360
+  },
+  "social-preview": {
+    "file": "svg/ember-arc-social-preview.svg",
+    "title": "GitHub social preview",
+    "colors": [
+      "#201A18",
+      "#FF7848",
+      "#FFE5CA"
+    ],
+    "group": "wide",
+    "width": 1280,
+    "height": 640
+  }
+}

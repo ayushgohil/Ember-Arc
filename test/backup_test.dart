@@ -74,6 +74,55 @@ void main() {
     expect(goals, hasLength(3)); // two starting goals plus the raised one
   });
 
+  test('pre-rename backups restore and the exported app marker stays ember', () async {
+    final legacy = jsonEncode({
+      'app': 'ember',
+      'version': 1,
+      'exportedAt': '2026-01-03T12:00:00.000',
+      'habits': [{
+        'id': 42,
+        'name': 'Reading',
+        'iconKey': 'book',
+        'colorValue': 0xFFFF6B2C,
+        'scheduleType': 0,
+        'weekdayMask': 127,
+        'timesPerWeek': 7,
+        'dailyTarget': 2,
+        'sortOrder': 0,
+        'createdAt': DateTime(2026, 1, 1).millisecondsSinceEpoch,
+        'archivedAt': null,
+        'taskType': 0,
+        'twoDayRule': false,
+        'intervalDays': 2,
+        'periodTarget': 1,
+        'targetDurationSeconds': 1800,
+        'pausedAt': null,
+        'endDate': null,
+        'reminderEnabled': false,
+        'reminderHour': 20,
+        'reminderMinute': 0,
+        'partialNudgeEnabled': false,
+        'partialNudgeHour': 21,
+        'partialNudgeMinute': 0,
+      }],
+      'completions': [{'id': 1, 'habitId': 42, 'day': '2026-01-02', 'amount': 2}],
+      'dayNotes': [{'day': '2026-01-02', 'note': 'Keep going'}],
+    });
+    final target = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(target.close);
+
+    final summary = await restoreBackupJson(target, legacy);
+    expect(summary.habits, 1);
+    expect(summary.days, 1);
+    expect((await target.select(target.habits).get()).single.name, 'Reading');
+    expect((await target.select(target.completions).get()).single.amount, 2);
+    expect(await target.getDayNote(day: '2026-01-02'), 'Keep going');
+
+    final reExport = jsonDecode(await exportBackupJson(target)) as Map<String, dynamic>;
+    expect(reExport['app'], 'ember');
+    expect(reExport['version'], 2);
+  });
+
   test('restoring replaces what was there and drops running timers', () async {
     final json = await exportBackupJson(source);
     final target = AppDatabase.forTesting(NativeDatabase.memory());

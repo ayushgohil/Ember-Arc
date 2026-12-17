@@ -15,6 +15,13 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() => useLanguage(AppLanguage.en));
 
+  test('branding keeps the Latin app name in all three languages', () {
+    expect(AppLanguage.en.welcomeToEmber, 'Welcome to Ember Arc');
+    expect(AppLanguage.hi.welcomeToEmber, 'Ember Arc में आपका स्वागत है');
+    expect(AppLanguage.gu.welcomeToEmber, 'Ember Arcમાં આપનું સ્વાગત છે');
+    expect(AppLanguage.gu.wrongBackupFormat, 'આ Ember Arcની બૅકઅપ ફાઇલ નથી.');
+  });
+
   test('regional locales use the phone language with English fallback', () {
     expect(deviceLanguage(const [Locale('gu', 'IN')]), AppLanguage.gu);
     expect(deviceLanguage(const [Locale('hi', 'IN')]), AppLanguage.hi);

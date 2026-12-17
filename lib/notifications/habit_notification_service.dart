@@ -64,7 +64,7 @@ class HabitNotificationService {
     tz_data.initializeTimeZones();
     final localZone = await FlutterTimezone.getLocalTimezone();
     tz.setLocalLocation(tz.getLocation(localZone));
-    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const android = AndroidInitializationSettings('ember_notification_icon');
     await _plugin.initialize(
       const InitializationSettings(android: android),
       onDidReceiveNotificationResponse: _handleResponse,

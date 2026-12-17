@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in Ember does not work as it should
+description: Something in Ember Arc does not work as it should
 labels: [bug]
 body:
   - type: markdown
@@ -32,7 +32,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Ember version
+      label: Ember Arc version
       description: The release you installed, for example 0.2.0.
     validations:
       required: true

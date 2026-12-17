@@ -1,6 +1,6 @@
 # Code of Conduct
 
-Ember is for everyone who wants to build better habits, and everyone who wants to help build the app. We want taking part to be a good experience whatever your age, background, experience or language.
+Ember Arc is for everyone who wants to build better habits, and everyone who wants to help build the app. We want taking part to be a good experience whatever your age, background, experience or language.
 
 ## What we expect
 

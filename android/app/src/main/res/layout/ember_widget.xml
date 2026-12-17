@@ -10,11 +10,11 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="EMBER"
+        android:text="Ember Arc"
         android:textColor="#FF6B2C"
         android:textSize="11sp"
         android:textStyle="bold"
-        android:letterSpacing="0.15" />
+        android:letterSpacing="0.08" />
 
     <TextView
         android:id="@+id/ember_summary"

@@ -121,7 +121,7 @@ img = Image.new("RGBA", (W * S, int(W * 0.6) * S), (0, 0, 0, 0))
 d = ImageDraw.Draw(img, "RGBA")
 d.rounded_rectangle((0, 0, W * S - 1, int(W * 0.6) * S - 1), radius=28 * S, fill=BG)
 f = font(18)
-d.text((px(22), px(16)), "EMBER", font=f, fill=INK)
+d.text((px(22), px(16)), "Ember Arc", font=f, fill=INK)
 d.text((px(22), px(40)), "2 of 4 done", font=font(26), fill=(246, 239, 234, 255))
 for i, line in enumerate(["Read", "Workout  29/45 min", "Water  1500/2000"]):
     d.text((px(22), px(86 + i * 30)), "o  " + line, font=font(20), fill=(246, 239, 234, 255))
