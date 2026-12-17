@@ -14,23 +14,18 @@
   <a href="https://github.com/ayushgohil/Habit-Tracker-APP/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/ayushgohil/Habit-Tracker-APP?style=flat"></a>
 </p>
 
-<!--
-Screenshots go here once they are added to docs/screenshots/, for example:
-
-<p align="center">
-  <img src="docs/screenshots/home.png" width="22%" alt="Home">
-  <img src="docs/screenshots/stats.png" width="22%" alt="Stats">
-  <img src="docs/screenshots/widgets.png" width="22%" alt="Widgets">
-  <img src="docs/screenshots/themes.png" width="22%" alt="Themes">
-</p>
--->
+See the [screenshot capture plan](docs/screenshots/README.md) and [store listing draft](docs/STORE_LISTING.md).
 
 ## Why Ember
 
-- **Yours alone.** No account, no ads, no analytics and no server. Everything is stored in a database on your phone, and Ember's own manifest does not ask for internet access.
+- **Yours alone.** No account, no ads, no analytics and no server. Your habit data is stored on your phone, and Ember's own manifest does not ask for internet access. See the [privacy policy](PRIVACY.md) for details about exports, Health Connect and device backups.
 - **Built around streaks.** Rings, flexible schedules, streaks that warn you before they break, and a stats screen that shows how you are really doing.
 - **Lives on your home screen.** Seven widgets, a Quick Settings tile and launcher shortcuts let you log a habit without opening the app.
 - **Open and changeable.** Ember is free software under the GPL-3.0. Read it, change it, and help make it better.
+
+## Getting started
+
+On a fresh install, choose a language and create your first habit, restore a backup, or skip to Home. Open **Look and day → About Ember** to see the installed version, licenses, source code and privacy policy.
 
 ## Features
 
@@ -101,7 +96,7 @@ F-Droid and IzzyOnDroid listings are planned.
 
 ## Privacy
 
-Ember stores habits, notes and settings in a local SQLite database. Nothing leaves your phone unless you export a backup yourself. Optional features ask for their own permissions: notifications and exact alarms for reminders, and Health Connect access if you turn on health syncing. You can remove any of them in Android settings.
+Ember stores habits, notes and settings in a local SQLite database. Ember has no service that uploads your habit data. Exports, device backups and optional Health Connect writes have their own controls. Read the [privacy policy](PRIVACY.md). Optional features ask for their own permissions: notifications and exact alarms for reminders, and Health Connect access if you turn on health syncing. You can remove any of them in Android settings.
 
 ## Build it yourself
 
@@ -130,7 +125,7 @@ Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security pr
 
 ## Roadmap
 
-- Release polish, store listings and screenshots
+- Capture release screenshots and complete store submission
 - Optional backup to your own Google Drive
 - More languages
 - A Wear OS companion

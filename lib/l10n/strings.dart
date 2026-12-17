@@ -1479,4 +1479,193 @@ enum AppLanguage {
   String timeHabit(String habitName) => _pick('Time $habitName', '$habitName का समय मापें', '$habitName નો સમય માપો');
   String logHabit(String habitName) => _pick('Log $habitName', '$habitName दर्ज करें', '$habitName નોંધો');
   String startsOn(String date) => _pick('Starts $date', 'शुरुआत $date', 'શરૂઆત $date');
+
+  // Welcome, about, privacy and accessibility
+  String get welcomeToEmber => _pick(
+        'Welcome to Ember',
+        'Ember में आपका स्वागत है',
+        'Emberમાં આપનું સ્વાગત છે',
+      );
+  String get welcomeIntro => _pick(
+        'Build a little progress each day. Your habits stay under your control.',
+        'हर दिन थोड़ा आगे बढ़ें। अपनी आदतों का नियंत्रण आपके हाथ में है।',
+        'દરરોજ થોડી પ્રગતિ કરો. તમારી આદતોનો કાબૂ તમારા હાથમાં છે.',
+      );
+  String get welcomeLog => _pick(
+        'Log with a tap',
+        'टैप करके दर्ज करें',
+        'ટૅપ કરીને નોંધો',
+      );
+  String get welcomeLogInfo => _pick(
+        'Tap a habit ring to check in. Hold it for details, timers or history.',
+        'दर्ज करने के लिए आदत के घेरे पर टैप करें। जानकारी, टाइमर या इतिहास के लिए दबाकर रखें।',
+        'નોંધવા માટે આદતના વર્તુળ પર ટૅપ કરો. વિગતો, ટાઇમર કે ઇતિહાસ માટે દબાવી રાખો.',
+      );
+  String get welcomeStreaks => _pick(
+        'Keep your streak going',
+        'लगातार आगे बढ़ें',
+        'સળંગ પ્રગતિ જાળવો',
+      );
+  String get welcomeStreaksInfo => _pick(
+        'Choose a schedule and see your progress in streaks and charts.',
+        'समय-सारणी चुनें और सिलसिले व चार्ट में प्रगति देखें।',
+        'સમયપત્રક પસંદ કરો અને સળંગ દિવસો તથા ચાર્ટમાં પ્રગતિ જુઓ.',
+      );
+  String get welcomeReminders => _pick(
+        'Reminders on your terms',
+        'आपकी पसंद के रिमाइंडर',
+        'તમારી પસંદગીના રિમાઇન્ડર',
+      );
+  String get welcomeRemindersInfo => _pick(
+        'Turn on reminders when creating a habit. You can change them any time.',
+        'आदत बनाते समय रिमाइंडर चालू करें। उन्हें कभी भी बदल सकते हैं।',
+        'આદત બનાવતી વખતે રિમાઇન્ડર ચાલુ કરો. તેમને ગમે ત્યારે બદલી શકો છો.',
+      );
+  String get createFirstHabit => _pick(
+        'Create my first habit',
+        'मेरी पहली आदत बनाएँ',
+        'મારી પહેલી આદત બનાવો',
+      );
+  String get skipWelcome => _pick(
+        'Skip for now',
+        'अभी छोड़ें',
+        'હમણાં છોડો',
+      );
+  String get aboutEmber => _pick(
+        'About Ember',
+        'Ember के बारे में',
+        'Ember વિશે',
+      );
+  String get aboutDescription => _pick(
+        'A private, open-source habit and streak tracker.',
+        'आदतों और सिलसिलों के लिए निजी, ओपन सोर्स ट्रैकर।',
+        'આદતો અને સળંગ પ્રગતિ માટે ખાનગી, ઓપન સોર્સ ટ્રૅકર.',
+      );
+  String get sourceCode => _pick(
+        'Source code on GitHub',
+        'GitHub पर स्रोत कोड',
+        'GitHub પર સોર્સ કોડ',
+      );
+  String get reportProblem => _pick(
+        'Report a problem',
+        'समस्या की सूचना दें',
+        'સમસ્યાની જાણ કરો',
+      );
+  String get reportProblemHint => _pick(
+        'Avoid sharing personal or health information in public issues.',
+        'सार्वजनिक इश्यू में निजी या स्वास्थ्य जानकारी साझा न करें।',
+        'જાહેર ઇશ્યૂમાં અંગત કે આરોગ્યની માહિતી શેર ન કરો.',
+      );
+  String get openSourceLicenses => _pick(
+        'Open-source licenses',
+        'ओपन सोर्स लाइसेंस',
+        'ઓપન સોર્સ લાઇસન્સ',
+      );
+  String get loadingVersion => _pick(
+        'Reading version…',
+        'संस्करण पढ़ रहे हैं…',
+        'વર્ઝન વાંચી રહ્યા છીએ…',
+      );
+  String get versionUnavailable => _pick(
+        'Version unavailable',
+        'संस्करण उपलब्ध नहीं',
+        'વર્ઝન ઉપલબ્ધ નથી',
+      );
+  String get privacyPolicy => _pick(
+        'Privacy policy',
+        'निजता नीति',
+        'ગોપનીયતા નીતિ',
+      );
+  String get policyIntro => _pick(
+        'Ember does not require an account and has no advertising, analytics or Ember-operated server.',
+        'Ember के लिए खाता ज़रूरी नहीं है। इसमें विज्ञापन, एनालिटिक्स या Ember का सर्वर नहीं है।',
+        'Ember માટે ખાતાની જરૂર નથી. તેમાં જાહેરાત, એનાલિટિક્સ કે Emberનું સર્વર નથી.',
+      );
+  String get policyLocalTitle => _pick(
+        'Local data',
+        'स्थानीय डेटा',
+        'સ્થાનિક ડેટા',
+      );
+  String get policyLocal => _pick(
+        'Habits, daily logs, goals, notes and settings are stored on your device. Ember uses them to show progress and schedule reminders. Ember does not send that information to its developer.',
+        'आदतें, दैनिक रिकॉर्ड, लक्ष्य, नोट और सेटिंग आपके डिवाइस पर रहते हैं। Ember उनसे प्रगति दिखाता है और रिमाइंडर तय करता है। यह जानकारी डेवलपर को नहीं भेजी जाती।',
+        'આદતો, દૈનિક નોંધો, લક્ષ્યો, નોંધો અને સેટિંગ્સ તમારા ઉપકરણ પર રહે છે. Ember તેનો ઉપયોગ પ્રગતિ બતાવવા અને રિમાઇન્ડર ગોઠવવા કરે છે. તે માહિતી ડેવલપરને મોકલતું નથી.',
+      );
+  String get policyHealthTitle => _pick(
+        'Optional Health Connect',
+        'वैकल्पिक Health Connect',
+        'વૈકલ્પિક Health Connect',
+      );
+  String get policyHealth => _pick(
+        'If you choose a health-linked habit and grant access, Ember reads steps, exercise or sleep to update that habit. If you enable water syncing, Ember writes the water you log to Health Connect. These features are optional. Revoke access in Health Connect settings; existing habit logs remain in Ember until you remove them.',
+        'स्वास्थ्य से जुड़ी आदत चुनकर अनुमति देने पर Ember उसे अपडेट करने के लिए कदम, व्यायाम या नींद पढ़ता है। पानी सिंक चालू करने पर दर्ज पानी Health Connect में लिखा जाता है। ये सुविधाएँ वैकल्पिक हैं। Health Connect की सेटिंग में अनुमति वापस लें; पुराने रिकॉर्ड हटाने तक Ember में रहेंगे।',
+        'આરોગ્ય સાથે જોડાયેલી આદત પસંદ કરીને પરવાનગી આપો ત્યારે Ember તે આદતને અપડેટ કરવા પગલાં, કસરત કે ઊંઘ વાંચે છે. પાણી સિંક ચાલુ કરો તો નોંધેલું પાણી Health Connectમાં લખે છે. આ સુવિધાઓ વૈકલ્પિક છે. Health Connect સેટિંગ્સમાં પરવાનગી પાછી ખેંચો. જૂની આદતની નોંધો કાઢો ત્યાં સુધી Emberમાં રહેશે.',
+      );
+  String get policyExportTitle => _pick(
+        'Backups and sharing',
+        'बैकअप और साझा करना',
+        'બૅકઅપ અને શેરિંગ',
+      );
+  String get policyExport => _pick(
+        'You decide where to save or share JSON backups and CSV exports. These files can contain personal information and are not encrypted by Ember. Protect them and delete unwanted copies separately. Android backup or device transfer may also depend on your system settings.',
+        'JSON बैकअप और CSV फ़ाइल कहाँ सहेजनी या भेजनी हैं, यह आप तय करते हैं। इनमें निजी जानकारी हो सकती है और Ember इन्हें एन्क्रिप्ट नहीं करता। इन्हें सुरक्षित रखें और अनचाही प्रतियाँ अलग से हटाएँ। Android बैकअप या डिवाइस ट्रांसफ़र भी सिस्टम सेटिंग पर निर्भर हो सकता है।',
+        'JSON બૅકઅપ અને CSV ફાઇલો ક્યાં સાચવવી કે શેર કરવી તે તમે નક્કી કરો છો. તેમાં અંગત માહિતી હોઈ શકે છે અને Ember તેને એન્ક્રિપ્ટ કરતું નથી. તેને સુરક્ષિત રાખો અને બિનજરૂરી નકલો અલગથી કાઢો. Android બૅકઅપ કે ઉપકરણ ટ્રાન્સફર પણ સિસ્ટમ સેટિંગ્સ પર આધારિત હોઈ શકે છે.',
+      );
+  String get policyDeviceTitle => _pick(
+        'Device access',
+        'डिवाइस की पहुँच',
+        'ઉપકરણની ઍક્સેસ',
+      );
+  String get policyDevice => _pick(
+        'Notification and alarm access support reminders. App lock uses Android authentication and does not encrypt the database. Habit names may appear in notifications, home-screen widgets and shortcuts. Links you open use your chosen external app.',
+        'सूचना और अलार्म की अनुमति रिमाइंडर के लिए है। ऐप लॉक Android की पहचान जाँच का उपयोग करता है और डेटाबेस एन्क्रिप्ट नहीं करता। आदतों के नाम सूचनाओं, होम स्क्रीन विजेट और शॉर्टकट में दिख सकते हैं। लिंक चुने गए बाहरी ऐप में खुलते हैं।',
+        'સૂચના અને અલાર્મની પરવાનગી રિમાઇન્ડર માટે છે. એપ લૉક Android ઓળખ ચકાસણીનો ઉપયોગ કરે છે અને ડેટાબેઝ એન્ક્રિપ્ટ કરતું નથી. આદતનાં નામ સૂચના, હોમ સ્ક્રીન વિજેટ અને શૉર્ટકટમાં દેખાઈ શકે છે. લિંક પસંદ કરેલી બાહ્ય એપમાં ખૂલે છે.',
+      );
+  String get policyDeleteTitle => _pick(
+        'Manage or remove your data',
+        'अपना डेटा प्रबंधित या हटाएँ',
+        'તમારો ડેટા સંભાળો કે કાઢો',
+      );
+  String get policyDelete => _pick(
+        'Delete habits and notes inside Ember, or clear its app storage in Android settings to remove local data. Manually exported files, system backups and data written to Health Connect are managed separately. Review permissions in Android settings.',
+        'Ember में आदतें और नोट हटाएँ या Android सेटिंग में ऐप स्टोरेज साफ़ करके स्थानीय डेटा हटाएँ। निर्यात की गई फ़ाइलें, सिस्टम बैकअप और Health Connect में लिखा डेटा अलग से प्रबंधित होता है। Android सेटिंग में अनुमतियाँ देखें।',
+        'Emberમાં આદતો અને નોંધો કાઢો અથવા Android સેટિંગ્સમાં એપ સ્ટોરેજ સાફ કરીને સ્થાનિક ડેટા કાઢો. એક્સપોર્ટ કરેલી ફાઇલો, સિસ્ટમ બૅકઅપ અને Health Connectમાં લખેલો ડેટા અલગથી સંભાળો. Android સેટિંગ્સમાં પરવાનગીઓ તપાસો.',
+      );
+  String get policyContactTitle => _pick(
+        'Questions',
+        'प्रश्न',
+        'પ્રશ્નો',
+      );
+  String get policyContact => _pick(
+        'For privacy questions, use the project’s public issue tracker. Do not post habit logs, health data or backup files.',
+        'निजता संबंधी सवालों के लिए प्रोजेक्ट के सार्वजनिक इश्यू ट्रैकर का उपयोग करें। आदतों के रिकॉर्ड, स्वास्थ्य डेटा या बैकअप फ़ाइलें पोस्ट न करें।',
+        'ગોપનીયતા અંગે પ્રશ્નો માટે પ્રોજેક્ટના જાહેર ઇશ્યૂ ટ્રૅકરનો ઉપયોગ કરો. આદતની નોંધો, આરોગ્ય ડેટા કે બૅકઅપ ફાઇલો પોસ્ટ ન કરો.',
+      );
+  String get loadingHabits => _pick(
+        'Loading your habits…',
+        'आपकी आदतें लोड हो रही हैं…',
+        'તમારી આદતો લોડ થઈ રહી છે…',
+      );
+  String get habitsLoadFailed => _pick(
+        'Could not load your habits.',
+        'आपकी आदतें लोड नहीं हो सकीं।',
+        'તમારી આદતો લોડ થઈ શકી નથી.',
+      );
+  String get retryLoadHint => _pick(
+        'Try loading them again. Retrying does not clear saved data.',
+        'फिर से लोड करके देखें। दोबारा कोशिश करने से सहेजा डेटा नहीं मिटता।',
+        'ફરી લોડ કરીને જુઓ. ફરી પ્રયાસ કરવાથી સાચવેલો ડેટા ભૂંસાતો નથી.',
+      );
+  String get tryAgain => _pick(
+        'Try again',
+        'फिर कोशिश करें',
+        'ફરી પ્રયાસ કરો',
+      );
+  String get habitRingHint => _pick(
+        'Tap to log. Touch and hold for details.',
+        'दर्ज करने के लिए टैप करें। जानकारी के लिए दबाकर रखें।',
+        'નોંધવા ટૅપ કરો. વિગતો માટે દબાવી રાખો.',
+      );
+  String installedVersion(String version) => _pick('Version $version', 'संस्करण $version', 'વર્ઝન $version');
+  String habitProgress(int percent, String streak) => _pick('$percent% · Streak $streak', '$percent% · सिलसिला $streak', '$percent% · સળંગ $streak');
 }
