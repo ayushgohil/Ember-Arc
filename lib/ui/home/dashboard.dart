@@ -38,7 +38,7 @@ class Dashboard {
       final key = label.toLowerCase();
       categories.putIfAbsent(key, () => label);
       if (selectedKey != null && selectedKey != key) continue;
-      final status = !view.schedule.isDue(day)
+      final status = !view.isDueOn(day)
           ? DashboardStatus.off
           : view.isDone
               ? DashboardStatus.done

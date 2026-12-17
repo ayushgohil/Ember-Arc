@@ -23,7 +23,7 @@ class RestoreSummary {
   final int days;
 }
 
-const backupFormatVersion = 1;
+const backupFormatVersion = 2;
 
 /// Everything Ember stores, as one JSON document.
 Future<String> exportBackupJson(AppDatabase db, {DateTime? now}) async {
@@ -34,6 +34,8 @@ Future<String> exportBackupJson(AppDatabase db, {DateTime? now}) async {
     'habits': [for (final r in await db.select(db.habits).get()) r.toJson()],
     'completions': [for (final r in await db.select(db.completions).get()) r.toJson()],
     'dayNotes': [for (final r in await db.select(db.dayNotes).get()) r.toJson()],
+    'dayProtections': [for (final r in await db.protectionsNow()) r.toJson()],
+    'habitChallenges': [for (final r in await db.select(db.habitChallenges).get()) r.toJson()],
     'habitGoals': [for (final r in await db.select(db.habitGoals).get()) r.toJson()],
   };
   return const JsonEncoder.withIndent('  ').convert(data);
@@ -41,12 +43,17 @@ Future<String> exportBackupJson(AppDatabase db, {DateTime? now}) async {
 
 /// The exact data shown for confirmation. Parsing never writes to the database.
 class BackupPreview {
-  BackupPreview._(this._habits, this._completions, this._notes, this._goals);
+  BackupPreview._(this._habits, this._completions, this._notes, this._goals, this._protections, this._challenges);
 
   final List<Habit> _habits;
   final List<Completion> _completions;
   final List<DayNote> _notes;
   final List<HabitGoal> _goals;
+  final List<DayProtection> _protections;
+  final List<HabitChallenge> _challenges;
+
+  int get protections => _protections.length;
+  int get challenges => _challenges.length;
 
   int get habits => _habits.length;
   int get days => _completions.length;
@@ -58,6 +65,8 @@ class BackupPreview {
       completionRows: _completions,
       noteRows: _notes,
       goalRows: _goals,
+      protectionRows: _protections,
+      challengeRows: _challenges,
     );
     return RestoreSummary(habits: habits, days: days);
   }
@@ -86,6 +95,9 @@ BackupPreview previewBackupJson(String source) {
     final list = root[key];
     // Older files may have no goal history. Recreate it from the habits.
     if (key == 'habitGoals' && !root.containsKey(key)) return <T>[];
+    if (version == 1 && (key == 'dayProtections' || key == 'habitChallenges') && !root.containsKey(key)) {
+      return <T>[];
+    }
     if (list is! List) throw BackupException('The backup is damaged ($key).');
     return [
       for (final item in list)
@@ -97,6 +109,8 @@ BackupPreview previewBackupJson(String source) {
   final List<Completion> completionRows;
   final List<DayNote> noteRows;
   final List<HabitGoal> goalRows;
+  final List<DayProtection> protectionRows;
+  final List<HabitChallenge> challengeRows;
   try {
     // Backups made before a column existed don't have it; use its default.
     habitRows = rows('habits', (m) => Habit.fromJson({
@@ -108,6 +122,8 @@ BackupPreview previewBackupJson(String source) {
     completionRows = rows('completions', Completion.fromJson);
     noteRows = rows('dayNotes', (m) => DayNote.fromJson({'pinned': false, ...m}));
     goalRows = rows('habitGoals', HabitGoal.fromJson);
+    protectionRows = rows('dayProtections', DayProtection.fromJson);
+    challengeRows = rows('habitChallenges', HabitChallenge.fromJson);
   } on BackupException {
     rethrow;
   } catch (_) {
@@ -116,6 +132,8 @@ BackupPreview previewBackupJson(String source) {
   final known = {for (final h in habitRows) h.id};
   if (known.length != habitRows.length ||
       completionRows.any((c) => !known.contains(c.habitId)) ||
+      protectionRows.any((p) => p.habitId != null && !known.contains(p.habitId)) ||
+      challengeRows.any((c) => !known.contains(c.habitId)) ||
       goalRows.any((g) => !known.contains(g.habitId))) {
     throw BackupException('The backup is damaged (habits do not match their history).');
   }
@@ -127,6 +145,22 @@ BackupPreview previewBackupJson(String source) {
   bool validDay(String key) {
     final parsed = DateTime.tryParse(key);
     return parsed != null && dayKey(parsed) == key;
+  }
+
+  final vacations = protectionRows.where((p) => p.habitId == null).toList()
+    ..sort((a, b) => a.startsOn.compareTo(b.startsOn));
+  for (var i = 1; i < vacations.length; i++) {
+    if (vacations[i].startsOn.compareTo(vacations[i - 1].endsOn) <= 0) {
+      throw BackupException('The backup contains overlapping vacations.');
+    }
+  }
+  if (protectionRows.any((p) => !validDay(p.startsOn) || !validDay(p.endsOn) ||
+          p.startsOn.compareTo(p.endsOn) > 0 || (p.habitId != null && p.startsOn != p.endsOn)) ||
+      challengeRows.any((c) => !validDay(c.startsOn) || c.targetDays < 1) ||
+      {for (final p in protectionRows) p.id}.length != protectionRows.length ||
+      {for (final p in protectionRows) (p.habitId, p.startsOn)}.length != protectionRows.length ||
+      {for (final c in challengeRows) (c.habitId, c.startsOn)}.length != challengeRows.length) {
+    throw BackupException('The backup contains invalid time off or challenges.');
   }
 
   bool invalidSchedule(int type) => type < 0 || type >= ScheduleType.values.length;
@@ -150,7 +184,7 @@ BackupPreview previewBackupJson(String source) {
       {for (final n in noteRows) n.day}.length != noteRows.length) {
     throw BackupException('The backup contains invalid or duplicate entries.');
   }
-  return BackupPreview._(habitRows, completionRows, noteRows, goalRows);
+  return BackupPreview._(habitRows, completionRows, noteRows, goalRows, protectionRows, challengeRows);
 }
 
 String _csv(String value) =>

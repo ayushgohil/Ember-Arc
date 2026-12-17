@@ -12,14 +12,16 @@ final insightsProvider = Provider.autoDispose.family<AsyncValue<InsightData>, Da
   final habits = ref.watch(habitsProvider);
   final completions = ref.watch(completionsProvider);
   final goals = ref.watch(goalsProvider);
-  final error = habits.error ?? completions.error ?? goals.error;
+  final protections = ref.watch(protectionsProvider);
+  final error = habits.error ?? completions.error ?? goals.error ?? protections.error;
   if (error != null) return AsyncValue.error(error, StackTrace.current);
-  if (!habits.hasValue || !completions.hasValue || !goals.hasValue) return const AsyncValue.loading();
+  if (!habits.hasValue || !completions.hasValue || !goals.hasValue || !protections.hasValue) return const AsyncValue.loading();
   return AsyncValue.data(InsightData(
     through: through,
     habits: habits.requireValue,
     completions: completions.requireValue,
     goals: goals.requireValue,
+    protections: protections.requireValue,
   ));
 });
 
@@ -29,6 +31,7 @@ class InsightData {
     required List<Habit> habits,
     required List<Completion> completions,
     required List<HabitGoal> goals,
+    List<DayProtection> protections = const [],
   }) {
     final start = insightStart(through);
     final firstKey = dayKey(start);
@@ -48,11 +51,14 @@ class InsightData {
         continue;
       }
       available.add(h);
+      final protected = protectionFor(protections, h.id);
       final timeline = timelineFor(h, versions[h.id] ?? const []);
       for (var day = start; !day.isAfter(through); day = addDays(day, 1)) {
+        final amount = amounts[h.id]?[dayKey(day)] ?? 0;
+        if (amount == 0 && protected.contains(dayKey(day))) continue;
         final goal = dailyGoalOn(
           day: day, start: h.createdAt, end: h.endDate, timeline: timeline,
-          amount: amounts[h.id]?[dayKey(day)] ?? 0, limit: h.limitMode,
+          amount: amount, limit: h.limitMode,
         );
         if (goal != null) (_byDay[day] ??= {})[h.id] = goal;
       }

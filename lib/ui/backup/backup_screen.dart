@@ -82,10 +82,12 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           context: context,
           builder: (dialogContext) => AlertDialog(
             title: const Text('Replace everything?'),
+            scrollable: true,
             content: Text(
-              'This backup contains ${preview.habits} habits, ${preview.days} logged days '
-              'and ${preview.notes} notes.\n\n'
-              'It will replace your habits, history and notes and clear active timers. '
+              'This backup contains ${preview.habits} habits, ${preview.days} logged days, '
+              '${preview.notes} notes, ${preview.challenges} challenges and '
+              '${preview.protections} time-off entries.\n\n'
+              'It will replace your habits, history, notes, challenges and time off and clear active timers. '
               'This cannot be undone.',
             ),
             actions: [
@@ -105,7 +107,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           await service.cancelHabit(habit.id);
           await service.cancelTimer(habit.id);
         }
-        await service.syncAll(await db.select(db.habits).get());
+        await service.syncAll(await db.select(db.habits).get(), protections: await db.protectionsNow());
         _say('Restored ${summary.habits} habits and ${summary.days} logged days.');
       });
 

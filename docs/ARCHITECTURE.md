@@ -50,6 +50,14 @@ The generated `*.g.dart` files are not committed. Run `dart run build_runner bui
 
 **Changing the schema:** raise `schemaVersion`, add a step to the migration that keeps existing data (usually `m.addColumn`), and test it. Old backups must still restore (see `lib/data/backup.dart`).
 
+## Milestones and time off
+
+Schema 15 adds `DayProtections` and `HabitChallenges`. A freeze has one date and a habit ID. A vacation has no habit ID and includes both endpoints. Returning early preserves past dates. The reminder planner checks these dates both in the foreground and in the periodic Android job. Timers are independent.
+
+A completed period still counts. When protected dates cover the shortfall for an unfinished period, it contributes neither a win nor a miss to streaks or the completion denominator. A protected day with no time logged never generates a limit-mode win.
+
+Badges and challenge progress are computed from local history. A challenge counts distinct days meeting the goal from its start until the next attempt. Editing past logs can change earned badges and challenge results. Deleting a habit removes its challenges and freezes. JSON backup version 2 includes both tables and still accepts version 1 on restore.
+
 ## Dashboard
 
 Schema 14 adds a category label to each habit. Older rows and JSON backups default to an empty label. The dashboard groups labels without regard to case or extra spaces, using the first spelling in saved order. Unassigned habits appear last when grouping is enabled.

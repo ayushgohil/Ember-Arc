@@ -146,7 +146,8 @@ class _EmberAppState extends ConsumerState<EmberApp>
   void _resyncRemindersIfChanged(List<HabitView> views) {
     // Include future starts too. They need alarms even before they appear on Home.
     final habits = ref.read(habitsProvider).valueOrNull;
-    if (habits == null) return;
+    final protections = ref.read(protectionsProvider).valueOrNull;
+    if (habits == null || protections == null) return;
     final now = DateTime.now();
     // Between midnight and a custom day start the app still shows yesterday.
     final done = {
@@ -156,12 +157,13 @@ class _EmberAppState extends ConsumerState<EmberApp>
     };
     final fingerprint = [
       dayKey(now),
+      for (final p in protections) '${p.habitId}:${p.startsOn}:${p.endsOn}',
       for (final h in habits)
         if (h.reminderEnabled) '${h.id}:${h.hashCode}:${done.contains(h.id)}',
     ].join('|');
     if (fingerprint == _reminderFingerprint) return;
     _reminderFingerprint = fingerprint;
-    HabitNotificationService.instance.syncAll(habits, doneToday: done);
+    HabitNotificationService.instance.syncAll(habits, protections: protections, doneToday: done);
   }
 
   @override

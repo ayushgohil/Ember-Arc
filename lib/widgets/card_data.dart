@@ -109,6 +109,8 @@ CardHabit buildCardHabit(HabitView view, HabitHistory history, DateTime today) {
     final day = addDays(first, i - lead);
     if (history.doneDays.contains(dayKey(day))) {
       cells.add(DotState.done);
+    } else if (history.protectedDays.contains(dayKey(day))) {
+      cells.add(DotState.off);
     } else if (day == startOfDay(today)) {
       cells.add(DotState.today);
     } else if (day.isAfter(today)) {

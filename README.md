@@ -43,6 +43,11 @@ Screenshots go here once they are added to docs/screenshots/, for example:
 - Reminders for every habit at the times you choose
 - Habit templates, a habit library for pausing, restoring and reordering, and an Up Next list
 
+**Milestones**
+- Tap the trophy on Home for six badges earned from your habit history.
+- Start a 3, 7, 14 or 30-day challenge. Successful days can be separate.
+- Freeze an unfinished day for one habit or plan a vacation for all habits. Protected dates silence habit reminders. Real logs still count and you can return early.
+
 **Timers**
 - A full-screen timer with a progress ring that keeps running with the app closed
 - Split a goal into sessions (for example four 25-minute focus rounds), with a notification when each one ends

@@ -25,6 +25,9 @@ enum DayState {
   /// Some progress, but short of the daily target.
   partial,
 
+  /// A freeze or vacation protects the streak without awarding a completion.
+  protected,
+
   /// A scheduled day that has passed with nothing logged.
   missed,
 
@@ -49,12 +52,15 @@ DayState dayStateFor({
   required DateTime today,
   required DateTime start,
   bool limit = false,
+  bool protected = false,
 }) {
   final d = startOfDay(day);
   final t = startOfDay(today);
   if (d.isBefore(startOfDay(start))) return DayState.beforeStart;
   if (d.isAfter(t)) return DayState.future;
+  if (protected && amount == 0) return DayState.protected;
   if (target > 0 && meetsGoal(amount, target, limit: limit)) return DayState.done;
+  if (protected) return DayState.protected;
   if (limit) return DayState.missed;
   if (amount > 0) return DayState.partial;
 
