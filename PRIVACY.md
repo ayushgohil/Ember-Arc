@@ -26,4 +26,4 @@ Delete habits and notes inside Ember Arc, or clear its app storage in Android se
 
 For privacy questions, use the project’s public issue tracker. Do not post habit logs, health data or backup files.
 
-[Project issue tracker](https://github.com/ayushgohil/Habit-Tracker-APP/issues)
+[Project issue tracker](https://github.com/ayushgohil/Ember-Arc/issues)

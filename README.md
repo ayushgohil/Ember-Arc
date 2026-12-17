@@ -11,15 +11,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ayushgohil/Habit-Tracker-APP/releases/latest"><img alt="Download the latest APK" src="https://img.shields.io/badge/Download-Android%20APK-FF7848?style=for-the-badge&amp;logo=android&amp;logoColor=white&amp;labelColor=201A18"></a>
-  <a href="https://github.com/ayushgohil/Habit-Tracker-APP"><img alt="Star Ember Arc on GitHub" src="https://img.shields.io/github/stars/ayushgohil/Habit-Tracker-APP?style=for-the-badge&amp;label=Star%20on%20GitHub&amp;logo=github&amp;color=FFBB6B&amp;labelColor=201A18"></a>
+  <a href="https://github.com/ayushgohil/Ember-Arc/releases/latest"><img alt="Download the latest APK" src="https://img.shields.io/badge/Download-Android%20APK-FF7848?style=for-the-badge&amp;logo=android&amp;logoColor=white&amp;labelColor=201A18"></a>
+  <a href="https://github.com/ayushgohil/Ember-Arc"><img alt="Star Ember Arc on GitHub" src="https://img.shields.io/github/stars/ayushgohil/Ember-Arc?style=for-the-badge&amp;label=Star%20on%20GitHub&amp;logo=github&amp;color=FFBB6B&amp;labelColor=201A18"></a>
 </p>
 
 <p align="center">
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&amp;logoColor=white">
   <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-FF7848"></a>
-  <a href="https://github.com/ayushgohil/Habit-Tracker-APP/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ayushgohil/Habit-Tracker-APP?color=FF7848"></a>
-  <a href="https://github.com/ayushgohil/Habit-Tracker-APP/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/ayushgohil/Habit-Tracker-APP/total?color=FF7848"></a>
+  <a href="https://github.com/ayushgohil/Ember-Arc/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ayushgohil/Ember-Arc?color=FF7848"></a>
+  <a href="https://github.com/ayushgohil/Ember-Arc/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/ayushgohil/Ember-Arc/total?color=FF7848"></a>
   <img alt="Built with Flutter" src="https://img.shields.io/badge/Built%20with-Flutter-02569B?logo=flutter">
 </p>
 
@@ -126,7 +126,7 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 
 ## Download and install
 
-Get the latest APK from the [Releases page](https://github.com/ayushgohil/Habit-Tracker-APP/releases/latest).
+Get the latest APK from the [Releases page](https://github.com/ayushgohil/Ember-Arc/releases/latest).
 
 | Your phone | File to pick |
 | --- | --- |
@@ -136,7 +136,7 @@ Get the latest APK from the [Releases page](https://github.com/ayushgohil/Habit-
 
 Earlier releases use the previous `ember-…` filename prefix. Every release is signed with the same key, so a new APK installs over the old one and keeps your habits. `SHA256SUMS.txt` on each release lets you check your download.
 
-**Obtainium (automatic updates).** Add `https://github.com/ayushgohil/Habit-Tracker-APP` in [Obtainium](https://github.com/ImranR98/Obtainium) and set the APK filter to `arm64`.
+**Obtainium (automatic updates).** Add `https://github.com/ayushgohil/Ember-Arc` in [Obtainium](https://github.com/ImranR98/Obtainium) and set the APK filter to `arm64`.
 
 F-Droid and IzzyOnDroid listings are planned.
 
@@ -153,8 +153,8 @@ Ember Arc stores habits, notes and settings in a local SQLite database. It has n
 You need the [Flutter SDK](https://docs.flutter.dev/get-started/install) (3.27 or newer), JDK 17 and the Android SDK (Android Studio installs both).
 
 ```bash
-git clone https://github.com/ayushgohil/Habit-Tracker-APP.git
-cd Habit-Tracker-APP
+git clone https://github.com/ayushgohil/Ember-Arc.git
+cd Ember-Arc
 
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs   # database code
@@ -167,8 +167,8 @@ Run `flutter analyze` and `flutter test` before you open a pull request. A local
 
 Ember Arc is an independent, free and open-source project. If the app makes building a habit easier, a GitHub star helps other people discover it.
 
-- [Star the repository](https://github.com/ayushgohil/Habit-Tracker-APP) and share Ember Arc with someone building a routine.
-- [Report a bug or suggest an improvement](https://github.com/ayushgohil/Habit-Tracker-APP/issues).
+- [Star the repository](https://github.com/ayushgohil/Ember-Arc) and share Ember Arc with someone building a routine.
+- [Report a bug or suggest an improvement](https://github.com/ayushgohil/Ember-Arc/issues).
 - Contribute a translation, code change, documentation fix or design idea.
 
 ## Contributing
