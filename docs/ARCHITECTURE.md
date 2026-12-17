@@ -74,6 +74,14 @@ Home opens Insights through the selected Ember day and carries over the category
 
 A flexible schedule contributes on logged days without imposing a daily quota. Limit habits count days within the limit, including zero. The streak engine still evaluates whole periods. Insights never writes logs or changes streaks.
 
+### Advanced analytics
+
+The Analytics tab shares the habit/category selection with the weekly overview but has its own date range. `lib/data/analytics.dart` indexes all saved habits, completion rows, goal histories and protections using existing provider streams. It includes ended habits through their end date and paused or archived habits before their current stop date. Historical pause intervals are not recorded.
+
+`lib/core/analytics.dart` reuses the calendar period boundaries from the streak engine. A consistency score is completed periods divided by eligible periods, giving one vote per closed daily, weekday, interval, weekly, fortnightly, monthly or yearly period. Partial progress and misses appear separately. Whole periods must be inside the selected range and active dates. Today is excluded until it closes. Amount changes use the daily historical target; incompatible schedule changes break the period and omit it. Real successes take priority over protected dates, and protected dates can excuse a shortfall. Unscored ranges show a dash rather than zero.
+
+Trends compare the preceding range of equal calendar length using habits with scores in both windows. Weekday analysis uses only daily/fixed-weekday periods and requires repeated observations for strongest days. Monthly summaries group by period end month. Suggestions are rule-based over sufficient local history; no data leaves the device. The weekly activity heatmap retains its own activity-based semantics.
+
 ## Days, schedules and streaks
 
 - People can choose when their day starts (for example 4 am). Always go through `lib/core/day.dart` (`currentDay`, `currentDayKey`, `dayKey`, `addDays`) rather than comparing raw `DateTime.now()` values.

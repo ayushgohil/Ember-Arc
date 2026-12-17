@@ -124,8 +124,9 @@ class HabitStats {
   final int totalPeriods;
 }
 
-class _Period {
-  const _Period(this.start, this.end, this.unit);
+/// Calendar boundaries shared by streaks and closed-period analytics.
+class SchedulePeriod {
+  const SchedulePeriod(this.start, this.end, this.unit);
   final DateTime start;
   final DateTime end;
   final StreakUnit unit;
@@ -139,38 +140,38 @@ DateTime _fortnightStart(DateTime d) {
   return addDays(anchor, fortnights * 14);
 }
 
-_Period _periodFor(Schedule s, DateTime day) {
+SchedulePeriod schedulePeriodFor(Schedule s, DateTime day) {
   final d = startOfDay(day);
   switch (s.type) {
     case ScheduleType.daily:
     case ScheduleType.weekdays:
-      return _Period(d, d, StreakUnit.days);
+      return SchedulePeriod(d, d, StreakUnit.days);
     case ScheduleType.everyNDays:
       final anchor = startOfDay(s.anchorDate ?? DateTime(1970, 1, 5));
       final interval = s.intervalDays < 1 ? 1 : s.intervalDays;
       final index = daysBetween(anchor, d) ~/ interval;
       final start = addDays(anchor, index * interval);
-      return _Period(start, addDays(start, interval - 1), StreakUnit.days);
+      return SchedulePeriod(start, addDays(start, interval - 1), StreakUnit.days);
     case ScheduleType.timesPerWeek:
     case ScheduleType.weekly:
       final start = startOfWeek(d);
-      return _Period(start, addDays(start, 6), StreakUnit.weeks);
+      return SchedulePeriod(start, addDays(start, 6), StreakUnit.weeks);
     case ScheduleType.fortnightly:
       final start = _fortnightStart(d);
-      return _Period(start, addDays(start, 13), StreakUnit.fortnights);
+      return SchedulePeriod(start, addDays(start, 13), StreakUnit.fortnights);
     case ScheduleType.monthly:
       final start = _monthStart(d);
-      return _Period(start, DateTime(start.year, start.month + 1, 0), StreakUnit.months);
+      return SchedulePeriod(start, DateTime(start.year, start.month + 1, 0), StreakUnit.months);
     case ScheduleType.yearly:
       final start = _yearStart(d);
-      return _Period(start, DateTime(start.year, 12, 31), StreakUnit.years);
+      return SchedulePeriod(start, DateTime(start.year, 12, 31), StreakUnit.years);
   }
 }
 
-bool _samePeriod(_Period a, _Period b) => a.start == b.start;
+bool _samePeriod(SchedulePeriod a, SchedulePeriod b) => a.start == b.start;
 
-List<_Period> _periods(Schedule schedule, DateTime from, DateTime through) {
-  final result = <_Period>[];
+List<SchedulePeriod> _periods(Schedule schedule, DateTime from, DateTime through) {
+  final result = <SchedulePeriod>[];
   var cursor = startOfDay(from);
   final end = startOfDay(through);
   while (!cursor.isAfter(end) && result.length < 4000) {
@@ -178,14 +179,14 @@ List<_Period> _periods(Schedule schedule, DateTime from, DateTime through) {
       cursor = addDays(cursor, 1);
       continue;
     }
-    final p = _periodFor(schedule, cursor);
+    final p = schedulePeriodFor(schedule, cursor);
     if (result.isEmpty || !_samePeriod(result.last, p)) result.add(p);
     cursor = addDays(p.end, 1);
   }
   return result;
 }
 
-bool _periodComplete(Schedule schedule, _Period period, Set<String> doneDays) {
+bool _periodComplete(Schedule schedule, SchedulePeriod period, Set<String> doneDays) {
   // An every-N-days window is flexible: doing the habit on any day inside the
   // window counts, not only on the day the window opens.
   final flexible = schedule.type == ScheduleType.everyNDays;
@@ -201,7 +202,7 @@ bool _periodComplete(Schedule schedule, _Period period, Set<String> doneDays) {
 /// Leave a protected, unfinished period out of both the streak and the
 /// completion denominator. Real completions always take priority. For quota
 /// schedules each protected date can cover at most one missing day.
-List<_Period> _scoredPeriods(Schedule schedule, DateTime start, DateTime end,
+List<SchedulePeriod> _scoredPeriods(Schedule schedule, DateTime start, DateTime end,
     Set<String> doneDays, ProtectedDays protectedDays) {
   final periods = _periods(schedule, start, end);
   if (protectedDays.isEmpty) return periods;
@@ -226,7 +227,7 @@ List<_Period> _scoredPeriods(Schedule schedule, DateTime start, DateTime end,
 
 /// How much of a period was achieved, from 0 to 1. Each day counts for the
 /// share of its target reached, so a half-finished day is half a day.
-double _periodCredit(Schedule schedule, _Period period, Map<String, double> dayProgress) {
+double _periodCredit(Schedule schedule, SchedulePeriod period, Map<String, double> dayProgress) {
   final flexible = schedule.type == ScheduleType.everyNDays;
   var total = 0.0;
   for (var day = period.start; !day.isAfter(period.end); day = addDays(day, 1)) {

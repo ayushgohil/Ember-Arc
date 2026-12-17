@@ -61,6 +61,7 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 **Streaks and stats**
 - Open Insights beside the Home date or from a habit’s stats to explore 12 weeks of activity. Tap a day for amounts and targets, or compare the latest seven days with the previous seven.
 - Switch between all habits, a category and a single habit. Insights run on your phone.
+- Open **Insights → Analytics** for 7, 30, 90, 365-day or custom ranges (up to 3,660 days), consistency scores, trends against the previous range, strongest weekdays, monthly summaries, and local suggestions. Scores use whole, closed schedule periods, including flexible quotas; today and incomplete boundary periods are excluded.
 - Current and best streak, completion rate and total done for every habit and schedule
 - A warning when today's streak is about to be lost
 - A calendar you can tap to fix any day, and week, month and year charts you can touch for details
