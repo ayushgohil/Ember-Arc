@@ -52,6 +52,15 @@ void main() {
     expect(periods.single.outcome, PeriodOutcome.completed);
   });
 
+  test('fixed and interval schedules ignore a stale quota from a previous schedule', () {
+    for (final type in [ScheduleType.daily, ScheduleType.weekdays, ScheduleType.everyNDays]) {
+      final schedule = Schedule(type: type, intervalDays: 7, anchorDate: monday, periodTarget: 5);
+      expect(schedule.target, 1);
+      final input = habit(schedule: schedule, start: monday, amounts: {key(0): 1});
+      expect(scorePeriods(input, week, nextMonday).first.outcome, PeriodOutcome.completed);
+    }
+  });
+
   test('weekly quotas count one period, including a real miss with no logs', () {
     const schedule = Schedule(type: ScheduleType.timesPerWeek, timesPerWeek: 3);
     final input = habit(schedule: schedule, amounts: {key(0): 5, key(2): 1, key(4): 1});

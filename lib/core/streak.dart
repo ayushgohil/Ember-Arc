@@ -55,10 +55,13 @@ class Schedule {
   }
 
   int get _safeInterval => intervalDays < 1 ? 1 : intervalDays;
-  int get target => (type == ScheduleType.timesPerWeek
-          ? timesPerWeek.clamp(1, 7)
-          : periodTarget.clamp(1, 366))
-      .toInt();
+  // A quota from an earlier schedule may remain in saved goal history.
+  // Daily, selected weekdays and interval schedules need one successful day.
+  int get target => switch (type) {
+    ScheduleType.daily || ScheduleType.weekdays || ScheduleType.everyNDays => 1,
+    ScheduleType.timesPerWeek => timesPerWeek.clamp(1, 7).toInt(),
+    _ => periodTarget.clamp(1, 366).toInt(),
+  };
 
   String describe() {
     switch (type) {
