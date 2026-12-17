@@ -25,6 +25,9 @@ class Habits extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().withLength(min: 1, max: 60)();
 
+  /// An optional, user-defined group on the dashboard.
+  TextColumn get category => text().withDefault(const Constant(''))();
+
   /// Key into `habitIcons`.
   TextColumn get iconKey => text()();
 
@@ -157,7 +160,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -196,6 +199,9 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 10) {
             await m.addColumn(habits, habits.sessionSeconds);
+          }
+          if (from < 14) {
+            await m.addColumn(habits, habits.category);
           }
           if (from < 13) {
             await m.addColumn(habits, habits.endDate);

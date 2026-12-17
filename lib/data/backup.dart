@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../core/day.dart';
 import '../core/goals.dart';
 import '../core/health.dart';
+import '../core/habit_category.dart';
 import '../core/streak.dart';
 import 'database.dart';
 import 'providers.dart';
@@ -98,7 +99,12 @@ BackupPreview previewBackupJson(String source) {
   final List<HabitGoal> goalRows;
   try {
     // Backups made before a column existed don't have it; use its default.
-    habitRows = rows('habits', (m) => Habit.fromJson({'healthMetric': 0, 'unitLabel': '', 'stepSize': 1, 'extraReminders': '', 'sessionSeconds': 0, 'limitMode': false, 'linkUrl': '', 'writeToHealth': false, ...m}));
+    habitRows = rows('habits', (m) => Habit.fromJson({
+      'healthMetric': 0, 'unitLabel': '', 'stepSize': 1, 'extraReminders': '',
+      'sessionSeconds': 0, 'limitMode': false, 'linkUrl': '', 'writeToHealth': false,
+      ...m,
+      'category': m.containsKey('category') ? categoryLabel(m['category'] as String) : '',
+    }));
     completionRows = rows('completions', Completion.fromJson);
     noteRows = rows('dayNotes', (m) => DayNote.fromJson({'pinned': false, ...m}));
     goalRows = rows('habitGoals', HabitGoal.fromJson);
