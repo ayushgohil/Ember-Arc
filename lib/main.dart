@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
 import 'data/database.dart';
 import 'data/day_start.dart';
+import 'data/reminder_data.dart';
 import 'notifications/habit_notification_service.dart';
 import 'security/app_lock.dart';
 
@@ -23,9 +24,12 @@ Future<void> refreshEmberReminders() async {
   WidgetsFlutterBinding.ensureInitialized();
   var success = false;
   try {
+    await loadDayStart();
     final db = AppDatabase();
     try {
-      await HabitNotificationService.instance.renewReminders(await db.activeHabitsNow(), await db.protectionsNow());
+      await HabitNotificationService.instance.renewReminders(
+        await db.activeHabitsNow(), await db.protectionsNow(), await ReminderData.load(db, DateTime.now()),
+      );
     } finally {
       await db.close();
     }

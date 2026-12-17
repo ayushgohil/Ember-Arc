@@ -114,7 +114,7 @@ BackupPreview previewBackupJson(String source) {
   try {
     // Backups made before a column existed don't have it; use its default.
     habitRows = rows('habits', (m) => Habit.fromJson({
-      'healthMetric': 0, 'unitLabel': '', 'stepSize': 1, 'extraReminders': '',
+      'smartReminders': false, 'healthMetric': 0, 'unitLabel': '', 'stepSize': 1, 'extraReminders': '',
       'sessionSeconds': 0, 'limitMode': false, 'linkUrl': '', 'writeToHealth': false,
       ...m,
       'category': m.containsKey('category') ? categoryLabel(m['category'] as String) : '',
@@ -173,7 +173,8 @@ BackupPreview previewBackupJson(String source) {
           invalidTime(h.partialNudgeHour, h.partialNudgeMinute) ||
           h.taskType < 0 || h.taskType >= HabitTaskType.values.length ||
           invalidSchedule(h.scheduleType) || hasEndedBefore(h.endDate, h.createdAt)) ||
-      completionRows.any((c) => !validDay(c.day) || c.amount < 0) ||
+      completionRows.any((c) => !validDay(c.day) || c.amount < 0 ||
+          (c.checkInMinute != null && (c.checkInMinute! < 0 || c.checkInMinute! >= 1440))) ||
       noteRows.any((n) => !validDay(n.day)) ||
       goalRows.any((g) => !validDay(g.effectiveFrom) || invalidSchedule(g.scheduleType) ||
           g.target < 1 || g.intervalDays < 1) ||

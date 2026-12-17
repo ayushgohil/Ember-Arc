@@ -10,6 +10,7 @@ import '../health/health_writer.dart';
 import '../core/timer.dart';
 import 'database.dart';
 import 'day_start.dart';
+import 'reminder_data.dart';
 import '../notifications/habit_notification_service.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -312,7 +313,10 @@ class HabitActions {
   HabitActions(this._db);
   final AppDatabase _db;
   Future<void> setAmount(HabitView view, DateTime day, int amount) async {
-    await _db.setCompletion(habitId: view.habit.id, day: dayKey(day), amount: amount);
+    await _db.setCompletion(
+      habitId: view.habit.id, day: dayKey(day), amount: amount,
+      checkedInAt: view.habit.smartReminders ? DateTime.now() : null,
+    );
     await mirrorToHealth(view.habit, view.countToday, amount, day);
   }
   /// Sets what was logged for a habit on any day (used by the calendar).
@@ -332,6 +336,7 @@ class HabitActions {
     required Schedule schedule, required int dailyTarget, required int sortOrder,
     HabitTaskType taskType = HabitTaskType.normal, bool twoDayRule = false,
     int targetDurationSeconds = 1800,
+    bool smartReminders = false,
     bool reminderEnabled = false, int reminderHour = 20, int reminderMinute = 0,
     bool partialNudgeEnabled = false, int partialNudgeHour = 21, int partialNudgeMinute = 0,
     DateTime? startDate,
@@ -356,6 +361,7 @@ class HabitActions {
     sortOrder: Value(sortOrder), taskType: Value(taskType.index),
     twoDayRule: Value(twoDayRule), intervalDays: Value(schedule.intervalDays),
     periodTarget: Value(schedule.periodTarget), targetDurationSeconds: Value(targetDurationSeconds),
+    smartReminders: Value(smartReminders),
     reminderEnabled: Value(reminderEnabled), reminderHour: Value(reminderHour), reminderMinute: Value(reminderMinute),
     partialNudgeEnabled: Value(partialNudgeEnabled), partialNudgeHour: Value(partialNudgeHour), partialNudgeMinute: Value(partialNudgeMinute),
   ));
@@ -363,6 +369,7 @@ class HabitActions {
     required int id, required String name, required String iconKey, required int colorValue,
     required Schedule schedule, required int dailyTarget, required HabitTaskType taskType,
     required bool twoDayRule, required int targetDurationSeconds,
+    bool? smartReminders,
     required bool reminderEnabled, required int reminderHour, required int reminderMinute,
     required bool partialNudgeEnabled, required int partialNudgeHour, required int partialNudgeMinute,
     DateTime? startDate,
@@ -390,6 +397,7 @@ class HabitActions {
     periodTarget: Value(schedule.periodTarget), dailyTarget: Value(dailyTarget),
     taskType: Value(taskType.index), twoDayRule: Value(twoDayRule),
     targetDurationSeconds: Value(targetDurationSeconds),
+    smartReminders: smartReminders == null ? const Value.absent() : Value(smartReminders),
     reminderEnabled: Value(reminderEnabled), reminderHour: Value(reminderHour), reminderMinute: Value(reminderMinute),
     partialNudgeEnabled: Value(partialNudgeEnabled), partialNudgeHour: Value(partialNudgeHour), partialNudgeMinute: Value(partialNudgeMinute),
     ));
@@ -415,7 +423,9 @@ class HabitActions {
     if (habit == null) {
       await HabitNotificationService.instance.cancelHabit(id);
     } else {
-      await HabitNotificationService.instance.syncHabit(habit, protections: await _db.protectionsNow());
+      await HabitNotificationService.instance.syncHabit(
+        habit, protections: await _db.protectionsNow(), progress: await ReminderData.forHabit(_db, id),
+      );
     }
   }
 

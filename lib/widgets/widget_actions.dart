@@ -40,7 +40,10 @@ Future<bool> _log(AppDatabase db, int habitId, DateTime day, {required bool comp
     final before = await db.loggedAmount(habitId, key);
     if (before >= goal.target) return null;
     final after = complete ? goal.target : before + habit.stepSize;
-    await db.setCompletion(habitId: habitId, day: key, amount: after);
+    await db.setCompletion(
+      habitId: habitId, day: key, amount: after,
+      checkedInAt: habit.smartReminders ? DateTime.now() : null,
+    );
     return (habit, before, after);
   });
   if (change == null) return false;
@@ -76,8 +79,8 @@ Future<void> emberWidgetBackground(Uri? uri) async {
         if (await _isTimed(db, id)) await HabitActions(db).finishTimer(id);
     }
     final views = await loadViewsOn(db, day);
-    if (views.any((v) => v.habit.id == id && v.isDone)) {
-      await HabitNotificationService.instance.cancelToday(id);
+    if (uri.host != 'start') {
+      await HabitNotificationService.instance.afterBackgroundLog(db, id);
     }
     // Redraw the widget right away with the new progress.
     await HomeScreenWidget.instance.sync(views, day);

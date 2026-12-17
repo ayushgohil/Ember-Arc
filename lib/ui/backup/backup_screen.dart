@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../data/backup.dart';
 import '../../data/csv_import.dart';
 import '../../data/providers.dart';
+import '../../data/reminder_data.dart';
 import '../../notifications/habit_notification_service.dart';
 import '../../theme/ember_theme.dart';
 import '../privacy/privacy_screen.dart';
@@ -108,7 +109,10 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           await service.cancelHabit(habit.id);
           await service.cancelTimer(habit.id);
         }
-        await refresh.syncAll(await db.select(db.habits).get(), protections: await db.protectionsNow());
+        await refresh.syncAll(
+          await db.select(db.habits).get(), protections: await db.protectionsNow(),
+          progress: await ReminderData.load(db, DateTime.now()),
+        );
         _say('Restored ${summary.habits} habits and ${summary.days} logged days.');
       });
 

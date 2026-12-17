@@ -13,6 +13,7 @@ import '../../health/health_writer.dart';
 import '../../core/timer.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
+import '../../data/reminder_data.dart';
 import '../../health/health_sync.dart';
 import '../../notifications/habit_notification_service.dart';
 import '../../theme/ember_theme.dart';
@@ -51,6 +52,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   bool _twoDayRule = false;
   bool _limit = false;
   bool _reminderEnabled = false;
+  bool _smartReminders = false;
   TimeOfDay _reminderTime = const TimeOfDay(hour: 20, minute: 0);
   bool _partialNudgeEnabled = false;
   TimeOfDay _partialNudgeTime = const TimeOfDay(hour: 21, minute: 0);
@@ -101,6 +103,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
     _periodTarget = h.periodTarget;
     _twoDayRule = h.twoDayRule;
     _reminderEnabled = h.reminderEnabled;
+    _smartReminders = h.smartReminders;
     _reminderTime = TimeOfDay(hour: h.reminderHour, minute: h.reminderMinute);
     _partialNudgeEnabled = h.partialNudgeEnabled;
     _partialNudgeTime = TimeOfDay(hour: h.partialNudgeHour, minute: h.partialNudgeMinute);
@@ -174,6 +177,19 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
     if (_taskType != HabitTaskType.timed || _health != HealthMetric.none || _limit) return 0;
     final minutes = int.tryParse(_session.text.trim()) ?? 0;
     return normalizeSessionSeconds(_positive(_duration, 30, 1440) * 60, minutes * 60);
+  }
+
+  bool get _smartAvailable => _health == HealthMetric.none && !_limitValue;
+  bool get _smartValue => _reminderEnabled && _smartAvailable && _smartReminders;
+
+  String _smartStatus(BuildContext context) {
+    final now = DateTime.now();
+    final logs = ref.read(completionsProvider).valueOrNull ?? const <Completion>[];
+    final samples = ReminderData.group(logs, now)[widget.habit?.id]?.checkIns ?? const <String, int>{};
+    final minute = smartReminderMinute(samples, currentDay(now));
+    if (minute == null) return 'Using your chosen time until 3 days show a pattern.';
+    final time = TimeOfDay(hour: minute ~/ 60, minute: minute % 60);
+    return 'Smart reminder at ${time.format(context)} today';
   }
 
   String get _extraValue => _reminderEnabled ? formatExtraReminders(_extraTimes) : '';
@@ -324,7 +340,8 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         (Icons.repeat_rounded, _scheduleValue.describe()),
         if (dayKey(_startDate) != currentDayKey()) (Icons.event_rounded, 'Starts ${DateFormat('d MMM').format(_startDate)}'),
         if (_endDate != null) (Icons.event_busy_rounded, 'Ends ${DateFormat('d MMM').format(_endDate!)}'),
-        if (_reminderEnabled) (Icons.notifications_active_rounded, _reminderTime.format(context)),
+        if (_reminderEnabled) (Icons.notifications_active_rounded,
+            _smartValue ? 'Smart · ${_reminderTime.format(context)} fallback' : _reminderTime.format(context)),
       ];
 
   Future<bool?> _confirm({required String title, required String message, required String action}) {
@@ -428,6 +445,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         twoDayRule: _twoDayRule,
         targetDurationSeconds: _positive(_duration, 30, 1440) * 60,
         reminderEnabled: _reminderEnabled,
+        smartReminders: _smartValue,
         reminderHour: _reminderTime.hour,
         reminderMinute: _reminderTime.minute,
         partialNudgeEnabled: _partialNudgeEnabled,
@@ -458,6 +476,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         twoDayRule: _twoDayRule,
         targetDurationSeconds: _positive(_duration, 30, 1440) * 60,
         reminderEnabled: _reminderEnabled,
+        smartReminders: _smartValue,
         reminderHour: _reminderTime.hour,
         reminderMinute: _reminderTime.minute,
         partialNudgeEnabled: _partialNudgeEnabled,
@@ -480,7 +499,9 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
     final savedHabit = await (db.select(db.habits)
           ..where((row) => row.id.equals(savedHabitId)))
         .getSingle();
-    await HabitNotificationService.instance.syncHabit(savedHabit, protections: await db.protectionsNow());
+    await HabitNotificationService.instance.syncHabit(
+      savedHabit, protections: await db.protectionsNow(), progress: await ReminderData.forHabit(db, savedHabitId),
+    );
     if (_health != HealthMetric.none) {
       // Fill in today from Health Connect right away; never blocks saving.
       ref.read(healthSyncProvider).syncNow();
@@ -992,18 +1013,39 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: const Text('Daily reminder'),
-        subtitle: const Text('Send a daily reminder at your chosen time'),
+        subtitle: const Text('On scheduled days. Snooze for 10 or 30 minutes from the notification.'),
         value: _reminderEnabled,
         onChanged: (value) => setState(() => _reminderEnabled = value),
       ),
       if (_reminderEnabled) ...[
         ListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Reminder time'),
+          title: Text(_smartValue ? 'Fallback time' : 'Reminder time'),
           subtitle: Text(_reminderTime.format(context)),
           trailing: const Icon(Icons.access_time_rounded),
           onTap: () => _pickReminderTime(nudge: false),
         ),
+        if (_smartAvailable)
+          SwitchListTile(
+            key: const Key('smart-reminders'),
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Smart reminders'),
+            subtitle: const Text('Save the first check-in time each day on this phone. '
+                'Use the last 28 days to remind you 15 minutes before your usual time.'),
+            value: _smartReminders,
+            onChanged: (value) => setState(() => _smartReminders = value),
+          ),
+        if (_smartValue)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              children: [
+                Icon(Icons.auto_awesome_rounded, size: 18, color: EmberColors.glow),
+                const SizedBox(width: 8),
+                Expanded(child: Text(_smartStatus(context))),
+              ],
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.only(bottom: 4),
           child: Wrap(

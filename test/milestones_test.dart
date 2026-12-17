@@ -27,6 +27,8 @@ void main() {
     final old = AppDatabase.forTesting(NativeDatabase(file));
     final id = await old.insertHabit(HabitsCompanion.insert(name: 'Read', iconKey: 'book', colorValue: 1));
     await old.setCompletion(habitId: id, day: dayKey(today), amount: 1);
+    await old.customStatement('ALTER TABLE habits DROP COLUMN smart_reminders');
+    await old.customStatement('ALTER TABLE completions DROP COLUMN check_in_minute');
     await old.customStatement('DROP TABLE habit_challenges');
     await old.customStatement('DROP TABLE day_protections');
     await old.customStatement('PRAGMA user_version = 14');

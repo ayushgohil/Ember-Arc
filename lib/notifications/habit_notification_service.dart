@@ -10,15 +10,15 @@ import 'package:timezone/timezone.dart' as tz;
 import '../core/day.dart';
 import '../core/protected_days.dart';
 import '../core/reminder_plan.dart';
+import '../core/streak.dart';
 import '../core/timer.dart';
 import '../data/database.dart';
 import '../data/day_start.dart';
-import '../data/providers.dart' show scheduleForHabit;
+import '../data/providers.dart' show targetForHabit;
+import '../data/reminder_data.dart';
+import '../health/health_writer.dart';
 
 const reminderRefreshChannel = MethodChannel('com.nextlyr.ember/reminder_refresh');
-
-bool needsReminder(Habit h, DateTime now) =>
-    h.reminderEnabled && h.archivedAt == null && h.pausedAt == null && !hasEndedBefore(h.endDate, now);
 
 /// One queue per app session. Keep whole-plan refreshes in order so that a
 /// late refresh cannot put alarms back after vacation starts. Individual
@@ -29,7 +29,7 @@ class ReminderRefreshQueue {
   Future<void> syncAll(
     List<Habit> habits, {
     required List<DayProtection> protections,
-    Set<int> doneToday = const {},
+    Map<int, ReminderData> progress = const {},
   }) {
     final service = HabitNotificationService.instance;
     _tail = _tail.then((_) => service._safely(() async {
@@ -38,7 +38,9 @@ class ReminderRefreshQueue {
             'setEnabled', habits.any((h) => needsReminder(h, now)),
           ));
       for (final habit in habits) {
-        await service.syncHabit(habit, protections: protections, doneToday: doneToday.contains(habit.id));
+        await service.syncHabit(
+          habit, protections: protections, progress: progress[habit.id] ?? const ReminderData(),
+        );
       }
     }));
     return _tail;
@@ -92,82 +94,87 @@ class HabitNotificationService {
     }
   }
 
-  Future<void> syncHabit(Habit habit, {required List<DayProtection> protections, bool doneToday = false}) =>
-      _safely(() => _syncHabit(habit, doneToday, protectionFor(protections, habit.id)));
+  Future<void> syncHabit(
+    Habit habit, {
+    required List<DayProtection> protections,
+    required ReminderData progress,
+  }) => _safely(() => _syncHabit(habit, progress, protectionFor(protections, habit.id)));
 
-  Future<void> _syncHabit(Habit habit, bool doneToday, ProtectedDays protectedDays) async {
+  Future<void> _syncHabit(Habit habit, ReminderData progress, ProtectedDays protectedDays) async {
     await initialize();
-    await _cancelHabit(habit.id);
+    await _cancelHabit(habit.id, keepSnooze: progress.canRemindToday(habit, DateTime.now(), protectedDays));
     final now = DateTime.now();
-    if (!needsReminder(habit, now)) return;
-    for (final reminder in _plan(habit, now, doneToday, protectedDays)) {
-      await _schedule(habit: habit, reminder: reminder);
+    for (final reminder in progress.plan(habit, now, protectedDays)) {
+      await _schedule(habit: habit, reminder: reminder,
+          amount: currentDay(reminder.when) == currentDay(now) ? progress.amount : 0);
     }
   }
 
-  /// Runs in a headless Flutter engine. Never clear pending alarms here.
-  Future<void> renewReminders(List<Habit> habits, List<DayProtection> protections) async {
+  /// The daily Android job only fills future gaps. It never renews a snooze.
+  Future<void> renewReminders(
+    List<Habit> habits, List<DayProtection> protections, Map<int, ReminderData> progress,
+  ) async {
     final now = DateTime.now();
     final enabled = habits.where((h) => needsReminder(h, now));
     if (enabled.isEmpty) return;
     await initialize();
     final pending = {for (final r in await _plugin.pendingNotificationRequests()) r.id};
     for (final habit in enabled) {
-      final plan = _plan(habit, now, true, protectionFor(protections, habit.id));
+      final data = progress[habit.id] ?? const ReminderData();
+      final plan = data.plan(habit, now, protectionFor(protections, habit.id));
       for (final reminder in remindersToRenew(habit.id, now, plan, pending)) {
         await _schedule(habit: habit, reminder: reminder);
       }
     }
   }
 
-  List<PlannedReminder> _plan(Habit habit, DateTime now, bool doneToday, ProtectedDays protectedDays) {
-    return planReminders(
-      protectedDays: protectedDays,
-      now: now,
-      schedule: scheduleForHabit(habit),
-      startDate: habit.createdAt,
-      endDate: habit.endDate,
-      hour: habit.reminderHour,
-      minute: habit.reminderMinute,
-      nudgeEnabled: habit.partialNudgeEnabled,
-      nudgeHour: habit.partialNudgeHour,
-      nudgeMinute: habit.partialNudgeMinute,
-      doneToday: doneToday,
-      extraTimes: parseExtraReminders(habit.extraReminders),
-    );
+  String _message(Habit habit, PlannedReminder reminder, int amount) {
+    // A pending snooze can outlive a partial log. Keep its copy accurate
+    // even when the user logs more before it fires.
+    if (reminder.snoozed) return 'Here’s the reminder you snoozed.';
+    if (habit.smartReminders && amount > 0 && amount < targetForHabit(habit)) {
+      final left = targetForHabit(habit) - amount;
+      if (habit.taskType == HabitTaskType.timed.index) return '${formatClock(left)} left to reach your goal.';
+      final unit = habit.unitLabel.trim();
+      return unit.isEmpty ? '$left more to reach your goal.' : '$left $unit left to reach your goal.';
+    }
+    if (reminder.nudge) return 'A second reminder for ${habit.name}. Keep your momentum going.';
+    if (reminder.extra) return 'Time for ${habit.name}.';
+    return 'A small step today keeps your streak alive.';
   }
 
-  Future<void> _schedule({required Habit habit, required PlannedReminder reminder}) async {
-    const details = NotificationDetails(
+  Future<void> _schedule({required Habit habit, required PlannedReminder reminder, int amount = 0}) async {
+    final when = reminder.when;
+    final details = NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,
         _channelName,
         channelDescription: 'Gentle reminders for the habits you choose.',
         importance: Importance.high,
         priority: Priority.high,
-        actions: [AndroidNotificationAction('done', 'Done', showsUserInterface: false)],
+        actions: [
+          if (canMarkDone(habit)) const AndroidNotificationAction('done', 'Done', showsUserInterface: false),
+          for (final minutes in snoozeMinutes)
+            if (snoozeTime(when, minutes) != null)
+              AndroidNotificationAction('snooze_$minutes', 'Snooze ${minutes}m', showsUserInterface: false),
+        ],
       ),
     );
-    final when = reminder.when;
     await _plugin.zonedSchedule(
-      reminderNotificationId(habit.id, when, slot: reminder.slot),
-      reminder.nudge ? 'A little Ember reminder' : habit.name,
-      reminder.nudge
-          ? 'A second reminder for ${habit.name}. Keep your momentum going.'
-          : reminder.extra
-              ? 'Time for ${habit.name}.'
-              : 'A small step today keeps your streak alive.',
-      tz.TZDateTime(tz.local, when.year, when.month, when.day, when.hour, when.minute),
+      reminderNotificationId(habit.id, currentDay(when), slot: reminder.slot),
+      habit.name,
+      _message(habit, reminder, amount),
+      tz.TZDateTime.from(when, tz.local),
       details,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-      payload: habit.id.toString(),
+      payload: reminderPayload(habit.id, when),
     );
   }
 
   Future<void> cancelHabit(int habitId) => _safely(() => _cancelHabit(habitId));
 
-  Future<void> _cancelHabit(int habitId) async {
+  Future<void> _cancelHabit(int habitId, {bool keepSnooze = false}) async {
     await initialize();
     // Older versions scheduled repeating reminders under these ids.
     for (var day = 0; day <= 7; day++) {
@@ -175,16 +182,33 @@ class HabitNotificationService {
       await _plugin.cancel(_notificationId(habitId, day, true));
     }
     for (final pending in await _plugin.pendingNotificationRequests()) {
-      if (isReminderIdOf(pending.id, habitId)) await _plugin.cancel(pending.id);
+      if (!isReminderIdOf(pending.id, habitId)) continue;
+      if (keepSnooze && pending.id == reminderNotificationId(habitId, currentDay(), slot: snoozeSlot) &&
+          reminderHabitId(pending.payload ?? '', DateTime.now()) == habitId) {
+        continue;
+      }
+      await _plugin.cancel(pending.id);
     }
   }
+
+  /// Widget taps and notification actions can run without the app listening.
+  /// Update the future plan when a check-in changes smart timing.
+  Future<void> afterBackgroundLog(AppDatabase db, int habitId) => _safely(() async {
+    final habit = await (db.select(db.habits)..where((h) => h.id.equals(habitId))).getSingleOrNull();
+    if (habit == null || !habit.reminderEnabled) return;
+    final progress = await ReminderData.forHabit(db, habitId);
+    if (progress.done(habit)) await cancelToday(habitId);
+    if (habit.smartReminders) {
+      await syncHabit(habit, protections: await db.protectionsNow(), progress: progress);
+    }
+  });
 
   /// Drops today's reminders for a habit that was just finished (for example
   /// from the widget or the notification's Done button, when the app is closed).
   Future<void> cancelToday(int habitId) => _safely(() async {
         await initialize();
-        // Reminders are scheduled for calendar dates, so this is the real date.
-        final today = startOfDay(DateTime.now());
+        final today = currentDay();
+        await _plugin.cancel(reminderNotificationId(habitId, today, slot: snoozeSlot));
         for (var slot = 0; slot < firstExtraSlot + maxExtraReminders; slot++) {
           await _plugin.cancel(reminderNotificationId(habitId, today, slot: slot));
         }
@@ -301,8 +325,8 @@ class HabitNotificationService {
     await loadDayStart();
     final action = response.actionId;
     final payload = response.payload ?? '';
-    if (action == 'done') {
-      await _markHabitDone(payload);
+    if (action != null && (action == 'done' || action.startsWith('snooze_'))) {
+      await instance._safely(() => instance._reminderAction(action, payload));
     } else if (payload.startsWith(_timerPayloadPrefix) && action != null && action.startsWith('timer_')) {
       await _timerAction(action, int.tryParse(payload.substring(_timerPayloadPrefix.length)));
     }
@@ -322,6 +346,7 @@ class HabitNotificationService {
           await db.startTimer(habitId, now);
         case 'timer_save':
           await db.finishTimer(habitId, now);
+          await instance.afterBackgroundLog(db, habitId);
       }
       final timer = await db.getTimer(habitId);
       if (timer == null) {
@@ -352,16 +377,23 @@ class HabitNotificationService {
     await _dispatch(response);
   }
 
-  static Future<void> _markHabitDone(String? payload) async {
-    final habitId = int.tryParse(payload ?? '');
-    if (habitId == null) return;
+  Future<void> _reminderAction(String action, String payload) async {
     final db = AppDatabase();
     try {
-      final habit = await (db.select(db.habits)..where((row) => row.id.equals(habitId))).getSingleOrNull();
-      if (habit == null) return;
-      final target = habit.taskType == 2 ? habit.targetDurationSeconds : habit.dailyTarget;
-      await db.setCompletion(habitId: habit.id, day: currentDayKey(), amount: target);
-      await instance.cancelToday(habit.id);
+      final now = DateTime.now();
+      final result = await applyReminderAction(db, action, payload, now);
+      if (result == null) return;
+      final habit = result.habit;
+      final later = result.snooze;
+      if (later == null) {
+        await afterBackgroundLog(db, habit.id);
+        await mirrorToHealth(habit, result.before, targetForHabit(habit), currentDay(now));
+      } else {
+        await initialize();
+        await _schedule(
+          habit: habit, reminder: PlannedReminder(later, slot: snoozeSlot),
+        );
+      }
     } finally {
       await db.close();
     }
