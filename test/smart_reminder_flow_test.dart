@@ -17,6 +17,25 @@ void main() {
       await openStep(tester, 2);
     }
 
+    Future<void> saveAndReturnHome() async {
+      await tester.tap(find.text('Save changes'));
+      // Permission handling, Drift reads and navigation finish on separate
+      // turns. Wait for the actual route change before opening the menu again.
+      await tester.pump();
+      for (var i = 0; i < 12; i++) {
+        await settle(tester);
+        if (find.text('Save changes').evaluate().isEmpty &&
+            find.text('DSA learning').evaluate().isNotEmpty) {
+          break;
+        }
+      }
+      expect(find.text('Save changes'), findsNothing);
+      expect(find.text('DSA learning'), findsWidgets);
+      // The test has no Android permission plugin. Let its snackbar close.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    }
+
     await edit();
     final smart = find.byKey(const Key('smart-reminders'));
     expect(smart, findsNothing);
@@ -27,8 +46,7 @@ void main() {
     await settle(tester);
     expect(find.text('Fallback time'), findsOneWidget);
     expect(find.textContaining('until 3 days'), findsOneWidget);
-    await tester.tap(find.text('Save changes'));
-    await settle(tester);
+    await saveAndReturnHome();
     final saved = (await tester.runAsync(db.activeHabitsNow))!.single;
     expect(saved.smartReminders, isTrue);
     expect(saved.reminderHour, 20);
@@ -38,8 +56,7 @@ void main() {
     await tester.tap(smart);
     await settle(tester);
     expect(find.text('Reminder time'), findsOneWidget);
-    await tester.tap(find.text('Save changes'));
-    await settle(tester);
+    await saveAndReturnHome();
     final manual = (await tester.runAsync(db.activeHabitsNow))!.single;
     expect(manual.smartReminders, isFalse);
     expect(manual.reminderEnabled, isTrue);
