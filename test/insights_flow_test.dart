@@ -48,8 +48,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await settle(tester);
     final scope = find.byKey(const Key('insights-scope'));
-    await tester.ensureVisible(scope);
-    await tester.pumpAndSettle();
+    expect(scope.hitTestable(), findsOneWidget);
     await tester.tap(scope);
     await settle(tester);
     await tester.tap(find.text('Water').last);

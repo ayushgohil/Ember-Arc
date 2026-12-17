@@ -138,13 +138,11 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 620),
-        child: ListView(
-          key: ValueKey((_habitId, _category)),
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+        child: Column(
           children: [
             ListTile(
               key: const Key('insights-scope'),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 22),
               leading: Icon(single == null ? Icons.filter_list_rounded : habitIconFor(single.iconKey),
                   color: EmberColors.glow),
               title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
@@ -154,17 +152,24 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             ),
             if (habits.isEmpty)
               TextButton(onPressed: () => _select(), child: const Text('Show all habits'))
-            else ...[
-              _Panel(child: _WeekComparison(report, single)),
-              const SizedBox(height: 14),
-              _Panel(child: ActivityHeatmap(report: report, habits: habits)),
-              const SizedBox(height: 14),
-              _Panel(
-                child: single == null
-                    ? _HabitBreakdown(report, habits, (habit) => _select(habitId: habit.id))
-                    : _DailyBreakdown(report.recent, single),
+            else
+              Expanded(
+                child: ListView(
+                  key: ValueKey((_habitId, _category)),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                  children: [
+                    _Panel(child: _WeekComparison(report, single)),
+                    const SizedBox(height: 14),
+                    _Panel(child: ActivityHeatmap(report: report, habits: habits)),
+                    const SizedBox(height: 14),
+                    _Panel(
+                      child: single == null
+                          ? _HabitBreakdown(report, habits, (habit) => _select(habitId: habit.id))
+                          : _DailyBreakdown(report.recent, single),
+                    ),
+                  ],
+                ),
               ),
-            ],
           ],
         ),
       ),
@@ -177,8 +182,9 @@ class _Panel extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(color: EmberColors.surface, borderRadius: BorderRadius.circular(20)),
+  Widget build(BuildContext context) => Material(
+        color: EmberColors.surface,
+        borderRadius: BorderRadius.circular(20),
         child: Padding(padding: const EdgeInsets.all(16), child: child),
       );
 }
