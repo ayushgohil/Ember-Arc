@@ -69,7 +69,7 @@ class _HabitCreatedScreenState extends State<HabitCreatedScreen> with SingleTick
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final firstCheckIn = widget.startsToday
-        ? strings.yourFirstCheckInIsToday
+        ? strings.firstCheckInToday
         : strings.firstCheckInDate(DateFormat('EEEE, d MMM').format(widget.startDate));
     return Scaffold(
       appBar: AppBar(
@@ -150,7 +150,7 @@ class _HabitCreatedScreenState extends State<HabitCreatedScreen> with SingleTick
                     onPressed: () => Navigator.of(context).pop(),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      child: Text(strings.letSGo),
+                      child: Text(strings.letsGo),
                     ),
                   ),
                 ),

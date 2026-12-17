@@ -36,7 +36,7 @@ class _IconPickerState extends State<IconPicker> {
         TextField(
           key: const Key('icon-search'),
           decoration: InputDecoration(
-            hintText: strings.searchIconsRunBookMoney,
+            hintText: strings.iconSearchHint,
             prefixIcon: const Icon(Icons.search_rounded),
             isDense: true,
           ),

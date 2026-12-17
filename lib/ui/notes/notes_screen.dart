@@ -74,7 +74,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 32),
                     child: Text(
-                      notes.isEmpty ? strings.noNotesYetAddOneFrom : strings.noNoteMatchesThat,
+                      notes.isEmpty ? strings.emptyNotes : strings.noNoteMatchesThat,
                       textAlign: TextAlign.center,
                       style: TextStyle(color: EmberColors.textMuted),
                     ),

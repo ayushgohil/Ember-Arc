@@ -49,7 +49,7 @@ List<HabitTemplate> get habitTemplates => [
   HabitTemplate(id: 'code', name: strings.practiceCoding, iconKey: 'code', color: const Color(0xFF2EC4B6), taskType: HabitTaskType.timed, target: 30),
   HabitTemplate(id: 'stretch', name: strings.stretch, iconKey: 'stretch', color: const Color(0xFF7BD389), taskType: HabitTaskType.timed, target: 10),
   HabitTemplate(id: 'journal', name: strings.writeInMyJournal, iconKey: 'journal', color: const Color(0xFFD08A5B)),
-  HabitTemplate(id: 'gratitude', name: strings.noteSomethingIAmGratefulFor, iconKey: 'gratitude', color: const Color(0xFFF2C037)),
+  HabitTemplate(id: 'gratitude', name: strings.gratitudeTemplate, iconKey: 'gratitude', color: const Color(0xFFF2C037)),
   HabitTemplate(id: 'vitamins', name: strings.takeVitamins, iconKey: 'pill', color: const Color(0xFFFF8FB1)),
   HabitTemplate(id: 'medicine', name: strings.takeMedicine, iconKey: 'vaccine', color: const Color(0xFFE5383B), target: 2, unit: strings.doses),
   HabitTemplate(id: 'wake', name: strings.wakeUpEarly, iconKey: 'alarm', color: const Color(0xFFE9E36A)),

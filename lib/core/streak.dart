@@ -77,7 +77,7 @@ class Schedule {
       case ScheduleType.weekly:
         return target == 1 ? strings.weekly : strings.timesPerWeek(target);
       case ScheduleType.fortnightly:
-        return target == 1 ? strings.everyWeeks : strings.timesPerFortnight(target);
+        return target == 1 ? strings.everyTwoWeeks : strings.timesPerFortnight(target);
       case ScheduleType.monthly:
         return target == 1 ? strings.monthly : strings.timesPerMonth(target);
       case ScheduleType.yearly:

@@ -60,8 +60,7 @@ class _AppearanceSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(strings.lookAndDay, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 4),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Text(strings.language, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 4),
             Wrap(
@@ -77,7 +76,7 @@ class _AppearanceSheet extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 16),
-            Text(strings.pickALookItAppliesRight, style: TextStyle(color: EmberColors.textMuted)),
+            Text(strings.themeHint, style: TextStyle(color: EmberColors.textMuted)),
             SwitchListTile(
               key: const Key('auto-theme-switch'),
               contentPadding: EdgeInsets.zero,

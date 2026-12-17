@@ -121,7 +121,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(28),
-          child: Text(strings.noHabitsInThisPeriodInsights, textAlign: TextAlign.center),
+          child: Text(strings.emptyInsights, textAlign: TextAlign.center),
         ),
       );
     }

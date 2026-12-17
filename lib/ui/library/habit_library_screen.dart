@@ -31,7 +31,7 @@ class HabitLibraryScreen extends ConsumerWidget {
         appBar: AppBar(
           title: Text(strings.habitLibrary),
           bottom: TabBar(
-            labelPadding: EdgeInsets.symmetric(horizontal: 4),
+            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
             tabs: [
               Tab(text: strings.reorder),
               Tab(text: strings.paused),

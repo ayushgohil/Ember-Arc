@@ -133,7 +133,7 @@ class HabitNotificationService {
   String _message(Habit habit, PlannedReminder reminder, int amount) {
     // A pending snooze can outlive a partial log. Keep its copy accurate
     // even when the user logs more before it fires.
-    if (reminder.snoozed) return strings.hereSTheReminderYouSnoozed;
+    if (reminder.snoozed) return strings.snoozedReminder;
     if (habit.smartReminders && amount > 0 && amount < targetForHabit(habit)) {
       final left = targetForHabit(habit) - amount;
       if (habit.taskType == HabitTaskType.timed.index) return strings.timeLeft(formatClock(left));
@@ -151,7 +151,7 @@ class HabitNotificationService {
       android: AndroidNotificationDetails(
         _channelId,
         _channelName,
-        channelDescription: strings.gentleRemindersForTheHabitsYou,
+        channelDescription: strings.reminderChannelDescription,
         importance: Importance.high,
         priority: Priority.high,
         actions: [
@@ -244,7 +244,7 @@ class HabitNotificationService {
             android: AndroidNotificationDetails(
               _timerChannelId,
               _timerChannelName,
-              channelDescription: strings.showsATimerThatIsRunning,
+              channelDescription: strings.timerChannelDescription,
               importance: Importance.low,
               priority: Priority.low,
               ongoing: true,
@@ -298,7 +298,7 @@ class HabitNotificationService {
           android: AndroidNotificationDetails(
             _channelId,
             _channelName,
-            channelDescription: strings.gentleRemindersForTheHabitsYou,
+            channelDescription: strings.reminderChannelDescription,
             importance: Importance.high,
             priority: Priority.high,
           ),

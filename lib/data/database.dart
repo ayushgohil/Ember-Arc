@@ -372,12 +372,12 @@ class AppDatabase extends _$AppDatabase {
   Future<void> scheduleVacation(DateTime first, DateTime last) => transaction(() async {
     final today = currentDayKey();
     if (dayKey(first).compareTo(today) < 0 || dayKey(first).compareTo(dayKey(last)) > 0) {
-      throw ArgumentError(strings.chooseACurrentOrFutureDate);
+      throw ArgumentError(strings.futureRangeRequired);
     }
     final existing = await (select(dayProtections)
           ..where((p) => p.habitId.isNull() & p.endsOn.isBiggerOrEqualValue(today)))
         .get();
-    if (existing.isNotEmpty) throw StateError(strings.aVacationIsAlreadyPlanned);
+    if (existing.isNotEmpty) throw StateError(strings.vacationAlreadyPlanned);
     await into(dayProtections).insert(
       DayProtectionsCompanion.insert(startsOn: dayKey(first), endsOn: dayKey(last)),
     );

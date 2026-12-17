@@ -542,13 +542,13 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
 
   static List<(ScheduleType, String, String)> get _scheduleChoices => [
     (ScheduleType.daily, strings.everyDay, strings.onceADayEveryDay),
-    (ScheduleType.weekdays, strings.specificDays, strings.pickTheWeekdaysItHappens),
-    (ScheduleType.timesPerWeek, strings.weeklyCount, strings.anyDaysYouLikeASet),
-    (ScheduleType.everyNDays, strings.everyFewDays, strings.aRepeatingGapLikeEveryDays),
-    (ScheduleType.weekly, strings.weeklyGoal, strings.aNumberOfCompletionsEachWeek),
-    (ScheduleType.fortnightly, strings.fortnightlyGoal, strings.aNumberOfCompletionsEveryTwo),
-    (ScheduleType.monthly, strings.monthlyGoal, strings.aNumberOfCompletionsEachMonth),
-    (ScheduleType.yearly, strings.yearlyGoal, strings.aNumberOfCompletionsEachYear),
+    (ScheduleType.weekdays, strings.specificDays, strings.weekdayHint),
+    (ScheduleType.timesPerWeek, strings.weeklyCount, strings.flexibleWeekHint),
+    (ScheduleType.everyNDays, strings.everyFewDays, strings.intervalHint),
+    (ScheduleType.weekly, strings.weeklyGoal, strings.weeklyGoalHint),
+    (ScheduleType.fortnightly, strings.fortnightlyGoal, strings.fortnightlyGoalHint),
+    (ScheduleType.monthly, strings.monthlyGoal, strings.monthlyGoalHint),
+    (ScheduleType.yearly, strings.yearlyGoal, strings.yearlyGoalHint),
   ];
 
   @override
@@ -688,7 +688,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         onChanged: (_) => setState(() {}),
         decoration: InputDecoration(
           labelText: strings.categoryOptional,
-          hintText: strings.chooseBelowOrTypeANew,
+          hintText: strings.categoryHint,
           prefixIcon: const Icon(Icons.folder_outlined),
           counterText: '',
           suffixIcon: _category.text.isEmpty
@@ -751,9 +751,9 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   // ---- Step 2: goal ---------------------------------------------------------
 
   static List<(HabitTaskType, IconData, String, String)> get _typeChoices => [
-    (HabitTaskType.normal, Icons.check_circle_outline_rounded, strings.doIt, strings.tickItOffOrCountIt),
-    (HabitTaskType.negative, Icons.block_rounded, strings.avoidIt, strings.somethingToStayAwayFromLike),
-    (HabitTaskType.timed, Icons.timer_outlined, strings.timed, strings.trackTimeWithATimerSet),
+    (HabitTaskType.normal, Icons.check_circle_outline_rounded, strings.doIt, strings.positiveHabitHint),
+    (HabitTaskType.negative, Icons.block_rounded, strings.avoidIt, strings.negativeHabitHint),
+    (HabitTaskType.timed, Icons.timer_outlined, strings.timed, strings.timedHabitHint),
   ];
 
   static String _presetLabel(int minutes) =>
@@ -779,7 +779,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
           enabled: !fromHealth,
           onTap: () => setState(() => _taskType = type),
         ),
-      if (fromHealth) Text(strings.theTypeIsSetByThe, style: muted),
+      if (fromHealth) Text(strings.healthTypeHint, style: muted),
       if (_taskType == HabitTaskType.negative)
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
@@ -821,7 +821,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
             onChanged: (v) => setState(() => _limit = v),
           ),
         if (!fromHealth && !_limit) ...[
-          _Label(strings.splitIntoSessionsOptional),
+          _Label(strings.sessionOption),
           TextField(
             key: const Key('session-field'),
             controller: _session,
@@ -829,7 +829,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               suffixText: strings.minutesEach,
-              hintText: strings.eGForFocusRounds,
+              hintText: strings.sessionLengthHint,
             ),
           ),
           if (_sessionValue > 0)
@@ -868,7 +868,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
               key: const Key('health-write-switch'),
               contentPadding: EdgeInsets.zero,
               title: Text(strings.saveToHealthConnect),
-              subtitle: Text(strings.addsEachDrinkYouLogTo),
+              subtitle: Text(strings.waterSyncHint),
               value: _writeHealth,
               onChanged: (on) async {
                 final messenger = ScaffoldMessenger.of(context);
@@ -876,7 +876,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                 if (on && !await healthWriter.requestWaterPermission() && mounted) {
                   setState(() => _writeHealth = false);
                   messenger.showSnackBar(
-                    SnackBar(content: Text(strings.healthConnectDidNotAllowWriting)),
+                    SnackBar(content: Text(strings.waterSyncDenied)),
                   );
                 }
               },
@@ -955,7 +955,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       case ScheduleType.monthly:
       case ScheduleType.yearly:
         return _NumberSetting(
-          label: strings.goalCompletionsInThisPeriod,
+          label: strings.periodGoal,
           value: _periodTarget,
           min: 1,
           max: 366,
@@ -991,14 +991,14 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         contentPadding: EdgeInsets.zero,
         leading: const Icon(Icons.event_rounded),
         title: Text(DateFormat('EEEE, d MMM yyyy').format(_startDate)),
-        subtitle: Text(strings.startsOnPickAnEarlierDay),
+        subtitle: Text(strings.startDateHint),
         onTap: _pickStartDate,
       ),
       SwitchListTile(
         key: const Key('end-date-switch'),
         contentPadding: EdgeInsets.zero,
         title: Text(strings.setAnEndDate),
-        subtitle: Text(strings.forAChallengeOrAShort),
+        subtitle: Text(strings.endDateHint),
         value: end != null,
         onChanged: (on) => setState(() => _endDate = on ? addDays(_startDate, 29) : null),
       ),
@@ -1064,7 +1064,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                 ActionChip(
                   key: const Key('add-extra-time'),
                   avatar: const Icon(Icons.add_alarm_rounded, size: 18),
-                  label: Text(_extraTimes.isEmpty ? strings.addAnotherTimeOtherDoses : strings.addAnotherTime),
+                  label: Text(_extraTimes.isEmpty ? strings.addDoseReminder : strings.addAnotherTime),
                   onPressed: _addExtraTime,
                 ),
             ],
@@ -1073,7 +1073,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: Text(strings.partialProgressNudge),
-          subtitle: Text(strings.sendASecondReminderLaterIn),
+          subtitle: Text(strings.nudgeHint),
           value: _partialNudgeEnabled,
           onChanged: (value) => setState(() => _partialNudgeEnabled = value),
         ),
@@ -1130,7 +1130,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         controller: _link,
         keyboardType: TextInputType.url,
         decoration: InputDecoration(
-          hintText: strings.exampleComOrAnAppLink,
+          hintText: strings.linkExample,
           helperText: strings.linkHint,
           prefixIcon: const Icon(Icons.link_rounded),
         ),

@@ -44,7 +44,7 @@ class HomeScreen extends ConsumerWidget {
       initialDate: selected,
       firstDate: DateTime(now.year - 10),
       lastDate: now,
-      helpText: strings.chooseADayToReviewOr,
+      helpText: strings.reviewDayHint,
     );
     if (picked != null) ref.read(todayProvider.notifier).state = startOfDay(picked);
   }
@@ -454,7 +454,7 @@ class _GoldState extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(strings.allSparksLit, style: const TextStyle(color: Color(0xFFFFD36A), fontWeight: FontWeight.w800, fontSize: 16)),
-                        Text(strings.everyHabitDueOnThisDay, style: const TextStyle(color: Color(0xFFFFE9B0))),
+                        Text(strings.allDueComplete, style: const TextStyle(color: Color(0xFFFFE9B0))),
                       ],
                     ),
                   ),

@@ -453,7 +453,7 @@ class _ChartCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            strings.touchOrDragAcrossTheBars,
+            strings.chartInteractionHint,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(color: EmberColors.textMuted),
           ),
         ],

@@ -82,7 +82,19 @@ void main() {
     await settle(tester);
     await select('en');
     expect(find.text('Language'), findsOneWidget);
+    final dispatcher = tester.platformDispatcher;
+    addTearDown(dispatcher.clearLocalesTestValue);
+    dispatcher.localesTestValue = const [Locale('hi', 'IN')];
+    await settle(tester);
+    expect(find.text('Language'), findsOneWidget);
     await select('system');
+    expect(find.text('भाषा'), findsOneWidget);
+    dispatcher.localesTestValue = const [Locale('gu', 'IN')];
+    await settle(tester);
+    expect(find.text('ભાષા'), findsOneWidget);
+    dispatcher.localesTestValue = const [Locale('fr')];
+    await settle(tester);
+    expect(find.text('Language'), findsOneWidget);
     await shutDown(tester, db);
   });
 }

@@ -47,7 +47,7 @@ final effectiveLanguageProvider = Provider<AppLanguage>(
 );
 
 class LanguageController extends StateNotifier<AppLanguage?> {
-  LanguageController(AppLanguage? initial) : super(initial);
+  LanguageController(super.initial);
 
   Future<void> select(AppLanguage? language) async {
     state = language;

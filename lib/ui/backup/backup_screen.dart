@@ -77,7 +77,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         try {
           preview = previewBackupJson(utf8.decode(bytes));
         } on FormatException {
-          throw BackupException(strings.thisFileIsNotAValid);
+          throw BackupException(strings.invalidBackup);
         }
         if (!mounted) return;
         final ok = await showDialog<bool>(
@@ -139,35 +139,35 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             key: const Key('backup-export'),
             icon: Icons.save_alt_rounded,
             title: strings.backUpNow,
-            subtitle: strings.habitsGoalsHistoryAndNotesAs,
+            subtitle: strings.backupContents,
             onTap: _busy ? null : _exportBackup,
           ),
           _ActionCard(
             key: const Key('backup-restore'),
             icon: Icons.restore_rounded,
             title: strings.restoreFromABackup,
-            subtitle: strings.replacesEverythingInEmberWithA,
+            subtitle: strings.restoreHint,
             onTap: _busy ? null : _restore,
           ),
           _ActionCard(
             key: const Key('backup-csv'),
             icon: Icons.table_chart_outlined,
             title: strings.exportHistoryAsCsv,
-            subtitle: strings.oneRowPerLoggedDayFor,
+            subtitle: strings.exportCsvHint,
             onTap: _busy ? null : _exportCsv,
           ),
           _ActionCard(
             key: const Key('backup-import-csv'),
             icon: Icons.upload_file_outlined,
             title: strings.importHistoryFromCsv,
-            subtitle: strings.addsLoggedDaysForHabitsYou,
+            subtitle: strings.importCsvHint,
             onTap: _busy ? null : _importCsv,
           ),
           _ActionCard(
             key: const Key('privacy-open'),
             icon: Icons.lock_outline_rounded,
             title: strings.privacyAutomation,
-            subtitle: strings.appLockTaskerActionsAndThe,
+            subtitle: strings.privacyHint,
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyScreen())),
           ),
           const SizedBox(height: 12),

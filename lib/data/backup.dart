@@ -81,15 +81,15 @@ BackupPreview previewBackupJson(String source) {
   try {
     decoded = jsonDecode(source);
   } on FormatException {
-    throw BackupException(strings.thisFileIsNotAValid);
+    throw BackupException(strings.invalidBackup);
   }
   if (decoded is! Map<String, dynamic> || decoded['app'] != 'ember') {
-    throw BackupException(strings.thisIsNotAnEmberBackup);
+    throw BackupException(strings.wrongBackupFormat);
   }
   final Map<String, dynamic> root = decoded;
   final version = root['version'];
   if (version is! int || version < 1 || version > backupFormatVersion) {
-    throw BackupException(strings.thisBackupWasMadeByA);
+    throw BackupException(strings.newerBackupVersion);
   }
 
   List<T> rows<T>(String key, T Function(Map<String, dynamic>) parse) {
@@ -128,7 +128,7 @@ BackupPreview previewBackupJson(String source) {
   } on BackupException {
     rethrow;
   } catch (_) {
-    throw BackupException(strings.theBackupIsDamagedOrIncomplete);
+    throw BackupException(strings.damagedBackup);
   }
   final known = {for (final h in habitRows) h.id};
   if (known.length != habitRows.length ||
@@ -136,11 +136,11 @@ BackupPreview previewBackupJson(String source) {
       protectionRows.any((p) => p.habitId != null && !known.contains(p.habitId)) ||
       challengeRows.any((c) => !known.contains(c.habitId)) ||
       goalRows.any((g) => !known.contains(g.habitId))) {
-    throw BackupException(strings.theBackupIsDamagedHabitsDo);
+    throw BackupException(strings.backupHistoryMismatch);
   }
 
   if (habitRows.isEmpty && noteRows.isEmpty) {
-    throw BackupException(strings.thisBackupIsEmptyYourData);
+    throw BackupException(strings.emptyBackup);
   }
 
   bool validDay(String key) {
@@ -152,7 +152,7 @@ BackupPreview previewBackupJson(String source) {
     ..sort((a, b) => a.startsOn.compareTo(b.startsOn));
   for (var i = 1; i < vacations.length; i++) {
     if (vacations[i].startsOn.compareTo(vacations[i - 1].endsOn) <= 0) {
-      throw BackupException(strings.theBackupContainsOverlappingVacations);
+      throw BackupException(strings.overlappingVacations);
     }
   }
   if (protectionRows.any((p) => !validDay(p.startsOn) || !validDay(p.endsOn) ||
@@ -161,7 +161,7 @@ BackupPreview previewBackupJson(String source) {
       {for (final p in protectionRows) p.id}.length != protectionRows.length ||
       {for (final p in protectionRows) (p.habitId, p.startsOn)}.length != protectionRows.length ||
       {for (final c in challengeRows) (c.habitId, c.startsOn)}.length != challengeRows.length) {
-    throw BackupException(strings.theBackupContainsInvalidTimeOff);
+    throw BackupException(strings.invalidTimeOffOrChallenges);
   }
 
   bool invalidSchedule(int type) => type < 0 || type >= ScheduleType.values.length;
@@ -184,7 +184,7 @@ BackupPreview previewBackupJson(String source) {
       {for (final c in completionRows) (c.habitId, c.day)}.length != completionRows.length ||
       {for (final g in goalRows) (g.habitId, g.effectiveFrom)}.length != goalRows.length ||
       {for (final n in noteRows) n.day}.length != noteRows.length) {
-    throw BackupException(strings.theBackupContainsInvalidOrDuplicate);
+    throw BackupException(strings.invalidBackupEntries);
   }
   return BackupPreview._(habitRows, completionRows, noteRows, goalRows, protectionRows, challengeRows);
 }

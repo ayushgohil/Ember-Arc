@@ -86,7 +86,7 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.timer_outlined),
                 title: Text(strings.timer),
-                subtitle: Text(strings.timeItLiveWithANotification),
+                subtitle: Text(strings.timerHint),
                 onTap: () async {
                   Navigator.of(sheetContext).pop();
                   await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TimerScreen(habitId: habit.id)));
@@ -109,7 +109,7 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.insights_rounded),
               title: Text(strings.statsHistory),
-              subtitle: Text(strings.calendarStreaksAndCharts),
+              subtitle: Text(strings.historyHint),
               onTap: () async {
                 Navigator.of(sheetContext).pop();
                 await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => HabitStatsScreen(habitId: habit.id)));
@@ -147,7 +147,7 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
               contentPadding: EdgeInsets.zero,
               leading: Icon(habit.pausedAt == null ? Icons.pause_circle_outline : Icons.play_circle_outline),
               title: Text(habit.pausedAt == null ? strings.pause : strings.resume),
-              subtitle: Text(strings.temporarilyExcludeItFromYourDaily),
+              subtitle: Text(strings.pauseHint),
               onTap: () async {
                 if (habit.pausedAt == null) {
                   await actions.pause(habit.id);
@@ -161,7 +161,7 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.inventory_2_outlined),
               title: Text(strings.archive),
-              subtitle: Text(strings.hideItButKeepItsHistory),
+              subtitle: Text(strings.archiveHint),
               onTap: () async {
                 await actions.archive(habit.id);
                 if (sheetContext.mounted) Navigator.of(sheetContext).pop();
@@ -171,7 +171,7 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.delete_outline_rounded),
               title: Text(strings.delete),
-              subtitle: Text(strings.removeItAndItsHistoryPermanently),
+              subtitle: Text(strings.deleteHint),
               onTap: () async {
                 final confirmed = await showDialog<bool>(
                   context: sheetContext,

@@ -115,11 +115,11 @@ class Milestones {
     final wins = progress.where((p) => p.complete).length;
     achievements = [
       Achievement(strings.firstSpark, strings.meetADailyGoal, total, 1),
-      Achievement(strings.variety, strings.meetGoalsForDifferentHabits, different, 3),
-      Achievement(strings.doubleDigits, strings.meetDailyGoals, total, 10),
-      Achievement(strings.onARoll, strings.buildAStreakOfPeriodsIn, best, 7),
+      Achievement(strings.variety, strings.varietyDescription, different, 3),
+      Achievement(strings.doubleDigits, strings.doubleDigitsDescription, total, 10),
+      Achievement(strings.onARoll, strings.streakBadgeDescription, best, 7),
       Achievement(strings.challengeWon, strings.finishAHabitChallenge, wins, 1),
-      Achievement(strings.century, strings.meetDailyGoalsLabel, total, 100),
+      Achievement(strings.century, strings.centuryDescription, total, 100),
     ];
   }
 

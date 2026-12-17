@@ -10,10 +10,10 @@ import '../../theme/ember_theme.dart';
 const automationPackage = 'com.nextlyr.ember';
 
 List<(String, String)> get automationActions => [
-  ('LOG', strings.addsOneStepToTheHabit),
-  ('COMPLETE', strings.marksTheHabitDoneForToday),
-  ('START', strings.startsTheHabitSTimer),
-  ('STOP', strings.stopsTheTimerAndSavesThe),
+  ('LOG', strings.logActionHint),
+  ('COMPLETE', strings.completeActionHint),
+  ('START', strings.startActionHint),
+  ('STOP', strings.stopActionHint),
 ];
 
 class PrivacyScreen extends ConsumerWidget {
@@ -24,7 +24,7 @@ class PrivacyScreen extends ConsumerWidget {
     final auth = ref.read(lockAuthenticatorProvider);
     if (on && !await auth.isAvailable()) {
       messenger.showSnackBar(SnackBar(
-        content: Text(strings.setUpAScreenLockOr),
+        content: Text(strings.screenLockRequired),
       ));
       return;
     }
@@ -48,7 +48,7 @@ class PrivacyScreen extends ConsumerWidget {
             key: const Key('app-lock-switch'),
             contentPadding: EdgeInsets.zero,
             title: Text(strings.askBeforeOpeningEmber),
-            subtitle: Text(strings.usesYourFingerprintFaceOrYour),
+            subtitle: Text(strings.unlockHint),
             value: locked,
             onChanged: (on) => _toggleLock(context, ref, on),
           ),
@@ -69,7 +69,7 @@ class PrivacyScreen extends ConsumerWidget {
               shape: const Border(),
               collapsedShape: const Border(),
               title: Text(strings.automationAdvanced, style: text.titleMedium),
-              subtitle: Text(strings.forAppsLikeTaskerOrMacrodroid, style: muted),
+              subtitle: Text(strings.automationHint, style: muted),
               children: [
                 Align(
                   alignment: Alignment.centerLeft,

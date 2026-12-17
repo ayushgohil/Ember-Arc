@@ -91,7 +91,7 @@ Future<CsvImportResult> importHistoryCsv(AppDatabase db, String csv, {DateTime? 
   final dateAt = header.indexOf('date');
   final amountAt = header.indexOf('amount');
   if (nameAt < 0 || dateAt < 0 || amountAt < 0) {
-    throw CsvImportException(strings.thisDoesNotLookLikeAn);
+    throw CsvImportException(strings.invalidHistoryCsv);
   }
 
   final last = today ?? currentDay();

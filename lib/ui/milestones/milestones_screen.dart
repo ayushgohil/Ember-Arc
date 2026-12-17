@@ -30,7 +30,7 @@ class MilestonesScreen extends ConsumerWidget {
         appBar: AppBar(
           title: Text(strings.milestones),
           bottom: TabBar(
-            labelPadding: EdgeInsets.symmetric(horizontal: 3),
+            labelPadding: const EdgeInsets.symmetric(horizontal: 3),
             tabs: [Tab(text: strings.badges), Tab(text: strings.challenges), Tab(text: strings.timeOff)],
           ),
         ),
@@ -79,7 +79,7 @@ class _Badges extends StatelessWidget {
               const SizedBox(height: 12),
               _Progress(unlocked, badges.length),
               const SizedBox(height: 12),
-              Text(strings.badgesReflectYourSavedHistoryEditing,
+              Text(strings.badgeProgressHint,
                   style: text.bodySmall?.copyWith(color: EmberColors.textMuted)),
             ],
           ),
@@ -136,7 +136,7 @@ class _Challenges extends StatelessWidget {
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(strings.howManyDaysDoYouWant),
+            Text(strings.challengeLengthPrompt),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -179,11 +179,11 @@ class _Challenges extends StatelessWidget {
           )
         else
           Text(data.active.isEmpty
-              ? strings.addOrResumeAHabitTo
-              : strings.oneChallengePerHabitStartAnother),
+              ? strings.challengeNeedsHabit
+              : strings.challengeLimit),
         const SizedBox(height: 16),
         if (data.progress.isEmpty)
-          _Card(child: Text(strings.chooseAHabitAndReachIts)),
+          _Card(child: Text(strings.challengeHint)),
         for (final result in data.progress)
           _Card(
             child: Column(
@@ -200,8 +200,8 @@ class _Challenges extends StatelessWidget {
                         tooltip: strings.cancelChallenge,
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () async {
-                          final ok = await _confirm(context, strings.cancelChallengeLabel,
-                              strings.yourHabitStreakAndLogsWill, strings.cancelChallenge);
+                          final ok = await _confirm(context, strings.cancelChallengeTitle,
+                              strings.cancelChallengeInfo, strings.cancelChallenge);
                           if (ok && context.mounted) {
                             await _save(context, () => db.cancelChallenge(result.challenge));
                           }
@@ -218,7 +218,7 @@ class _Challenges extends StatelessWidget {
                 Text(strings.startedOn(_date(result.challenge.startsOn)),
                     style: text.bodySmall?.copyWith(color: EmberColors.textMuted)),
                 if (!result.complete && !data.active.any((h) => h.habit.id == result.habit.id))
-                  Text(strings.thisHabitIsCurrentlyInactive),
+                  Text(strings.inactiveHabit),
               ],
             ),
           ),
@@ -294,7 +294,7 @@ Future<void> _save(BuildContext context, Future<void> Function() change) async {
     await change();
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(strings.couldNotSaveThisChangeTry)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(strings.saveFailed)));
     }
   }
 }

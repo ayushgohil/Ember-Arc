@@ -104,7 +104,7 @@ class _TimeOff extends StatelessWidget {
                 TextButton(
                   onPressed: () async {
                     final ok = await _confirm(context, underway ? strings.endVacationToday : strings.cancelVacation,
-                        strings.earlierDaysStayProtectedYourRegular, strings.confirm);
+                        strings.endVacationInfo, strings.confirm);
                     if (ok && context.mounted) await _save(context, () => db.endVacation(vacation));
                   },
                   child: Text(underway ? strings.endVacation : strings.cancelVacationLabel),
@@ -124,7 +124,7 @@ class _TimeOff extends StatelessWidget {
               Text(strings.freezeInfo),
               const SizedBox(height: 12),
               if (data.active.isEmpty)
-                Text(strings.addOrResumeAHabitToLabel)
+                Text(strings.freezeNeedsHabit)
               else
                 OutlinedButton(onPressed: () => _freeze(context), child: Text(strings.freezeADay)),
               for (final freeze in freezes)
@@ -136,7 +136,7 @@ class _TimeOff extends StatelessWidget {
                     tooltip: strings.removeFreeze,
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () async {
-                      final ok = await _confirm(context, strings.removeFreezeLabel, strings.theOriginalLogWillDetermineYour, strings.remove);
+                      final ok = await _confirm(context, strings.removeFreezeLabel, strings.removeFreezeInfo, strings.remove);
                       if (ok && context.mounted) {
                         await _save(context, () => db.removeFreeze(freeze.habitId!, freeze.startsOn));
                       }
