@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../l10n/strings.dart';
 import '../../data/backup.dart';
 import '../../data/csv_import.dart';
 import '../../data/providers.dart';
@@ -41,7 +42,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     } on CsvImportException catch (error) {
       _say(error.message);
     } catch (error) {
-      _say('Something went wrong: $error');
+      _say(strings.errorMessage(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -56,7 +57,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     );
   }
 
-  String get _stamp => DateFormat('yyyy-MM-dd').format(DateTime.now());
+  String get _stamp => DateFormat('yyyy-MM-dd', 'en').format(DateTime.now());
 
   Future<void> _exportBackup() => _run(() async {
         final json = await exportBackupJson(ref.read(databaseProvider));
@@ -76,24 +77,20 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         try {
           preview = previewBackupJson(utf8.decode(bytes));
         } on FormatException {
-          throw BackupException('This file is not a valid backup.');
+          throw BackupException(strings.thisFileIsNotAValid);
         }
         if (!mounted) return;
         final ok = await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: const Text('Replace everything?'),
+            title: Text(strings.replaceEverything),
             scrollable: true,
             content: Text(
-              'This backup contains ${preview.habits} habits, ${preview.days} logged days, '
-              '${preview.notes} notes, ${preview.challenges} challenges and '
-              '${preview.protections} time-off entries.\n\n'
-              'It will replace your habits, history, notes, challenges and time off and clear active timers. '
-              'This cannot be undone.',
+              strings.restoreWarning(preview.habits, preview.days, preview.notes, preview.challenges, preview.protections),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
-              FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('Replace')),
+              TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(strings.cancel)),
+              FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(strings.replace)),
             ],
           ),
         );
@@ -113,7 +110,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           await db.select(db.habits).get(), protections: await db.protectionsNow(),
           progress: await ReminderData.load(db, DateTime.now()),
         );
-        _say('Restored ${summary.habits} habits and ${summary.days} logged days.');
+        _say(strings.restored(summary.habits, summary.days));
       });
 
   Future<void> _importCsv() => _run(() async {
@@ -121,56 +118,56 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         if (picked.isEmpty) return;
         final text = utf8.decode(await picked.first.readAsBytes(), allowMalformed: true);
         final result = await importHistoryCsv(ref.read(databaseProvider), text);
-        final unknown = result.unknownHabits.isEmpty ? '' : ' Not found in Ember: ${result.unknownHabits.take(3).join(', ')}.';
-        _say('Added ${result.imported} days across ${result.habits} habits, skipped ${result.skipped} rows.$unknown');
+        final unknown = result.unknownHabits.isEmpty ? '' : strings.missingHabits(result.unknownHabits.take(3).join(', '));
+        _say(strings.imported(result.imported, result.habits, result.skipped, unknown));
       });
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Back up & restore')),
+      appBar: AppBar(title: Text(strings.backUpRestore)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
           Text(
-            'Everything in Ember stays on this phone. A backup file lets you move to a new phone or recover after a reset. Save it somewhere safe, such as Google Drive.',
+            strings.backupInfo,
             style: text.bodyMedium?.copyWith(color: EmberColors.textMuted),
           ),
           const SizedBox(height: 20),
           _ActionCard(
             key: const Key('backup-export'),
             icon: Icons.save_alt_rounded,
-            title: 'Back up now',
-            subtitle: 'Habits, goals, history and notes as one file',
+            title: strings.backUpNow,
+            subtitle: strings.habitsGoalsHistoryAndNotesAs,
             onTap: _busy ? null : _exportBackup,
           ),
           _ActionCard(
             key: const Key('backup-restore'),
             icon: Icons.restore_rounded,
-            title: 'Restore from a backup',
-            subtitle: 'Replaces everything in Ember with a backup file',
+            title: strings.restoreFromABackup,
+            subtitle: strings.replacesEverythingInEmberWithA,
             onTap: _busy ? null : _restore,
           ),
           _ActionCard(
             key: const Key('backup-csv'),
             icon: Icons.table_chart_outlined,
-            title: 'Export history as CSV',
-            subtitle: 'One row per logged day, for spreadsheets',
+            title: strings.exportHistoryAsCsv,
+            subtitle: strings.oneRowPerLoggedDayFor,
             onTap: _busy ? null : _exportCsv,
           ),
           _ActionCard(
             key: const Key('backup-import-csv'),
             icon: Icons.upload_file_outlined,
-            title: 'Import history from CSV',
-            subtitle: 'Adds logged days for habits you already have. Nothing is lowered or removed',
+            title: strings.importHistoryFromCsv,
+            subtitle: strings.addsLoggedDaysForHabitsYou,
             onTap: _busy ? null : _importCsv,
           ),
           _ActionCard(
             key: const Key('privacy-open'),
             icon: Icons.lock_outline_rounded,
-            title: 'Privacy & automation',
-            subtitle: 'App lock, Tasker actions and the quick settings tile',
+            title: strings.privacyAutomation,
+            subtitle: strings.appLockTaskerActionsAndThe,
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyScreen())),
           ),
           const SizedBox(height: 12),

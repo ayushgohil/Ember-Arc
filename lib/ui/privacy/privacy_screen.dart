@@ -2,17 +2,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/strings.dart';
 import '../../security/app_lock.dart';
 import '../../theme/ember_theme.dart';
 
 /// The Android package Ember's automation actions are named after.
 const automationPackage = 'com.nextlyr.ember';
 
-const automationActions = <(String, String)>[
-  ('LOG', 'Adds one step to the habit (a tap)'),
-  ('COMPLETE', 'Marks the habit done for today'),
-  ('START', 'Starts the habit\'s timer'),
-  ('STOP', 'Stops the timer and saves the time'),
+List<(String, String)> get automationActions => [
+  ('LOG', strings.addsOneStepToTheHabit),
+  ('COMPLETE', strings.marksTheHabitDoneForToday),
+  ('START', strings.startsTheHabitSTimer),
+  ('STOP', strings.stopsTheTimerAndSavesThe),
 ];
 
 class PrivacyScreen extends ConsumerWidget {
@@ -22,13 +23,13 @@ class PrivacyScreen extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final auth = ref.read(lockAuthenticatorProvider);
     if (on && !await auth.isAvailable()) {
-      messenger.showSnackBar(const SnackBar(
-        content: Text('Set up a screen lock or fingerprint on your phone first, then try again.'),
+      messenger.showSnackBar(SnackBar(
+        content: Text(strings.setUpAScreenLockOr),
       ));
       return;
     }
     // Turning it on or off both need the owner, so nobody else can change it.
-    if (!await auth.authenticate(on ? 'Turn on the Ember lock' : 'Turn off the Ember lock')) return;
+    if (!await auth.authenticate(on ? strings.turnOnTheEmberLock : strings.turnOffTheEmberLock)) return;
     await ref.read(appLockProvider.notifier).set(on);
   }
 
@@ -38,24 +39,24 @@ class PrivacyScreen extends ConsumerWidget {
     final muted = text.bodyMedium?.copyWith(color: EmberColors.textMuted);
     final locked = ref.watch(appLockProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Privacy & automation')),
+      appBar: AppBar(title: Text(strings.privacyAutomation)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
-          Text('App lock', style: text.titleMedium),
+          Text(strings.appLock, style: text.titleMedium),
           SwitchListTile(
             key: const Key('app-lock-switch'),
             contentPadding: EdgeInsets.zero,
-            title: const Text('Ask before opening Ember'),
-            subtitle: const Text('Uses your fingerprint, face or your phone\'s PIN, pattern or password.'),
+            title: Text(strings.askBeforeOpeningEmber),
+            subtitle: Text(strings.usesYourFingerprintFaceOrYour),
             value: locked,
             onChanged: (on) => _toggleLock(context, ref, on),
           ),
           const SizedBox(height: 20),
-          Text('Quick settings tile', style: text.titleMedium),
+          Text(strings.quickSettingsTile, style: text.titleMedium),
           const SizedBox(height: 4),
           Text(
-            'Swipe down twice, tap the pencil and drag "Ember" into your tiles. Tapping it logs your next habit that is still to do, without opening the app.',
+            strings.tileInstructions,
             style: muted,
           ),
           const SizedBox(height: 20),
@@ -67,15 +68,13 @@ class PrivacyScreen extends ConsumerWidget {
               childrenPadding: EdgeInsets.zero,
               shape: const Border(),
               collapsedShape: const Border(),
-              title: Text('Automation (advanced)', style: text.titleMedium),
-              subtitle: Text('For apps like Tasker or MacroDroid', style: muted),
+              title: Text(strings.automationAdvanced, style: text.titleMedium),
+              subtitle: Text(strings.forAppsLikeTaskerOrMacrodroid, style: muted),
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    'You can ignore this unless you use an automation app. Those apps can tell Ember to log a habit, '
-                    'for example when you reach the gym. Send a broadcast with one of the actions below and a text extra '
-                    'named habit holding the habit\'s name. Tap an action to copy it.',
+                    strings.automationInstructions,
                     style: muted,
                   ),
                 ),
@@ -95,7 +94,7 @@ class PrivacyScreen extends ConsumerWidget {
                         onTap: () async {
                           await Clipboard.setData(ClipboardData(text: '$automationPackage.action.$name'));
                           if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Copied')));
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(strings.copied)));
                           }
                         },
                       ),

@@ -1,3 +1,4 @@
+import '../l10n/strings.dart';
 import '../core/day.dart';
 import '../core/goals.dart' show parseDayKey;
 import 'database.dart';
@@ -84,13 +85,13 @@ List<List<String>> parseCsv(String text) {
 /// exist are not created. Nothing already logged is ever lowered.
 Future<CsvImportResult> importHistoryCsv(AppDatabase db, String csv, {DateTime? today}) async {
   final rows = parseCsv(csv.replaceFirst('﻿', ''));
-  if (rows.isEmpty) throw const CsvImportException('That file is empty.');
+  if (rows.isEmpty) throw CsvImportException(strings.thatFileIsEmpty);
   final header = [for (final h in rows.first) h.trim().toLowerCase()];
   final nameAt = header.indexOf('habit');
   final dateAt = header.indexOf('date');
   final amountAt = header.indexOf('amount');
   if (nameAt < 0 || dateAt < 0 || amountAt < 0) {
-    throw const CsvImportException('This does not look like an Ember history file. It needs habit, date and amount columns.');
+    throw CsvImportException(strings.thisDoesNotLookLikeAn);
   }
 
   final last = today ?? currentDay();

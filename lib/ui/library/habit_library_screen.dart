@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../l10n/strings.dart';
 import '../../core/day.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
@@ -28,14 +29,14 @@ class HabitLibraryScreen extends ConsumerWidget {
       length: 4,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Habit library'),
-          bottom: const TabBar(
+          title: Text(strings.habitLibrary),
+          bottom: TabBar(
             labelPadding: EdgeInsets.symmetric(horizontal: 4),
             tabs: [
-              Tab(text: 'Reorder'),
-              Tab(text: 'Paused'),
-              Tab(text: 'Archived'),
-              Tab(text: 'Ended'),
+              Tab(text: strings.reorder),
+              Tab(text: strings.paused),
+              Tab(text: strings.archived),
+              Tab(text: strings.ended),
             ],
           ),
         ),
@@ -57,30 +58,30 @@ class HabitLibraryScreen extends ConsumerWidget {
                     key: ValueKey(habit.id),
                     leading: const Icon(Icons.drag_handle),
                     title: Text(habit.name),
-                    subtitle: Text(habit.category.isEmpty ? 'Drag to change dashboard order' : habit.category),
+                    subtitle: Text(habit.category.isEmpty ? strings.dragToChangeDashboardOrder : habit.category),
                   );
                 },
               ),
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Could not load habits: $e')),
+              error: (e, _) => Center(child: Text(strings.habitsError(e))),
             ),
             _HabitList(
               state: paused,
-              empty: 'No paused habits',
-              actionLabel: 'Resume',
+              empty: strings.noPausedHabits,
+              actionLabel: strings.resume,
               icon: Icons.play_arrow_rounded,
               onAction: actions.resume,
             ),
             _HabitList(
               state: archived,
-              empty: 'No archived habits',
-              actionLabel: 'Restore',
+              empty: strings.noArchivedHabits,
+              actionLabel: strings.restore,
               icon: Icons.unarchive_outlined,
               onAction: actions.restore,
             ),
             finished.when(
               data: (items) => items.isEmpty
-                  ? const Center(child: Text('No ended habits'))
+                  ? Center(child: Text(strings.noEndedHabits))
                   : ListView.builder(
                       itemCount: items.length,
                       itemBuilder: (context, index) {
@@ -88,12 +89,12 @@ class HabitLibraryScreen extends ConsumerWidget {
                         return ListTile(
                           leading: const Icon(Icons.history_rounded),
                           title: Text(habit.name),
-                          subtitle: Text('Ended ${DateFormat.yMMMd().format(habit.endDate!)}'),
+                          subtitle: Text(strings.endedOn(DateFormat.yMMMd().format(habit.endDate!))),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                             builder: (_) => HabitStatsScreen(habitId: habit.id),
                           )),
                           trailing: IconButton(
-                            tooltip: 'Edit habit',
+                            tooltip: strings.editHabit,
                             icon: const Icon(Icons.edit_outlined),
                             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
                               builder: (_) => AddHabitScreen(habit: habit),
@@ -103,7 +104,7 @@ class HabitLibraryScreen extends ConsumerWidget {
                       },
                     ),
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Could not load habits: $e')),
+              error: (e, _) => Center(child: Text(strings.habitsError(e))),
             ),
           ],
         ),
@@ -154,6 +155,6 @@ class _HabitList extends StatelessWidget {
                 },
               ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Could not load habits: $e')),
+        error: (e, _) => Center(child: Text(strings.habitsError(e))),
       );
 }

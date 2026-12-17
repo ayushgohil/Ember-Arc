@@ -5,6 +5,7 @@ import 'package:home_widget/home_widget.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../data/database.dart';
+import '../l10n/strings.dart';
 import '../data/providers.dart';
 import 'card_data.dart';
 import 'card_painter.dart';
@@ -64,7 +65,7 @@ class WidgetCards {
 
   Future<void> _pass(List<HabitView> views, DateTime day, Directory? folder, bool notifyWidgets) async {
     final cards = [for (final view in views) buildCardHabit(view, view.history, day)];
-    final fingerprint = cards.map((c) => c.fingerprint).join('\n');
+    final fingerprint = [strings.name, ...cards.map((c) => c.fingerprint)].join('\n');
     if (fingerprint == _last) return;
 
     final dir = folder ?? await getApplicationSupportDirectory();

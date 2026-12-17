@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ember_widget_streak">आपने कितने दिन लगातार आदत निभाई, बड़े अंकों में।</string>
+    <string name="ember_widget_ring">एक आदत की प्रगति का घेरा। दर्ज करने के लिए टैप करें।</string>
+    <string name="ember_widget_week">एक आदत का साप्ताहिक बार चार्ट, सोमवार से रविवार तक।</string>
+    <string name="ember_widget_trend">पिछले 30 दिनों में एक आदत की प्रगति का रेखा चित्र।</string>
+    <string name="ember_widget_month">बिंदुओं में इस महीने के पूरे हुए, छूटे हुए, आज और आने वाले दिन।</string>
+    <string name="ember_widget_grid">आदतों की प्रगति छोटे घेरों में। अधूरे काम पहले।</string>
+    <string name="ember_widget_list">आज की आदतों की सूची। दर्ज करने के लिए आदत पर टैप करें।</string>
+    <string name="ember_label_today">Ember: आज</string>
+    <string name="ember_label_streak">Ember: सिलसिला</string>
+    <string name="ember_label_ring">Ember: घेरा</string>
+    <string name="ember_label_week">Ember: हफ़्ता</string>
+    <string name="ember_label_trend">Ember: रुझान</string>
+    <string name="ember_label_month">Ember: महीना</string>
+    <string name="ember_label_habits">Ember: आदतें</string>
+    <string name="ember_all_done">Ember: सब पूरा</string>
+    <string name="ember_tap_log">दर्ज करने के लिए टैप करें</string>
+    <string name="ember_nothing">दर्ज करने को कुछ नहीं है</string>
+    <string name="ember_logged">%1$s दर्ज किया</string>
+    <string name="ember_done">पूरा</string>
+    <string name="ember_add_first">पहले Ember खोलकर एक आदत जोड़ें, फिर यह विजेट दोबारा जोड़ें।</string>
+    <string name="ember_ok">ठीक है</string>
+    <string name="ember_habit">कौन सी आदत?</string>
+    <string name="ember_dark">गहरा</string>
+    <string name="ember_glass">काँच</string>
+    <string name="ember_color">आदत का रंग</string>
+    <string name="ember_look">कैसा रूप चाहिए?</string>
+    <string name="ember_start">शुरू करने के लिए Ember खोलें</string>
+</resources>

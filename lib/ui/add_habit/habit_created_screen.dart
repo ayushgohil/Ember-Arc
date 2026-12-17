@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/strings.dart';
 import '../../core/habit_icons.dart';
 import '../../theme/ember_theme.dart';
 
@@ -68,14 +69,14 @@ class _HabitCreatedScreenState extends State<HabitCreatedScreen> with SingleTick
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final firstCheckIn = widget.startsToday
-        ? 'Your first check-in is today. Make it count.'
-        : 'Your first check-in is on ${DateFormat('EEEE, d MMM').format(widget.startDate)}.';
+        ? strings.yourFirstCheckInIsToday
+        : strings.firstCheckInDate(DateFormat('EEEE, d MMM').format(widget.startDate));
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         actions: [
           IconButton(
-            tooltip: 'Close',
+            tooltip: strings.close,
             icon: const Icon(Icons.close_rounded),
             onPressed: () => Navigator.of(context).pop(),
           ),
@@ -106,7 +107,7 @@ class _HabitCreatedScreenState extends State<HabitCreatedScreen> with SingleTick
               _Rise(
                 controller: _controller,
                 from: .35,
-                child: Text('Habit created!', style: textTheme.headlineSmall, textAlign: TextAlign.center),
+                child: Text(strings.habitCreated, style: textTheme.headlineSmall, textAlign: TextAlign.center),
               ),
               const SizedBox(height: 10),
               _Rise(
@@ -147,9 +148,9 @@ class _HabitCreatedScreenState extends State<HabitCreatedScreen> with SingleTick
                   child: FilledButton(
                     key: const Key('celebration-done'),
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 14),
-                      child: Text("Let's go"),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: Text(strings.letSGo),
                     ),
                   ),
                 ),

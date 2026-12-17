@@ -46,9 +46,9 @@ class EmberTileService : TileService() {
     override fun onStartListening() {
         val tile = qsTile ?: return
         val habit = next()
-        tile.label = habit?.name ?: "Ember: all done"
+        tile.label = habit?.name ?: emberString(R.string.ember_all_done)
         tile.state = if (habit != null) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        if (Build.VERSION.SDK_INT >= 29) tile.subtitle = if (habit != null) "Tap to log" else "Nothing left to log"
+        if (Build.VERSION.SDK_INT >= 29) tile.subtitle = if (habit != null) emberString(R.string.ember_tap_log) else emberString(R.string.ember_nothing)
         tile.updateTile()
     }
 
@@ -56,9 +56,9 @@ class EmberTileService : TileService() {
         val habit = next() ?: return
         sendToEmber(this, "tap", habit.id)
         val tile = qsTile ?: return
-        tile.label = "Logged ${habit.name}"
+        tile.label = emberString(R.string.ember_logged, habit.name)
         tile.state = Tile.STATE_INACTIVE
-        if (Build.VERSION.SDK_INT >= 29) tile.subtitle = "Done"
+        if (Build.VERSION.SDK_INT >= 29) tile.subtitle = emberString(R.string.ember_done)
         tile.updateTile()
     }
 }

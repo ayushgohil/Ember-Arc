@@ -7,4 +7,24 @@
     <string name="ember_widget_month">This month as dots: done, missed, today and still to come.</string>
     <string name="ember_widget_grid">Your habits as small progress rings, what is left to do first.</string>
     <string name="ember_widget_list">Today\'s habits as a list, tap one to log it.</string>
+    <string name="ember_label_today">Ember: today</string>
+    <string name="ember_label_streak">Ember: streak</string>
+    <string name="ember_label_ring">Ember: ring</string>
+    <string name="ember_label_week">Ember: week</string>
+    <string name="ember_label_trend">Ember: trend</string>
+    <string name="ember_label_month">Ember: month</string>
+    <string name="ember_label_habits">Ember: habits</string>
+    <string name="ember_all_done">Ember: all done</string>
+    <string name="ember_tap_log">Tap to log</string>
+    <string name="ember_nothing">Nothing left to log</string>
+    <string name="ember_logged">Logged %1$s</string>
+    <string name="ember_done">Done</string>
+    <string name="ember_add_first">Open Ember and add a habit first, then add this widget again.</string>
+    <string name="ember_ok">OK</string>
+    <string name="ember_habit">Which habit?</string>
+    <string name="ember_dark">Dark</string>
+    <string name="ember_glass">Glass</string>
+    <string name="ember_color">Habit colour</string>
+    <string name="ember_look">Which look?</string>
+    <string name="ember_start">Open Ember to get started</string>
 </resources>

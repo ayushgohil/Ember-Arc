@@ -1,3 +1,4 @@
+import '../l10n/strings.dart';
 import 'day.dart';
 import 'protected_days.dart';
 
@@ -16,7 +17,7 @@ enum StreakUnit { days, weeks, fortnights, months, years }
 
 enum HabitTaskType { normal, negative, timed }
 
-const weekdayShortNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+List<String> get weekdayShortNames => [strings.mon, strings.tue, strings.wed, strings.thu, strings.fri, strings.sat, strings.sun];
 
 class Schedule {
   const Schedule({
@@ -62,25 +63,25 @@ class Schedule {
   String describe() {
     switch (type) {
       case ScheduleType.daily:
-        return 'Every day';
+        return strings.everyDay;
       case ScheduleType.weekdays:
         final days = [
           for (var i = 0; i < 7; i++)
             if (((weekdayMask >> i) & 1) == 1) weekdayShortNames[i],
         ];
-        return days.isEmpty ? 'No days selected' : days.join(', ');
+        return days.isEmpty ? strings.noDaysSelected : days.join(', ');
       case ScheduleType.timesPerWeek:
-        return '$target times a week';
+        return strings.timesPerWeek(target);
       case ScheduleType.everyNDays:
-        return 'Every $_safeInterval days';
+        return strings.everyNDays(_safeInterval);
       case ScheduleType.weekly:
-        return target == 1 ? 'Weekly' : '$target times a week';
+        return target == 1 ? strings.weekly : strings.timesPerWeek(target);
       case ScheduleType.fortnightly:
-        return target == 1 ? 'Every 2 weeks' : '$target times per 2 weeks';
+        return target == 1 ? strings.everyWeeks : strings.timesPerFortnight(target);
       case ScheduleType.monthly:
-        return target == 1 ? 'Monthly' : '$target times a month';
+        return target == 1 ? strings.monthly : strings.timesPerMonth(target);
       case ScheduleType.yearly:
-        return target == 1 ? 'Yearly' : '$target times a year';
+        return target == 1 ? strings.yearly : strings.timesPerYear(target);
     }
   }
 }
@@ -90,21 +91,21 @@ class Streak {
   final int length;
   final StreakUnit unit;
   String get shortLabel => '$length${switch (unit) {
-    StreakUnit.days => 'd',
-    StreakUnit.weeks => 'w',
-    StreakUnit.fortnights => '2w',
-    StreakUnit.months => 'm',
-    StreakUnit.years => 'y',
+    StreakUnit.days => strings.shortDay,
+    StreakUnit.weeks => strings.shortWeek,
+    StreakUnit.fortnights => strings.shortFortnight,
+    StreakUnit.months => strings.shortMonth,
+    StreakUnit.years => strings.shortYear,
   }}';
   String get longLabel {
     final noun = switch (unit) {
-      StreakUnit.days => 'day',
-      StreakUnit.weeks => 'week',
-      StreakUnit.fortnights => 'fortnight',
-      StreakUnit.months => 'month',
-      StreakUnit.years => 'year',
+      StreakUnit.days => strings.day,
+      StreakUnit.weeks => strings.week,
+      StreakUnit.fortnights => strings.fortnight,
+      StreakUnit.months => strings.month,
+      StreakUnit.years => strings.year,
     };
-    return '$length $noun${length == 1 ? '' : 's'}';
+    return '$length ${strings.streakUnit(noun, length)}';
   }
 }
 

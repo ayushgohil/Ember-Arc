@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
+import 'l10n/language.dart';
 import 'data/database.dart';
 import 'data/day_start.dart';
 import 'data/reminder_data.dart';
@@ -11,9 +12,13 @@ import 'security/app_lock.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await loadDayStart();
+  final language = await loadLanguage();
   final locked = await loadAppLock();
   runApp(ProviderScope(
-    overrides: [appLockInitialProvider.overrideWithValue(locked)],
+    overrides: [
+      appLockInitialProvider.overrideWithValue(locked),
+      initialLanguageProvider.overrideWithValue(language),
+    ],
     child: const EmberApp(),
   ));
 }
@@ -25,6 +30,7 @@ Future<void> refreshEmberReminders() async {
   var success = false;
   try {
     await loadDayStart();
+    await loadLanguage();
     final db = AppDatabase();
     try {
       await HabitNotificationService.instance.renewReminders(

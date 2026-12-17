@@ -10,6 +10,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 
+import '../l10n/strings.dart';
 import '../core/habit_icons.dart';
 import 'card_data.dart';
 
@@ -87,7 +88,7 @@ void _streak(Canvas canvas, CardHabit h, Color ink) {
   final digits = '${h.streakLength}';
   final size = math.max(90.0, 190.0 - (digits.length - 1) * 38);
   _text(canvas, digits, const Offset(cardSize / 2, 200), size, ink, weight: FontWeight.w800);
-  _text(canvas, '${h.streakNoun}${h.streakLength == 1 ? '' : 's'} streak'.toUpperCase(),
+  _text(canvas, strings.streakCaption(h.streakNoun, h.streakLength).toUpperCase(),
       const Offset(cardSize / 2, 330), 30, _faint(ink, 0.75),
       weight: FontWeight.w700);
 }
@@ -120,7 +121,7 @@ void _week(Canvas canvas, CardHabit h, Color ink) {
   const pitch = (cardSize - 72) / 7;
   const baseline = 312.0;
   const tallest = 200.0;
-  const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  final letters = strings.dayInitials;
   final today = DateTime.now().weekday - 1;
   for (var i = 0; i < 7; i++) {
     final share = h.week[i];
@@ -168,7 +169,7 @@ void _trend(Canvas canvas, CardHabit h, Color ink) {
   )..layout();
   from.paint(canvas, const Offset(left, 336));
   final now = TextPainter(
-    text: TextSpan(text: 'TODAY', style: TextStyle(fontSize: 24, color: ink, fontWeight: FontWeight.w800)),
+    text: TextSpan(text: strings.todayHeading, style: TextStyle(fontSize: 24, color: ink, fontWeight: FontWeight.w800)),
     textDirection: TextDirection.ltr,
   )..layout();
   now.paint(canvas, Offset(right - now.width, 336));

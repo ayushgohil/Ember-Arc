@@ -6,6 +6,8 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
+import android.content.res.Configuration
+import java.util.Locale
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -19,6 +21,14 @@ import es.antonborri.home_widget.HomeWidgetBackgroundIntent
  * only choose the right picture and a background and show them.
  */
 private const val PREFS = "HomeWidgetPreferences"
+
+// Use the language of the last widget refresh without changing other apps.
+internal fun Context.emberString(id: Int, vararg args: Any): String {
+    val code = getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("ember_language", null)
+        ?: return getString(id, *args)
+    val config = Configuration(resources.configuration).apply { setLocale(Locale(code)) }
+    return createConfigurationContext(config).getString(id, *args)
+}
 
 class EmberHabit(val id: Int, val name: String, val color: Int, val tappable: Boolean, val done: Boolean)
 
@@ -127,24 +137,24 @@ class EmberWidgetConfigActivity : Activity() {
         val habits = EmberCards.habits(this)
         if (habits.isEmpty()) {
             AlertDialog.Builder(this)
-                .setMessage("Open Ember and add a habit first, then add this widget again.")
-                .setPositiveButton("OK", null)
+                .setMessage(emberString(R.string.ember_add_first))
+                .setPositiveButton(emberString(R.string.ember_ok), null)
                 .setOnDismissListener { finish() }
                 .show()
             return
         }
         AlertDialog.Builder(this)
-            .setTitle("Which habit?")
+            .setTitle(emberString(R.string.ember_habit))
             .setItems(habits.map { it.name }.toTypedArray()) { _, which -> chooseStyle(habits[which].id) }
             .setOnCancelListener { finish() }
             .show()
     }
 
     private fun chooseStyle(habitId: Int) {
-        val names = arrayOf("Dark", "Glass", "Habit colour")
+        val names = arrayOf(emberString(R.string.ember_dark), emberString(R.string.ember_glass), emberString(R.string.ember_color))
         val styles = arrayOf("dark", "glass", "color")
         AlertDialog.Builder(this)
-            .setTitle("Which look?")
+            .setTitle(emberString(R.string.ember_look))
             .setItems(names) { _, which -> finishWith(habitId, styles[which]) }
             .setOnCancelListener { finish() }
             .show()

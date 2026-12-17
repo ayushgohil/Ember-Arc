@@ -4,6 +4,7 @@ import 'package:home_widget/home_widget.dart';
 import '../core/streak.dart';
 import '../core/widget_summary.dart';
 import '../data/providers.dart';
+import '../l10n/strings.dart';
 import 'widget_actions.dart';
 
 /// Pushes today's habits to the Android home-screen widget.
@@ -47,6 +48,7 @@ class HomeScreenWidget {
     try {
       final summary = summaryFor(views, day);
       final data = <String, String>{
+        'ember_language': strings.name,
         'ember_summary': summary.summary,
         for (var i = 0; i < 6; i++) ...{
           'ember_row$i': i < summary.rows.length ? summary.rows[i].text : '',

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/strings.dart';
 import '../core/day.dart';
 import '../core/goals.dart';
 import '../core/streak.dart';
@@ -113,12 +114,12 @@ class Milestones {
 
     final wins = progress.where((p) => p.complete).length;
     achievements = [
-      Achievement('First spark', 'Meet a daily goal', total, 1),
-      Achievement('Variety', 'Meet goals for 3 different habits', different, 3),
-      Achievement('Double digits', 'Meet 10 daily goals', total, 10),
-      Achievement('On a roll', 'Build a streak of 7 periods in one habit', best, 7),
-      Achievement('Challenge won', 'Finish a habit challenge', wins, 1),
-      Achievement('Century', 'Meet 100 daily goals', total, 100),
+      Achievement(strings.firstSpark, strings.meetADailyGoal, total, 1),
+      Achievement(strings.variety, strings.meetGoalsForDifferentHabits, different, 3),
+      Achievement(strings.doubleDigits, strings.meetDailyGoals, total, 10),
+      Achievement(strings.onARoll, strings.buildAStreakOfPeriodsIn, best, 7),
+      Achievement(strings.challengeWon, strings.finishAHabitChallenge, wins, 1),
+      Achievement(strings.century, strings.meetDailyGoalsLabel, total, 100),
     ];
   }
 

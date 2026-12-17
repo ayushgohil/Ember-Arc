@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../l10n/strings.dart';
 import '../core/day.dart';
 import '../core/goals.dart';
 import '../core/health.dart';
@@ -80,15 +81,15 @@ BackupPreview previewBackupJson(String source) {
   try {
     decoded = jsonDecode(source);
   } on FormatException {
-    throw BackupException('This file is not a valid backup.');
+    throw BackupException(strings.thisFileIsNotAValid);
   }
   if (decoded is! Map<String, dynamic> || decoded['app'] != 'ember') {
-    throw BackupException('This is not an Ember backup file.');
+    throw BackupException(strings.thisIsNotAnEmberBackup);
   }
   final Map<String, dynamic> root = decoded;
   final version = root['version'];
   if (version is! int || version < 1 || version > backupFormatVersion) {
-    throw BackupException('This backup was made by a newer version of Ember. Update the app and try again.');
+    throw BackupException(strings.thisBackupWasMadeByA);
   }
 
   List<T> rows<T>(String key, T Function(Map<String, dynamic>) parse) {
@@ -98,10 +99,10 @@ BackupPreview previewBackupJson(String source) {
     if (version == 1 && (key == 'dayProtections' || key == 'habitChallenges') && !root.containsKey(key)) {
       return <T>[];
     }
-    if (list is! List) throw BackupException('The backup is damaged ($key).');
+    if (list is! List) throw BackupException(strings.damagedField(key));
     return [
       for (final item in list)
-        if (item is Map<String, dynamic>) parse(item) else throw BackupException('The backup is damaged ($key).'),
+        if (item is Map<String, dynamic>) parse(item) else throw BackupException(strings.damagedField(key)),
     ];
   }
 
@@ -127,7 +128,7 @@ BackupPreview previewBackupJson(String source) {
   } on BackupException {
     rethrow;
   } catch (_) {
-    throw BackupException('The backup is damaged or incomplete.');
+    throw BackupException(strings.theBackupIsDamagedOrIncomplete);
   }
   final known = {for (final h in habitRows) h.id};
   if (known.length != habitRows.length ||
@@ -135,11 +136,11 @@ BackupPreview previewBackupJson(String source) {
       protectionRows.any((p) => p.habitId != null && !known.contains(p.habitId)) ||
       challengeRows.any((c) => !known.contains(c.habitId)) ||
       goalRows.any((g) => !known.contains(g.habitId))) {
-    throw BackupException('The backup is damaged (habits do not match their history).');
+    throw BackupException(strings.theBackupIsDamagedHabitsDo);
   }
 
   if (habitRows.isEmpty && noteRows.isEmpty) {
-    throw BackupException('This backup is empty. Your data has not been changed.');
+    throw BackupException(strings.thisBackupIsEmptyYourData);
   }
 
   bool validDay(String key) {
@@ -151,7 +152,7 @@ BackupPreview previewBackupJson(String source) {
     ..sort((a, b) => a.startsOn.compareTo(b.startsOn));
   for (var i = 1; i < vacations.length; i++) {
     if (vacations[i].startsOn.compareTo(vacations[i - 1].endsOn) <= 0) {
-      throw BackupException('The backup contains overlapping vacations.');
+      throw BackupException(strings.theBackupContainsOverlappingVacations);
     }
   }
   if (protectionRows.any((p) => !validDay(p.startsOn) || !validDay(p.endsOn) ||
@@ -160,7 +161,7 @@ BackupPreview previewBackupJson(String source) {
       {for (final p in protectionRows) p.id}.length != protectionRows.length ||
       {for (final p in protectionRows) (p.habitId, p.startsOn)}.length != protectionRows.length ||
       {for (final c in challengeRows) (c.habitId, c.startsOn)}.length != challengeRows.length) {
-    throw BackupException('The backup contains invalid time off or challenges.');
+    throw BackupException(strings.theBackupContainsInvalidTimeOff);
   }
 
   bool invalidSchedule(int type) => type < 0 || type >= ScheduleType.values.length;
@@ -183,7 +184,7 @@ BackupPreview previewBackupJson(String source) {
       {for (final c in completionRows) (c.habitId, c.day)}.length != completionRows.length ||
       {for (final g in goalRows) (g.habitId, g.effectiveFrom)}.length != goalRows.length ||
       {for (final n in noteRows) n.day}.length != noteRows.length) {
-    throw BackupException('The backup contains invalid or duplicate entries.');
+    throw BackupException(strings.theBackupContainsInvalidOrDuplicate);
   }
   return BackupPreview._(habitRows, completionRows, noteRows, goalRows, protectionRows, challengeRows);
 }

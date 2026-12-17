@@ -3,6 +3,7 @@ import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/strings.dart';
 import '../theme/ember_theme.dart';
 
 const _lockKey = 'app_lock';
@@ -122,7 +123,7 @@ class _LockGateState extends ConsumerState<LockGate> with WidgetsBindingObserver
   Future<void> _unlock() async {
     if (_checking) return;
     _checking = true;
-    final ok = await ref.read(lockAuthenticatorProvider).authenticate('Unlock Ember');
+    final ok = await ref.read(lockAuthenticatorProvider).authenticate(strings.unlockEmber);
     _checking = false;
     _leftAt = null;
     if (ok && mounted) setState(() => _locked = false);
@@ -148,12 +149,12 @@ class _LockGateState extends ConsumerState<LockGate> with WidgetsBindingObserver
                 children: [
                   Icon(Icons.lock_rounded, size: 56, color: EmberColors.glow),
                   const SizedBox(height: 16),
-                  Text('Ember is locked', style: TextStyle(color: EmberColors.text, fontSize: 20, fontWeight: FontWeight.w600)),
+                  Text(strings.emberIsLocked, style: TextStyle(color: EmberColors.text, fontSize: 20, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 20),
                   FilledButton(
                     key: const Key('unlock-button'),
                     onPressed: _unlock,
-                    child: const Text('Unlock'),
+                    child: Text(strings.unlock),
                   ),
                 ],
               ),

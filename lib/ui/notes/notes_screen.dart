@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/strings.dart';
 import '../../core/goals.dart' show parseDayKey;
 import '../../data/database.dart';
 import '../../data/providers.dart';
@@ -42,7 +43,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       context,
       title: DateFormat('EEEE, d MMM yyyy').format(day),
       initialText: note.note,
-      hintText: 'How did this day go?',
+      hintText: strings.howDidThisDayGo,
     );
     if (text == null) return;
     await ref.read(habitActionsProvider).saveNote(day, text);
@@ -53,7 +54,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
     final notes = ref.watch(allNotesProvider).valueOrNull;
     final shown = notes == null ? const <DayNote>[] : filterNotes(notes, _query);
     return Scaffold(
-      appBar: AppBar(title: const Text('All notes')),
+      appBar: AppBar(title: Text(strings.allNotes)),
       body: notes == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -61,9 +62,9 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
               children: [
                 TextField(
                   key: const Key('notes-search'),
-                  decoration: const InputDecoration(
-                    hintText: 'Search notes',
-                    prefixIcon: Icon(Icons.search_rounded),
+                  decoration: InputDecoration(
+                    hintText: strings.searchNotes,
+                    prefixIcon: const Icon(Icons.search_rounded),
                     isDense: true,
                   ),
                   onChanged: (v) => setState(() => _query = v),
@@ -73,7 +74,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 32),
                     child: Text(
-                      notes.isEmpty ? 'No notes yet. Add one from the note button on Home.' : 'No note matches that.',
+                      notes.isEmpty ? strings.noNotesYetAddOneFrom : strings.noNoteMatchesThat,
                       textAlign: TextAlign.center,
                       style: TextStyle(color: EmberColors.textMuted),
                     ),
@@ -108,7 +109,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                               ),
                               IconButton(
                                 key: Key('pin-${note.day}'),
-                                tooltip: note.pinned ? 'Unpin' : 'Pin to the top',
+                                tooltip: note.pinned ? strings.unpin : strings.pinToTheTop,
                                 onPressed: () => ref.read(habitActionsProvider).setNotePinned(note.day, !note.pinned),
                                 icon: Icon(
                                   note.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,

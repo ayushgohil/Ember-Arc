@@ -38,7 +38,7 @@ class EmberWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.ember_widget)
             views.setTextViewText(
                 R.id.ember_summary,
-                prefs.getString("ember_summary", "Open Ember to get started") ?: "",
+                prefs.getString("ember_summary", context.emberString(R.string.ember_start)) ?: "",
             )
             for ((i, id) in rowIds.withIndex()) {
                 val text = prefs.getString("ember_row$i", "") ?: ""

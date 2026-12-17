@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../core/day.dart';
+import '../l10n/language.dart';
 import '../core/streak.dart';
 import '../data/database.dart';
 import '../data/day_start.dart';
@@ -65,6 +66,7 @@ Future<void> emberWidgetBackground(Uri? uri) async {
   if (id == null) return;
   WidgetsFlutterBinding.ensureInitialized();
   await loadDayStart();
+  await loadLanguage();
   final db = AppDatabase();
   try {
     final day = currentDay();

@@ -10,9 +10,9 @@ class _TimeOff extends StatelessWidget {
     final duration = await showDialog<int>(
       context: context,
       builder: (dialog) => SimpleDialog(
-        title: const Text('Vacation dates'),
+        title: Text(strings.vacationDates),
         children: [
-          for (final (days, label) in [(1, 'Today only'), (7, '7 days from today'), (0, 'Choose dates')])
+          for (final (days, label) in [(1, strings.todayOnly), (7, strings.daysFromToday), (0, strings.chooseDates)])
             SimpleDialogOption(onPressed: () => Navigator.pop(dialog, days), child: Text(label)),
         ],
       ),
@@ -23,15 +23,15 @@ class _TimeOff extends StatelessWidget {
             context: context,
             firstDate: today,
             lastDate: DateTime(today.year + 10, today.month, today.day),
-            helpText: 'Choose vacation dates',
+            helpText: strings.chooseVacationDates,
           )
         : DateTimeRange(start: today, end: addDays(today, duration - 1));
     if (dates == null || !context.mounted) return;
     final first = DateFormat.yMMMd().format(dates.start);
     final last = DateFormat.yMMMd().format(dates.end);
-    final ok = await _confirm(context, 'Schedule vacation?',
-        '$first – $last, including both dates. Habit reminders will resume automatically. Running timers stay active.',
-        'Schedule');
+    final ok = await _confirm(context, strings.scheduleVacation,
+        strings.vacationConfirmation(first, last),
+        strings.schedule);
     if (ok && context.mounted) await _save(context, () => db.scheduleVacation(dates.start, dates.end));
   }
 
@@ -52,24 +52,24 @@ class _TimeOff extends StatelessWidget {
     final date = await showDialog<DateTime>(
       context: context,
       builder: (dialog) => SimpleDialog(
-        title: Text('Freeze a day for ${habit.name}'),
+        title: Text(strings.freezeFor(habit.name)),
         children: [
-          for (final (date, label) in [(today, 'Today'), (addDays(today, -1), 'Yesterday')])
+          for (final (date, label) in [(today, strings.today), (addDays(today, -1), strings.yesterday)])
             if (eligible(date))
               SimpleDialogOption(onPressed: () => Navigator.pop(dialog, date), child: Text(label)),
           SimpleDialogOption(
             onPressed: () async {
               final picked = await showDatePicker(
                 context: dialog, firstDate: start, lastDate: today,
-                selectableDayPredicate: eligible, helpText: 'Choose an unfinished day',
+                selectableDayPredicate: eligible, helpText: strings.chooseAnUnfinishedDay,
               );
               if (picked != null && dialog.mounted) Navigator.pop(dialog, picked);
             },
-            child: const Text('Choose another date'),
+            child: Text(strings.chooseAnotherDate),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(24, 8, 24, 0),
-            child: Text('Only unfinished, unprotected days are available. You can remove a freeze later.'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+            child: Text(strings.freezeEligibility),
           ),
         ],
       ),
@@ -93,21 +93,21 @@ class _TimeOff extends StatelessWidget {
             children: [
               Icon(Icons.beach_access_rounded, color: EmberColors.glow),
               const SizedBox(height: 8),
-              Text(underway ? 'Vacation active' : 'Vacation mode', style: text.titleLarge),
+              Text(underway ? strings.vacationActive : strings.vacationMode, style: text.titleLarge),
               const SizedBox(height: 6),
-              const Text('Protect all habits and silence habit reminders. You can still log progress.'),
+              Text(strings.vacationInfo),
               const SizedBox(height: 12),
               if (vacation == null)
-                FilledButton(onPressed: () => _vacation(context), child: const Text('Plan vacation'))
+                FilledButton(onPressed: () => _vacation(context), child: Text(strings.planVacation))
               else ...[
                 Text('${_date(vacation.startsOn)} – ${_date(vacation.endsOn)}'),
                 TextButton(
                   onPressed: () async {
-                    final ok = await _confirm(context, underway ? 'End vacation today?' : 'Cancel vacation?',
-                        'Earlier days stay protected. Your regular schedule will resume.', 'Confirm');
+                    final ok = await _confirm(context, underway ? strings.endVacationToday : strings.cancelVacation,
+                        strings.earlierDaysStayProtectedYourRegular, strings.confirm);
                     if (ok && context.mounted) await _save(context, () => db.endVacation(vacation));
                   },
-                  child: Text(underway ? 'End vacation' : 'Cancel vacation'),
+                  child: Text(underway ? strings.endVacation : strings.cancelVacationLabel),
                 ),
               ],
             ],
@@ -119,24 +119,24 @@ class _TimeOff extends StatelessWidget {
             children: [
               Icon(Icons.ac_unit_rounded, color: EmberColors.glow),
               const SizedBox(height: 8),
-              Text('Streak freezes', style: text.titleLarge),
+              Text(strings.streakFreezes, style: text.titleLarge),
               const SizedBox(height: 6),
-              const Text('Protect one day for one habit. A protected day can cover one missed goal without adding to your streak.'),
+              Text(strings.freezeInfo),
               const SizedBox(height: 12),
               if (data.active.isEmpty)
-                const Text('Add or resume a habit to freeze a day.')
+                Text(strings.addOrResumeAHabitToLabel)
               else
-                OutlinedButton(onPressed: () => _freeze(context), child: const Text('Freeze a day')),
+                OutlinedButton(onPressed: () => _freeze(context), child: Text(strings.freezeADay)),
               for (final freeze in freezes)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(data.names[freeze.habitId] ?? 'Habit'),
+                  title: Text(data.names[freeze.habitId] ?? strings.habit),
                   subtitle: Text(_date(freeze.startsOn)),
                   trailing: IconButton(
-                    tooltip: 'Remove freeze',
+                    tooltip: strings.removeFreeze,
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () async {
-                      final ok = await _confirm(context, 'Remove freeze?', 'The original log will determine your streak.', 'Remove');
+                      final ok = await _confirm(context, strings.removeFreezeLabel, strings.theOriginalLogWillDetermineYour, strings.remove);
                       if (ok && context.mounted) {
                         await _save(context, () => db.removeFreeze(freeze.habitId!, freeze.startsOn));
                       }

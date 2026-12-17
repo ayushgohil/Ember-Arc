@@ -1,16 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/strings.dart';
 import '../../core/habit_category.dart';
 import '../../data/providers.dart';
 
 enum DashboardStatus {
-  all('All'),
-  pending('To do'),
-  done('Done'),
-  off('Off day');
+  all, pending, done, off;
 
-  const DashboardStatus(this.label);
-  final String label;
+  String get label => switch (this) {
+    DashboardStatus.all => strings.all,
+    DashboardStatus.pending => strings.toDo,
+    DashboardStatus.done => strings.done,
+    DashboardStatus.off => strings.offDay,
+  };
 }
 
 /// Filters apply to the day on screen. Selecting another date starts fresh.
@@ -62,5 +64,5 @@ class Dashboard {
   bool get hasCategories => categories.keys.any((key) => key.isNotEmpty);
   bool get canGroup => filter.category == null && categories.length > 1;
 
-  String categoryTitle(String key) => key.isEmpty ? 'Uncategorized' : categories[key]!;
+  String categoryTitle(String key) => key.isEmpty ? strings.uncategorized : categories[key]!;
 }

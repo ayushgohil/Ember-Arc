@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/strings.dart';
 import '../../core/day.dart';
 import '../../core/habit_icons.dart';
 import '../../core/insights.dart';
@@ -16,7 +17,7 @@ String goalLabel(DailyGoal? goal, Habit habit) {
   final amount = timed
       ? '${formatClock(goal.amount)} / ${formatClock(goal.target)}'
       : '${goal.amount} / ${goal.target}${unit.isEmpty ? '' : ' $unit'}';
-  if (goal.limit) return '$amount · ${goal.met ? 'Within limit' : 'Over limit'}';
+  if (goal.limit) return '$amount · ${goal.met ? strings.withinLimit : strings.overLimitLabel}';
   return amount;
 }
 
@@ -44,8 +45,8 @@ class ActivityHeatmap extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Activity heatmap', style: text.titleMedium),
-        Text('$start – $end · Tap a day for details', style: text.bodySmall?.copyWith(color: EmberColors.textMuted)),
+        Text(strings.activityHeatmap, style: text.titleMedium),
+        Text(strings.heatmapDates(start, end), style: text.bodySmall?.copyWith(color: EmberColors.textMuted)),
         const SizedBox(height: 14),
         LayoutBuilder(builder: (context, constraints) {
           const gutter = 34.0;
@@ -85,7 +86,7 @@ class ActivityHeatmap extends StatelessWidget {
                         child: row.isOdd ? null : FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
-                          child: Text(weekdayShortNames[row], style: label),
+                          child: FittedBox(fit: BoxFit.scaleDown, child: Text(weekdayShortNames[row], style: label)),
                         ),
                       ),
                       for (var column = 0; column < insightWeeks; column++)
@@ -103,14 +104,14 @@ class ActivityHeatmap extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             _swatch(null),
-            Text('No goal', style: label),
+            Text(strings.noGoal, style: label),
             const SizedBox(width: 6),
-            Text('Less', style: label),
+            Text(strings.less, style: label),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [for (var level = 0; level <= 4; level++) _swatch(_color(level / 4))],
             ),
-            Text('More', style: label),
+            Text(strings.more, style: label),
           ],
         ),
       ],
@@ -132,7 +133,7 @@ class ActivityHeatmap extends StatelessWidget {
     if (index >= report.days.length) return const SizedBox.shrink();
     final day = report.days[index];
     final empty = day.goals.isEmpty;
-    final status = empty ? 'No goal' : '${day.met} goals met, ${day.partial} partial';
+    final status = empty ? strings.noGoal : strings.dailyProgress(day.met, day.partial);
     return Semantics(
       button: true,
       label: '${DateFormat.yMMMMEEEEd().format(day.date)}, $status',
@@ -184,7 +185,7 @@ class _DaySheetState extends State<_DaySheet> {
           Row(
             children: [
               IconButton(
-                tooltip: 'Previous day',
+                tooltip: strings.previousDay,
                 icon: const Icon(Icons.chevron_left_rounded),
                 onPressed: index == 0 ? null : () => setState(() => index--),
               ),
@@ -193,14 +194,14 @@ class _DaySheetState extends State<_DaySheet> {
                     style: Theme.of(context).textTheme.titleMedium),
               ),
               IconButton(
-                tooltip: 'Next day',
+                tooltip: strings.nextDay,
                 icon: const Icon(Icons.chevron_right_rounded),
                 onPressed: index == widget.days.length - 1 ? null : () => setState(() => index++),
               ),
             ],
           ),
           if (entries.isEmpty)
-            const Padding(padding: EdgeInsets.all(24), child: Text('No goals on this day'))
+            Padding(padding: const EdgeInsets.all(24), child: Text(strings.noGoalsOnThisDay))
           else
             Flexible(
               child: ListView.builder(
@@ -216,8 +217,8 @@ class _DaySheetState extends State<_DaySheet> {
                     title: Text(habit.name),
                     subtitle: Text(goalLabel(goal, habit)),
                     trailing: goal.met
-                        ? Icon(Icons.check_circle_rounded, color: EmberColors.glow, semanticLabel: 'Goal met')
-                        : Text(goal.limit ? 'Over' : '${(goal.credit * 100).floor()}%'),
+                        ? Icon(Icons.check_circle_rounded, color: EmberColors.glow, semanticLabel: strings.goalMet)
+                        : Text(goal.limit ? strings.over : '${(goal.credit * 100).floor()}%'),
                   );
                 },
               ),

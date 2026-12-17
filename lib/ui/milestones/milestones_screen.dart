@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/strings.dart';
 import '../../core/day.dart';
 import '../../core/goals.dart';
 import '../../core/habit_icons.dart';
@@ -27,16 +28,16 @@ class MilestonesScreen extends ConsumerWidget {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Milestones'),
-          bottom: const TabBar(
+          title: Text(strings.milestones),
+          bottom: TabBar(
             labelPadding: EdgeInsets.symmetric(horizontal: 3),
-            tabs: [Tab(text: 'Badges'), Tab(text: 'Challenges'), Tab(text: 'Time off')],
+            tabs: [Tab(text: strings.badges), Tab(text: strings.challenges), Tab(text: strings.timeOff)],
           ),
         ),
         body: SafeArea(
           child: state.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (_, __) => const Center(child: Text('Could not load milestones.')),
+            error: (_, __) => Center(child: Text(strings.couldNotLoadMilestones)),
             data: (data) => TabBarView(
               children: [
                 _Badges(data),
@@ -74,11 +75,11 @@ class _Badges extends StatelessWidget {
             children: [
               Icon(Icons.emoji_events_rounded, size: 36, color: EmberColors.glow),
               const SizedBox(height: 10),
-              Text('$unlocked of ${badges.length} badges earned', style: text.headlineSmall),
+              Text(strings.badgeCount(unlocked, badges.length), style: text.headlineSmall),
               const SizedBox(height: 12),
               _Progress(unlocked, badges.length),
               const SizedBox(height: 12),
-              Text('Badges reflect your saved history. Editing a log can change your progress.',
+              Text(strings.badgesReflectYourSavedHistoryEditing,
                   style: text.bodySmall?.copyWith(color: EmberColors.textMuted)),
             ],
           ),
@@ -107,7 +108,7 @@ class _Badges extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 if (badge.unlocked)
-                  Icon(Icons.check_circle_rounded, semanticLabel: 'Earned', color: EmberColors.glow)
+                  Icon(Icons.check_circle_rounded, semanticLabel: strings.earned, color: EmberColors.glow)
                 else
                   Text('${badge.count}/${badge.target}', style: text.labelMedium),
               ],
@@ -135,14 +136,14 @@ class _Challenges extends StatelessWidget {
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('How many days do you want to meet your goal?'),
+            Text(strings.howManyDaysDoYouWant),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
               children: [
                 for (final n in [3, 7, 14, 30])
                   ChoiceChip(
-                    label: Text('$n days'),
+                    label: Text(strings.daysValue(n)),
                     selected: n == target,
                     showCheckmark: false,
                     onSelected: (_) => update(() => target = n),
@@ -150,12 +151,12 @@ class _Challenges extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            const Text('Starts today. The days can be separate. A freeze never adds a win.'),
+            Text(strings.challengeRules),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialog, target), child: const Text('Start challenge')),
+          TextButton(onPressed: () => Navigator.pop(dialog), child: Text(strings.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(dialog, target), child: Text(strings.startChallenge)),
         ],
       )),
     );
@@ -173,16 +174,16 @@ class _Challenges extends StatelessWidget {
         if (data.eligible.isNotEmpty)
           FilledButton.icon(
             icon: const Icon(Icons.add_rounded),
-            label: const Text('New challenge'),
+            label: Text(strings.newChallenge),
             onPressed: () => _start(context),
           )
         else
           Text(data.active.isEmpty
-              ? 'Add or resume a habit to start a challenge.'
-              : 'One challenge per habit. Start another the day after finishing.'),
+              ? strings.addOrResumeAHabitTo
+              : strings.oneChallengePerHabitStartAnother),
         const SizedBox(height: 16),
         if (data.progress.isEmpty)
-          const _Card(child: Text('Choose a habit and reach its goal on 3, 7, 14 or 30 days. There is no deadline.')),
+          _Card(child: Text(strings.chooseAHabitAndReachIts)),
         for (final result in data.progress)
           _Card(
             child: Column(
@@ -196,11 +197,11 @@ class _Challenges extends StatelessWidget {
                     Expanded(child: Text(result.habit.name, style: text.titleMedium)),
                     if (!result.complete)
                       IconButton(
-                        tooltip: 'Cancel challenge',
+                        tooltip: strings.cancelChallenge,
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () async {
-                          final ok = await _confirm(context, 'Cancel challenge?',
-                              'Your habit, streak and logs will stay intact.', 'Cancel challenge');
+                          final ok = await _confirm(context, strings.cancelChallengeLabel,
+                              strings.yourHabitStreakAndLogsWill, strings.cancelChallenge);
                           if (ok && context.mounted) {
                             await _save(context, () => db.cancelChallenge(result.challenge));
                           }
@@ -212,12 +213,12 @@ class _Challenges extends StatelessWidget {
                 _Progress(result.days.length, result.challenge.targetDays),
                 const SizedBox(height: 10),
                 Text(result.complete
-                    ? 'Completed ${_date(result.finishedOn!)}'
-                    : '${result.days.length} of ${result.challenge.targetDays} days met'),
-                Text('Started ${_date(result.challenge.startsOn)}',
+                    ? strings.completedOn(_date(result.finishedOn!))
+                    : strings.challengeProgress(result.days.length, result.challenge.targetDays)),
+                Text(strings.startedOn(_date(result.challenge.startsOn)),
                     style: text.bodySmall?.copyWith(color: EmberColors.textMuted)),
                 if (!result.complete && !data.active.any((h) => h.habit.id == result.habit.id))
-                  const Text('This habit is currently inactive.'),
+                  Text(strings.thisHabitIsCurrentlyInactive),
               ],
             ),
           ),
@@ -282,7 +283,7 @@ Future<bool> _confirm(BuildContext context, String title, String detail, String 
         title: Text(title),
         content: Text(detail),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Go back')),
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(strings.goBack)),
           FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(action)),
         ],
       ),
@@ -293,7 +294,7 @@ Future<void> _save(BuildContext context, Future<void> Function() change) async {
     await change();
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save this change. Try again.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(strings.couldNotSaveThisChangeTry)));
     }
   }
 }
