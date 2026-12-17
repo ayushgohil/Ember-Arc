@@ -1,43 +1,75 @@
+<p align="center">
+  <img src="docs/screenshots/promo/ember-banner.png" alt="Ember — Small steps. Lasting habits. A private habit tracker for Android, showing the real dashboard and analytics." width="900">
+</p>
+
 <h1 align="center">Ember</h1>
 
 <p align="center">
-  A private, local-first habit and streak tracker for Android.<br>
-  Tap a ring, keep the streak burning, and keep your data on your own phone.
+  A free, open-source habit and streak tracker for Android.<br>
+  Build routines at your own pace, track meaningful progress, and keep your data on your phone.
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
-  <a href="https://github.com/ayushgohil/Habit-Tracker-APP/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ayushgohil/Habit-Tracker-APP?include_prereleases"></a>
-  <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84">
-  <img alt="Built with Flutter" src="https://img.shields.io/badge/built%20with-Flutter-02569B">
-  <a href="https://github.com/ayushgohil/Habit-Tracker-APP/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/ayushgohil/Habit-Tracker-APP/total"></a>
-  <a href="https://github.com/ayushgohil/Habit-Tracker-APP/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/ayushgohil/Habit-Tracker-APP?style=flat"></a>
+  <a href="https://github.com/ayushgohil/Habit-Tracker-APP/releases/latest"><img alt="Download the latest APK" src="https://img.shields.io/badge/Download-Android%20APK-FF975D?style=for-the-badge&amp;logo=android&amp;logoColor=white&amp;labelColor=251B16"></a>
+  <a href="https://github.com/ayushgohil/Habit-Tracker-APP"><img alt="Star Ember on GitHub" src="https://img.shields.io/github/stars/ayushgohil/Habit-Tracker-APP?style=for-the-badge&amp;label=Star%20on%20GitHub&amp;logo=github&amp;color=FFBF78&amp;labelColor=251B16"></a>
+</p>
+
+<p align="center">
+  <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&amp;logoColor=white">
+  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-FF975D"></a>
+  <a href="https://github.com/ayushgohil/Habit-Tracker-APP/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ayushgohil/Habit-Tracker-APP?color=FF975D"></a>
+  <a href="https://github.com/ayushgohil/Habit-Tracker-APP/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/ayushgohil/Habit-Tracker-APP/total?color=FF975D"></a>
+  <img alt="Built with Flutter" src="https://img.shields.io/badge/Built%20with-Flutter-02569B?logo=flutter">
+</p>
+
+<p align="center">
+  <b>No accounts. No ads. No tracking. Offline-first.</b><br>
+  <a href="#ember-in-action">Screenshots</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#download-and-install">Download &amp; install</a> ·
+  <a href="#privacy">Privacy</a> ·
+  <a href="#support-ember">Support</a>
 </p>
 
 ## Ember in action
 
 <p align="center">
-  <a href="docs/screenshots/ember-gallery.png"><img src="docs/screenshots/ember-gallery.png" alt="Five actual Ember Android screens: daily dashboard, weekly insights, advanced analytics, habit history and milestones"></a>
+  <a href="docs/screenshots/demo/home.png"><img src="docs/screenshots/promo/ember-home.png" alt="Build your daily routine — the habit ring dashboard" width="250"></a>
+  <a href="docs/screenshots/demo/insights.png"><img src="docs/screenshots/promo/ember-insights.png" alt="See your weekly rhythm — activity heatmap and weekly comparison" width="250"></a>
+  <a href="docs/screenshots/demo/analytics.png"><img src="docs/screenshots/promo/ember-analytics.png" alt="Understand your progress — consistency and trends" width="250"></a>
+</p>
+<p align="center">
+  <a href="docs/screenshots/demo/history.png"><img src="docs/screenshots/promo/ember-history.png" alt="Keep your streak alive — habit history and calendar" width="250"></a>
+  <a href="docs/screenshots/demo/milestones.png"><img src="docs/screenshots/promo/ember-milestones.png" alt="Celebrate every win — earned milestone badges" width="250"></a>
 </p>
 
-Captured from Ember running on an Android emulator with fictional habits and sample progress.
+<p align="center"><sub>Actual Android screenshots from the current development build, using six fictional habits and 12 weeks of sample progress. Some features shown may not yet be in the latest published release.</sub></p>
 
-**Full-resolution screens:** [Dashboard](docs/screenshots/demo/home.png) · [Weekly insights](docs/screenshots/demo/insights.png) · [Advanced analytics](docs/screenshots/demo/analytics.png) · [Habit history](docs/screenshots/demo/history.png) · [Milestones](docs/screenshots/demo/milestones.png)
+<details>
+<summary><strong>View the plain screenshots and full collage</strong></summary>
 
-See the [screenshot capture notes](docs/screenshots/README.md) and [store listing draft](docs/STORE_LISTING.md).
+<p align="center">
+  <a href="docs/screenshots/ember-gallery.png"><img src="docs/screenshots/ember-gallery.png" alt="Collage of five actual Ember screens" width="700"></a>
+</p>
 
-## Why Ember
+Original 1080 × 2400 PNGs: [Dashboard](docs/screenshots/demo/home.png) · [Weekly insights](docs/screenshots/demo/insights.png) · [Analytics](docs/screenshots/demo/analytics.png) · [Habit history](docs/screenshots/demo/history.png) · [Milestones](docs/screenshots/demo/milestones.png).
 
-- **Yours alone.** No account, no ads, no app usage telemetry and no server. Your habit data is stored on your phone, and Ember's own manifest does not ask for internet access. See the [privacy policy](PRIVACY.md) for details about exports, Health Connect and device backups.
-- **Built around streaks.** Rings, flexible schedules, streaks that warn you before they break, and a stats screen that shows how you are really doing.
-- **Lives on your home screen.** Seven widgets, a Quick Settings tile and launcher shortcuts let you log a habit without opening the app.
-- **Open and changeable.** Ember is free software under the GPL-3.0. Read it, change it, and help make it better.
+[Capture notes](docs/screenshots/README.md) · [Store listing draft](docs/STORE_LISTING.md)
 
-## Getting started
-
-On a fresh install, choose a language and create your first habit, restore a backup, or skip to Home. Open **Look and day → About Ember** to see the installed version, licenses, source code and privacy policy.
+</details>
 
 ## Features
+
+| Build habits that fit your life | Make progress visible |
+| --- | --- |
+| Tap a ring to check in. Use count, timed and limit-based habits with flexible schedules, templates and categories. | Explore current and best streaks, a calendar, weekly heatmaps, custom-range analytics and local suggestions. |
+| **Stay consistent** | **Make it yours** |
+| Smart reminders, snoozing, challenges, milestone badges, focus sessions and planned time off. | 32 colour themes, light and dark modes, almost 300 icons, English, हिन्दी and ગુજરાતી. |
+| **Quick access** | **Keep control of your data** |
+| Seven home-screen widgets, a Quick Settings tile and launcher shortcuts make logging easy. | A local SQLite database, optional app lock and Health Connect, file backup and restore, and CSV import. |
+
+<details>
+<summary><strong>Explore the complete feature list</strong></summary>
 
 **Languages**
 
@@ -89,7 +121,9 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 - Back up to a file and restore it, import from CSV
 - Optional app lock using your fingerprint, face or screen lock
 
-## Download
+</details>
+
+## Download and install
 
 Get the latest APK from the [Releases page](https://github.com/ayushgohil/Habit-Tracker-APP/releases/latest).
 
@@ -105,9 +139,13 @@ Every release is signed with the same key, so a new APK installs over the old on
 
 F-Droid and IzzyOnDroid listings are planned.
 
+## Getting started
+
+On a fresh install, choose a language and create your first habit, restore a backup, or skip to Home. Open **Look and day → About Ember** to see the installed version, licenses, source code and privacy policy.
+
 ## Privacy
 
-Ember stores habits, notes and settings in a local SQLite database. Ember has no service that uploads your habit data. Exports, device backups and optional Health Connect writes have their own controls. Read the [privacy policy](PRIVACY.md). Optional features ask for their own permissions: notifications and exact alarms for reminders, and Health Connect access if you turn on health syncing. You can remove any of them in Android settings.
+Ember stores habits, notes and settings in a local SQLite database. It has no service that uploads your habit data, and its own Android manifest does not request internet access. Exports, device backups and optional Health Connect writes have their own controls. Read the [privacy policy](PRIVACY.md). Optional features ask for their own permissions: notifications and exact alarms for reminders, and Health Connect access if you turn on health syncing. You can remove any of them in Android settings.
 
 ## Build it yourself
 
@@ -124,6 +162,14 @@ flutter run                                                # on a phone or emula
 
 Run `flutter analyze` and `flutter test` before you open a pull request. A local build is signed with Android's debug key, which is fine for trying things out. Release signing is explained in [docs/RELEASING.md](docs/RELEASING.md).
 
+## Support Ember
+
+Ember is an independent, free and open-source project. If the app makes building a habit easier, a GitHub star helps other people discover it.
+
+- [Star the repository](https://github.com/ayushgohil/Habit-Tracker-APP) and share Ember with someone building a routine.
+- [Report a bug or suggest an improvement](https://github.com/ayushgohil/Habit-Tracker-APP/issues).
+- Contribute a translation, code change, documentation fix or design idea.
+
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome, whether it is a typo, a new icon, a translation fix or a whole feature.
@@ -136,10 +182,10 @@ Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security pr
 
 ## Roadmap
 
-- Capture release screenshots and complete store submission
-- Optional backup to your own Google Drive
+- Complete store submission and release listing assets
 - More languages
 - A Wear OS companion
+- Optional backup to your own Google Drive
 
 Not planned: Screen Time tracking (Android only allows it with a special usage-access permission), accounts and cloud sync.
 
