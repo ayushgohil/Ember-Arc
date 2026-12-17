@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/day.dart';
 import 'data/providers.dart';
+import 'data/reminder_data.dart';
 import 'core/streak.dart';
 import 'health/health_sync.dart';
 import 'security/app_lock.dart';
@@ -88,7 +89,7 @@ class _EmberAppState extends ConsumerState<EmberApp>
     final today = currentDay();
     HomeScreenWidget.instance.sync(views, today);
     WidgetCards.instance.sync(ref.read(databaseProvider), today, views: views);
-    _resyncRemindersIfChanged(views);
+    _resyncRemindersIfChanged();
     LauncherShortcuts.instance.sync(views, today);
     final pending = _pendingShortcut;
     if (pending != null) _onShortcut(pending);
@@ -142,27 +143,27 @@ class _EmberAppState extends ConsumerState<EmberApp>
 
   /// Reminders depend on which habits are finished today and on each habit's
   /// reminder and schedule settings, so schedule them again when those change.
-  void _resyncRemindersIfChanged(List<HabitView> views) {
+  void _resyncRemindersIfChanged() {
     // Include future starts too. They need alarms even before they appear on Home.
     final habits = ref.read(habitsProvider).valueOrNull;
     final protections = ref.read(protectionsProvider).valueOrNull;
-    if (habits == null || protections == null) return;
+    final logs = ref.read(completionsProvider).valueOrNull;
+    if (habits == null || protections == null || logs == null) return;
     final now = DateTime.now();
-    // Between midnight and a custom day start the app still shows yesterday.
-    final done = {
-      if (currentDay(now) == startOfDay(now))
-        for (final v in views)
-          if (v.isDone && v.habit.reminderEnabled) v.habit.id,
-    };
+    final progress = ReminderData.group(logs, now);
     final fingerprint = [
-      dayKey(now),
+      currentDayKey(now), dayStartOffsetMinutes,
       for (final p in protections) '${p.habitId}:${p.startsOn}:${p.endsOn}',
       for (final h in habits)
-        if (h.reminderEnabled) '${h.id}:${h.hashCode}:${done.contains(h.id)}',
+        if (h.reminderEnabled) ...[
+          h.id, h.hashCode,
+          if (h.smartReminders) ...[progress[h.id]?.amount, progress[h.id]?.checkIns]
+          else (progress[h.id] ?? const ReminderData()).done(h),
+        ],
     ].join('|');
     if (fingerprint == _reminderFingerprint) return;
     _reminderFingerprint = fingerprint;
-    ref.read(reminderRefreshProvider).syncAll(habits, protections: protections, doneToday: done);
+    ref.read(reminderRefreshProvider).syncAll(habits, protections: protections, progress: progress);
   }
 
   @override

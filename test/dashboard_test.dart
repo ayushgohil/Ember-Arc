@@ -93,6 +93,8 @@ void main() {
     ));
     await before.setCompletion(habitId: id, day: dayKey(day), amount: 1);
     // Recreate the previous schema and reopen through the production migrator.
+    await before.customStatement('ALTER TABLE habits DROP COLUMN smart_reminders');
+    await before.customStatement('ALTER TABLE completions DROP COLUMN check_in_minute');
     await before.customStatement('DROP TABLE habit_challenges');
     await before.customStatement('DROP TABLE day_protections');
     await before.customStatement('ALTER TABLE habits DROP COLUMN category');

@@ -8,6 +8,42 @@ import 'streak.dart';
 
 /// The foreground schedules this many days. Android renews the window daily.
 const reminderHorizonDays = 10;
+const learningDays = 28;
+const snoozeMinutes = [10, 30];
+
+/// Rotate the clock at the user's day start. A 1am log and an 11pm log
+/// belong near each other for someone who starts their day at 3am.
+/// Require three samples close to the median to avoid guessing on sparse
+/// or widely scattered history. The manual time remains the fallback.
+int? smartReminderMinute(Map<String, int> checkIns, DateTime day) {
+  final first = dayKey(addDays(day, -learningDays));
+  final last = dayKey(day);
+  final minutes = [
+    for (final entry in checkIns.entries)
+      if (entry.key.compareTo(first) >= 0 && entry.key.compareTo(last) < 0)
+        (entry.value - dayStartOffsetMinutes) % 1440,
+  ]..sort();
+  if (minutes.length < 3) return null;
+  final median = (minutes[(minutes.length - 1) ~/ 2] + minutes[minutes.length ~/ 2]) ~/ 2;
+  if (minutes.where((value) => (value - median).abs() <= 60).length < 3) return null;
+  return (dayStartOffsetMinutes + (median - 15).clamp(0, 1439).toInt()) % 1440;
+}
+
+DateTime? snoozeTime(DateTime now, int minutes) {
+  if (!snoozeMinutes.contains(minutes)) return null;
+  final when = now.add(Duration(minutes: minutes));
+  return currentDay(when) == currentDay(now) ? when : null;
+}
+
+String reminderPayload(int habitId, DateTime when) => 'habit:$habitId:${currentDayKey(when)}';
+
+/// Reject stale buttons. An old notification must never log a different day.
+int? reminderHabitId(String payload, DateTime now) {
+  final fields = payload.split(':');
+  if (fields.length != 3 || fields.first != 'habit' || fields.last != currentDayKey(now)) return null;
+  final id = int.tryParse(fields[1]);
+  return id != null && id > 0 ? id : null;
+}
 
 /// Which of a day's reminders this is: the main one, the second "nudge", or
 /// one of up to [maxExtraReminders] extra times (for example other doses).
@@ -16,12 +52,14 @@ const nudgeSlot = 1;
 const firstExtraSlot = 2;
 const maxExtraReminders = 4;
 const _slotsPerDay = firstExtraSlot + maxExtraReminders;
+const snoozeSlot = -1;
 
 class PlannedReminder {
   const PlannedReminder(this.when, {required this.slot});
   final DateTime when;
   final int slot;
 
+  bool get snoozed => slot == snoozeSlot;
   bool get nudge => slot == nudgeSlot;
   bool get extra => slot >= firstExtraSlot;
 
@@ -67,25 +105,30 @@ List<PlannedReminder> planReminders({
   required int nudgeMinute,
   required bool doneToday,
   List<(int, int)> extraTimes = const [],
+  Map<String, int> checkIns = const {},
   int days = reminderHorizonDays,
   ProtectedDays protectedDays = const ProtectedDays(),
 }) {
-  final today = startOfDay(now);
+  final today = currentDay(now);
   final out = <PlannedReminder>[];
   for (var i = 0; i < days; i++) {
     final day = addDays(today, i);
     if (!hasStartedBy(startDate, day) || hasEndedBefore(endDate, day) || !schedule.isDue(day)) continue;
     if (protectedDays.contains(dayKey(day))) continue;
     if (i == 0 && doneToday) continue;
-    final main = DateTime(day.year, day.month, day.day, hour, minute);
-    if (main.isAfter(now)) out.add(PlannedReminder(main, slot: mainSlot));
-    if (nudgeEnabled) {
-      final nudge = DateTime(day.year, day.month, day.day, nudgeHour, nudgeMinute);
-      if (nudge.isAfter(now)) out.add(PlannedReminder(nudge, slot: nudgeSlot));
+    final seen = <DateTime>{};
+    void add(int minuteOfDay, int slot) {
+      // Small hours after midnight can still belong to the previous habit day.
+      final date = minuteOfDay < dayStartOffsetMinutes ? addDays(day, 1) : day;
+      final when = DateTime(date.year, date.month, date.day, minuteOfDay ~/ 60, minuteOfDay % 60);
+      if (when.isAfter(now) && seen.add(when)) out.add(PlannedReminder(when, slot: slot));
     }
+
+    final learned = checkIns.isEmpty ? null : smartReminderMinute(checkIns, day);
+    add(learned ?? hour * 60 + minute, mainSlot);
+    if (nudgeEnabled) add(nudgeHour * 60 + nudgeMinute, nudgeSlot);
     for (var e = 0; e < extraTimes.length && e < maxExtraReminders; e++) {
-      final extra = DateTime(day.year, day.month, day.day, extraTimes[e].$1, extraTimes[e].$2);
-      if (extra.isAfter(now)) out.add(PlannedReminder(extra, slot: firstExtraSlot + e));
+      add(extraTimes[e].$1 * 60 + extraTimes[e].$2, firstExtraSlot + e);
     }
   }
   return out;
@@ -100,13 +143,16 @@ Iterable<PlannedReminder> remindersToRenew(
   Set<int> pending,
 ) =>
     plan.where((r) =>
-        startOfDay(r.when).isAfter(startOfDay(now)) &&
-        !pending.contains(reminderNotificationId(habitId, r.when, slot: r.slot)));
+        !r.snoozed && currentDay(r.when).isAfter(currentDay(now)) &&
+        !pending.contains(reminderNotificationId(habitId, currentDay(r.when), slot: r.slot)));
 
 /// Notification ids for dated reminders: one block of 1000 per habit, six ids
 /// (see the slots above) for each day of a 160-day cycle. Kept well away from
 /// the older repeating ids and from timer ids.
 int reminderNotificationId(int habitId, DateTime day, {required int slot}) {
+  // The dated slots use offsets 0–959. Reusing one spare ID makes a
+  // second snooze replace the first without disturbing an extra dose.
+  if (slot == snoozeSlot) return reminderIdBase(habitId) + 999;
   final epochDay = daysBetween(DateTime(1970), day);
   return reminderIdBase(habitId) + (epochDay % 160) * _slotsPerDay + slot;
 }

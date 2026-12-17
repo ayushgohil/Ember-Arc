@@ -60,6 +60,7 @@ class Habits extends Table {
   /// The last day the habit is scheduled. Null means it never ends.
   DateTimeColumn get endDate => dateTime().nullable()();
   BoolColumn get reminderEnabled => boolean().withDefault(const Constant(false))();
+  BoolColumn get smartReminders => boolean().withDefault(const Constant(false))();
   IntColumn get reminderHour => integer().withDefault(const Constant(20))();
   IntColumn get reminderMinute => integer().withDefault(const Constant(0))();
   BoolColumn get partialNudgeEnabled => boolean().withDefault(const Constant(false))();
@@ -104,6 +105,9 @@ class Completions extends Table {
 
   /// Progress for that day, compared against the habit's dailyTarget.
   IntColumn get amount => integer().withDefault(const Constant(1))();
+
+  /// Local time of the first live check-in on this date, only for smart reminders.
+  IntColumn get checkInMinute => integer().nullable()();
 
   @override
   List<Set<Column>> get uniqueKeys => [
@@ -192,7 +196,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -231,6 +235,10 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 10) {
             await m.addColumn(habits, habits.sessionSeconds);
+          }
+          if (from < 16) {
+            await m.addColumn(habits, habits.smartReminders);
+            await m.addColumn(completions, completions.checkInMinute);
           }
           if (from < 15) {
             await m.createTable(dayProtections);
@@ -567,6 +575,7 @@ class AppDatabase extends _$AppDatabase {
       final existing = await getTimer(habitId);
       if (existing == null) return 0;
       var saved = 0;
+      final habit = await (select(habits)..where((h) => h.id.equals(habitId))).getSingle();
       // A session that ran past the day change is shared between the days.
       for (final entry in timerShares(existing.day, stateOf(existing), now).entries) {
         if (entry.value <= 0) continue;
@@ -576,6 +585,7 @@ class AppDatabase extends _$AppDatabase {
         await setCompletion(
           habitId: habitId,
           day: entry.key,
+          checkedInAt: habit.smartReminders ? now : null,
           amount: (row?.amount ?? 0) + entry.value,
         );
         saved += entry.value;
@@ -589,6 +599,7 @@ class AppDatabase extends _$AppDatabase {
     required int habitId,
     required String day,
     required int amount,
+    DateTime? checkedInAt,
   }) async {
     if (amount <= 0) {
       await (delete(completions)
@@ -596,8 +607,14 @@ class AppDatabase extends _$AppDatabase {
           .go();
       return;
     }
+    // Only a new row can supply a sample. Later taps, corrections and
+    // imports never move the first check-in to a different time.
+    final minute = checkedInAt != null && day == currentDayKey(checkedInAt)
+        ? checkedInAt.hour * 60 + checkedInAt.minute
+        : null;
     await into(completions).insert(
       CompletionsCompanion.insert(
+        checkInMinute: Value(minute),
         habitId: habitId,
         day: day,
         amount: Value(amount),

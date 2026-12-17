@@ -43,6 +43,12 @@ Screenshots go here once they are added to docs/screenshots/, for example:
 - Reminders for every habit at the times you choose
 - Habit templates, a habit library for pausing, restoring and reordering, and an Up Next list
 
+**Smart reminders and snooze**
+
+- In a habit's Schedule, turn on Daily reminder and optionally Smart reminders. Ember learns from the first check-in on each day. After three consistent days it can remind you 15 minutes before your usual time. Your chosen time stays available as a fallback.
+- Smart reminders can show how much is left. Extra reminder times and second nudges stay fixed.
+- Snooze a notification for 10 or 30 minutes without opening Ember. A snooze stays within your habit day. Android may delay delivery.
+
 **Milestones**
 - Tap the trophy on Home for six badges earned from your habit history.
 - Start a 3, 7, 14 or 30-day challenge. Successful days can be separate.

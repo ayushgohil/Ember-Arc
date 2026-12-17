@@ -85,6 +85,14 @@ A flexible schedule contributes on logged days without imposing a daily quota. L
 
 `TimerState` in `lib/core/timer.dart` stores banked seconds and when it last started running, so the elapsed time is always recomputed from the clock. `SessionPlan` splits a goal into sessions, and `timerShares` divides a timer that crosses a day change between the days it ran on. Notifications for session ends and the goal are scheduled in `habit_notification_service.dart`.
 
+## Smart reminders and snooze
+
+Schema 16 adds `Habits.smartReminders` (off by default) and a nullable `Completions.checkInMinute`. Old backups restore with manual timing. JSON exports include the setting and recorded minutes. With smart timing on, the first live log for a habit day saves its local minute. Later taps preserve it. Clearing the log removes it. CSV imports, backdated entries and Health Connect sync supply no samples.
+
+For each scheduled day, Ember looks at the preceding 28 days. It measures minutes from the user's day start. At least three samples must fall within an hour of the median. The main alert moves to 15 minutes before that median, bounded by the day start. Otherwise Ember uses the saved manual time. Extra times and nudges stay fixed. Coincident slots produce one notification.
+
+The reminder payload includes the habit ID and habit day. Done and snooze recheck the date, current habit, schedule, time off and progress in a database transaction. A 10- or 30-minute snooze uses offset 999 in the habit’s notification ID block. Another snooze replaces it. A foreground refresh preserves it only while the same habit day remains eligible. Snoozes never carry past the next day start. The separate timer actions keep their existing IDs and behavior.
+
 ## Reminder renewal
 
 Ember schedules ten days of dated reminders in the foreground. When a habit has reminders enabled, Android job 2101 renews the window about once a day. It persists across reboot. The headless Dart entry point in `lib/main.dart` reads active habits and fills missing future slots without replacing today's notifications or timer alerts. Android can defer the job. Opening Ember still rebuilds the schedule.

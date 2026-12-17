@@ -40,7 +40,10 @@ Future<bool> _log(AppDatabase db, int habitId, DateTime day, {required bool comp
     final before = await db.loggedAmount(habitId, key);
     if (before >= goal.target) return null;
     final after = complete ? goal.target : before + habit.stepSize;
-    await db.setCompletion(habitId: habitId, day: key, amount: after);
+    await db.setCompletion(
+      habitId: habitId, day: key, amount: after,
+      checkedInAt: habit.smartReminders ? DateTime.now() : null,
+    );
     return (habit, before, after);
   });
   if (change == null) return false;
