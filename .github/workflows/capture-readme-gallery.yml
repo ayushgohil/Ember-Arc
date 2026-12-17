@@ -30,6 +30,14 @@ jobs:
         with:
           channel: stable
           cache: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('pubspec.lock', 'android/**/*.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
       - name: Prepare temporary integration driver
         run: |
           mkdir -p integration_test
@@ -50,11 +58,12 @@ jobs:
           script: |
             adb shell wm size 1080x2400
             adb shell wm density 420
-            flutter drive --driver=integration_test/readme_gallery_driver.dart --target=integration_test/readme_gallery_test.dart -d emulator-5554
+            python3 tool/readme_capture/run_gallery.py
       - name: Assemble original screenshots
         run: |
-          python3 -m pip install Pillow
-          python3 tool/readme_capture/collage.py
+          python3 -m venv "$RUNNER_TEMP/gallery-env"
+          "$RUNNER_TEMP/gallery-env/bin/pip" install Pillow
+          "$RUNNER_TEMP/gallery-env/bin/python" tool/readme_capture/collage.py
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4

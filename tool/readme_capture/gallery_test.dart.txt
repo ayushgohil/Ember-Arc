@@ -5,7 +5,7 @@ import 'package:ember/core/streak.dart';
 import 'package:ember/data/database.dart';
 import 'package:ember/data/providers.dart';
 import 'package:ember/main.dart' as app;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -54,7 +54,7 @@ Future<void> seed() async {
 }
 
 void main() {
-  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('Capture real Ember screens on Android', (tester) async {
     Future<void> settle() async {
@@ -71,13 +71,12 @@ void main() {
     Future<void> capture(String name) async {
       await settle();
       expect(tester.takeException(), isNull);
-      await binding.takeScreenshot(name);
+      debugPrint('GALLERY_READY_$name');
+      await Future<void>.delayed(const Duration(seconds: 3));
       debugPrint('Captured $name');
     }
     await seed();
     await app.main();
-    await settle();
-    await binding.convertFlutterSurfaceToImage();
     await settle();
     final container = ProviderScope.containerOf(tester.element(find.byType(EmberApp)));
     final db = container.read(databaseProvider);
@@ -91,7 +90,8 @@ void main() {
     await tap(walkTile);
     final rows = await db.select(db.completions).get();
     expect(rows.any((r) => r.habitId == walk.id && r.day == currentDayKey() && r.amount == 1), isTrue);
-    ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first)).clearSnackBars();
+    await Future<void>.delayed(const Duration(seconds: 5));
+    await settle();
     await tester.drag(find.byType(CustomScrollView).first, const Offset(0, 1000));
     await capture('home');
 
