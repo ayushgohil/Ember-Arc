@@ -79,8 +79,8 @@ Future<void> emberWidgetBackground(Uri? uri) async {
         if (await _isTimed(db, id)) await HabitActions(db).finishTimer(id);
     }
     final views = await loadViewsOn(db, day);
-    if (views.any((v) => v.habit.id == id && v.isDone)) {
-      await HabitNotificationService.instance.cancelToday(id);
+    if (uri.host != 'start') {
+      await HabitNotificationService.instance.afterBackgroundLog(db, id);
     }
     // Redraw the widget right away with the new progress.
     await HomeScreenWidget.instance.sync(views, day);

@@ -198,6 +198,21 @@ void main() {
       expect((await db.select(db.completions).getSingle()).checkInMinute, isNotNull);
     });
 
+    test('saving a timer removes snooze eligibility and provides a sample for tomorrow', () async {
+      await db.updateHabit(habit.id, HabitsCompanion(
+        taskType: Value(HabitTaskType.timed.index), targetDurationSeconds: const Value(60),
+      ));
+      final timed = (await db.activeHabitsNow()).single;
+      await db.startTimer(habit.id, now.subtract(const Duration(seconds: 60)));
+      expect(await applyReminderAction(db, 'done', payload, now), isNull);
+      await db.finishTimer(habit.id, now);
+      final data = (await ReminderData.load(db, now))[habit.id]!;
+      expect(data.checkIns, {key(0): 510});
+      expect(data.canRemindToday(timed, now, const ProtectedDays()), isFalse);
+      expect(data.plan(timed, now, const ProtectedDays()).first.when, DateTime(2026, 12, 18, 20));
+      expect(await applyReminderAction(db, 'snooze_10', payload, now), isNull);
+    });
+
     test('older backups default to manual and invalid minutes fail before restore', () async {
       await db.setCompletion(habitId: habit.id, day: key(0), amount: 2, checkedInAt: now);
       final json = await exportBackupJson(db);

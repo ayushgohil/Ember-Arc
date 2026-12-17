@@ -1,3 +1,5 @@
+import 'package:drift/drift.dart';
+
 import '../core/day.dart';
 import '../core/goals.dart';
 import '../core/protected_days.dart';

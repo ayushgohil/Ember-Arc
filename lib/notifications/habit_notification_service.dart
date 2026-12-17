@@ -102,8 +102,8 @@ class HabitNotificationService {
 
   Future<void> _syncHabit(Habit habit, ReminderData progress, ProtectedDays protectedDays) async {
     await initialize();
+    await _cancelHabit(habit.id, keepSnooze: progress.canRemindToday(habit, DateTime.now(), protectedDays));
     final now = DateTime.now();
-    await _cancelHabit(habit.id, keepSnooze: progress.canRemindToday(habit, now, protectedDays));
     for (final reminder in progress.plan(habit, now, protectedDays)) {
       await _schedule(habit: habit, reminder: reminder,
           amount: currentDay(reminder.when) == currentDay(now) ? progress.amount : 0);
@@ -129,13 +129,15 @@ class HabitNotificationService {
   }
 
   String _message(Habit habit, PlannedReminder reminder, int amount) {
+    // A pending snooze can outlive a partial log. Keep its copy accurate
+    // even when the user logs more before it fires.
+    if (reminder.snoozed) return 'Here’s the reminder you snoozed.';
     if (habit.smartReminders && amount > 0 && amount < targetForHabit(habit)) {
       final left = targetForHabit(habit) - amount;
       if (habit.taskType == HabitTaskType.timed.index) return '${formatClock(left)} left to reach your goal.';
       final unit = habit.unitLabel.trim();
       return unit.isEmpty ? '$left more to reach your goal.' : '$left $unit left to reach your goal.';
     }
-    if (reminder.snoozed) return 'Here’s the reminder you snoozed.';
     if (reminder.nudge) return 'A second reminder for ${habit.name}. Keep your momentum going.';
     if (reminder.extra) return 'Time for ${habit.name}.';
     return 'A small step today keeps your streak alive.';
@@ -188,6 +190,18 @@ class HabitNotificationService {
       await _plugin.cancel(pending.id);
     }
   }
+
+  /// Widget taps and notification actions can run without the app listening.
+  /// Update the future plan when a check-in changes smart timing.
+  Future<void> afterBackgroundLog(AppDatabase db, int habitId) => _safely(() async {
+    final habit = await (db.select(db.habits)..where((h) => h.id.equals(habitId))).getSingleOrNull();
+    if (habit == null || !habit.reminderEnabled) return;
+    final progress = await ReminderData.forHabit(db, habitId);
+    if (progress.done(habit)) await cancelToday(habitId);
+    if (habit.smartReminders) {
+      await syncHabit(habit, protections: await db.protectionsNow(), progress: progress);
+    }
+  });
 
   /// Drops today's reminders for a habit that was just finished (for example
   /// from the widget or the notification's Done button, when the app is closed).
@@ -332,6 +346,7 @@ class HabitNotificationService {
           await db.startTimer(habitId, now);
         case 'timer_save':
           await db.finishTimer(habitId, now);
+          await instance.afterBackgroundLog(db, habitId);
       }
       final timer = await db.getTimer(habitId);
       if (timer == null) {
@@ -371,12 +386,12 @@ class HabitNotificationService {
       final habit = result.habit;
       final later = result.snooze;
       if (later == null) {
-        await cancelToday(habit.id);
+        await afterBackgroundLog(db, habit.id);
         await mirrorToHealth(habit, result.before, targetForHabit(habit), currentDay(now));
       } else {
         await initialize();
         await _schedule(
-          habit: habit, reminder: PlannedReminder(later, slot: snoozeSlot), amount: result.before,
+          habit: habit, reminder: PlannedReminder(later, slot: snoozeSlot),
         );
       }
     } finally {
