@@ -1,6 +1,6 @@
-# Contributing to Ember
+# Contributing to Ember Arc
 
-Thanks for wanting to help. Ember is a small, friendly project, and every kind of contribution counts: a bug report, a typo fix, a new icon, a better chart, or a whole feature.
+Thanks for wanting to help. Ember Arc is a small, friendly project, and every kind of contribution counts: a bug report, a typo fix, a new icon, a better chart, or a whole feature.
 
 By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
@@ -56,8 +56,8 @@ A maintainer reviews every pull request. Expect questions and small requests; th
 - Use the colours from `EmberColors` and the active palette rather than hard-coded values, so every theme works.
 - Never rename an icon key in `lib/core/habit_icons.dart`; keys are saved in people's data and in backups.
 - A change to the database needs a schema version bump, a migration in `database.dart` that keeps old data, and a test for it. Backups from older versions must still restore.
-- Do not add network access, analytics or tracking. Ember is local-first.
-- Think about the day boundary: Ember lets people choose when their day starts, so use the helpers in `lib/core/day.dart` instead of raw `DateTime.now()` comparisons.
+- Do not add network access, analytics or tracking. Ember Arc is local-first.
+- Think about the day boundary: Ember Arc lets people choose when their day starts, so use the helpers in `lib/core/day.dart` instead of raw `DateTime.now()` comparisons.
 
 ### Tests that behave
 
@@ -78,7 +78,7 @@ Add interface text to `lib/l10n/strings.dart` in English, Hindi and Gujarati. Ke
 
 ## License of your contribution
 
-Ember is released under the [GPL-3.0](LICENSE). By submitting a pull request you confirm that you wrote the code (or have the right to share it) and that it may be distributed under the same license. You keep the copyright to your work.
+Ember Arc is released under the [GPL-3.0](LICENSE). By submitting a pull request you confirm that you wrote the code (or have the right to share it) and that it may be distributed under the same license. You keep the copyright to your work.
 
 ## Questions
 

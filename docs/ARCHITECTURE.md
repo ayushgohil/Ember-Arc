@@ -1,6 +1,6 @@
-# How Ember is put together
+# How Ember Arc is put together
 
-A tour of the code for anyone who wants to change it. Ember is a Flutter app (Android only for now) with a local SQLite database and no server.
+A tour of the code for anyone who wants to change it. Ember Arc is a Flutter app (Android only for now) with a local SQLite database and no server.
 
 ## The big picture
 
@@ -66,7 +66,7 @@ Schema 14 adds a category label to each habit. Older rows and JSON backups defau
 
 ## Insights
 
-Home opens Insights through the selected Ember day and carries over the category. The status filter stays on Home. An individual report opened from Stats ends on the earlier of the habit's end date and the current Ember day.
+Home opens Insights through the selected Ember Arc day and carries over the category. The status filter stays on Home. An individual report opened from Stats ends on the earlier of the habit's end date and the current Ember Arc day.
 
 `lib/data/insights.dart` uses the existing habit, goal and completion streams. It includes habits active during the displayed window, excluding currently paused and archived habits. The database does not record past pause intervals. The newest week ends on the selected day and the heatmap starts eleven Mondays before the current week's Monday.
 
@@ -97,13 +97,13 @@ Trends compare the preceding range of equal calendar length using habits with sc
 
 Schema 16 adds `Habits.smartReminders` (off by default) and a nullable `Completions.checkInMinute`. Old backups restore with manual timing. JSON exports include the setting and recorded minutes. With smart timing on, the first live log for a habit day saves its local minute. Later taps preserve it. Clearing the log removes it. CSV imports, backdated entries and Health Connect sync supply no samples.
 
-For each scheduled day, Ember looks at the preceding 28 days. It measures minutes from the user's day start. At least three samples must fall within an hour of the median. The main alert moves to 15 minutes before that median, bounded by the day start. Otherwise Ember uses the saved manual time. Extra times and nudges stay fixed. Coincident slots produce one notification.
+For each scheduled day, Ember Arc looks at the preceding 28 days. It measures minutes from the user's day start. At least three samples must fall within an hour of the median. The main alert moves to 15 minutes before that median, bounded by the day start. Otherwise Ember Arc uses the saved manual time. Extra times and nudges stay fixed. Coincident slots produce one notification.
 
 The reminder payload includes the habit ID and habit day. Done and snooze recheck the date, current habit, schedule, time off and progress in a database transaction. A 10- or 30-minute snooze uses offset 999 in the habit’s notification ID block. Another snooze replaces it. A foreground refresh preserves it only while the same habit day remains eligible. Snoozes never carry past the next day start. The separate timer actions keep their existing IDs and behavior.
 
 ## Reminder renewal
 
-Ember schedules ten days of dated reminders in the foreground. When a habit has reminders enabled, Android job 2101 renews the window about once a day. It persists across reboot. The headless Dart entry point in `lib/main.dart` reads active habits and fills missing future slots without replacing today's notifications or timer alerts. Android can defer the job. Opening Ember still rebuilds the schedule.
+Ember Arc schedules ten days of dated reminders in the foreground. When a habit has reminders enabled, Android job 2101 renews the window about once a day. It persists across reboot. The headless Dart entry point in `lib/main.dart` reads active habits and fills missing future slots without replacing today's notifications or timer alerts. Android can defer the job. Opening Ember Arc still rebuilds the schedule.
 
 To check on a device, enable a daily reminder, close the activity and run `adb shell cmd jobscheduler run -f com.nextlyr.ember 2101` on the following day. Check that the last scheduled day advances and repeated runs do not duplicate notifications. Disable all reminders and check that the job disappears from `adb shell dumpsys jobscheduler`.
 

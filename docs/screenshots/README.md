@@ -1,12 +1,12 @@
-# Ember screenshots
+# Ember Arc screenshots
 
-The [README gallery](ember-gallery.png) assembles original screenshots from an Android emulator running Ember at commit `d3a88889`. Each panel is a real app view, resized proportionally for the collage, with the transient log notification and Android navigation bar trimmed from the bottom; the [individual PNGs](demo/) retain their captured resolution.
+The [README gallery](ember-gallery.png) assembles original screenshots from an Android emulator running the app under its previous name at commit `d3a88889`. Each panel is a real app view, resized proportionally for the collage, with the transient log notification and Android navigation bar trimmed from the bottom; the [individual PNGs](demo/) retain their captured resolution.
 
 The emulator uses an isolated local database populated with six fictional habits (Morning walk, Drink water, Meditate, Read, Focus session, and Journal) and 12 weeks of illustrative progress. The capture also logs Morning walk through the app UI and verifies the saved completion. The focus timer did not pass the capture script’s UI check, so it is not featured in this gallery. No personal information or production data is used.
 
 ## README artwork
 
-The [hero banner](promo/ember-banner.png) and five feature cards in [promo/](promo/) were composed specifically for Ember. The phone content comes from the unchanged original PNGs above, proportionally resized, with the same bottom snackbar/navigation crop and rounded presentation corners. The banner's ring motif is README artwork only, not a replacement for the Android launcher icon. The cards do not represent a separate app UI or a newer capture.
+The [archived hero banner](promo/ember-banner.png) and five feature cards in [promo/](promo/) were composed before the Ember Arc rebrand. The phone content comes from the unchanged original PNGs above, proportionally resized, with the same bottom snackbar/navigation crop and rounded presentation corners. The README now uses the new [Ember Arc logo system](../branding/README.md). The archived banner and original screenshots preserve the previous branding; the cards do not represent a newer capture or a different app UI.
 
 Keep the existing `demo/` PNGs and `ember-gallery.png` when updating the promotional artwork. Only advertise released functionality in store listings; this README gallery previews the development build.
 

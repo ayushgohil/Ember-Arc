@@ -1,8 +1,9 @@
 <p align="center">
-  <img src="docs/screenshots/promo/ember-banner.png" alt="Ember — Small steps. Lasting habits. A private habit tracker for Android, showing the real dashboard and analytics." width="900">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/branding/svg/ember-arc-horizontal-wide-dark.svg">
+    <img src="docs/branding/svg/ember-arc-horizontal-wide-light.svg" alt="Ember Arc" width="520">
+  </picture>
 </p>
-
-<h1 align="center">Ember</h1>
 
 <p align="center">
   A free, open-source habit and streak tracker for Android.<br>
@@ -10,28 +11,28 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ayushgohil/Habit-Tracker-APP/releases/latest"><img alt="Download the latest APK" src="https://img.shields.io/badge/Download-Android%20APK-FF975D?style=for-the-badge&amp;logo=android&amp;logoColor=white&amp;labelColor=251B16"></a>
-  <a href="https://github.com/ayushgohil/Habit-Tracker-APP"><img alt="Star Ember on GitHub" src="https://img.shields.io/github/stars/ayushgohil/Habit-Tracker-APP?style=for-the-badge&amp;label=Star%20on%20GitHub&amp;logo=github&amp;color=FFBF78&amp;labelColor=251B16"></a>
+  <a href="https://github.com/ayushgohil/Habit-Tracker-APP/releases/latest"><img alt="Download the latest APK" src="https://img.shields.io/badge/Download-Android%20APK-FF7848?style=for-the-badge&amp;logo=android&amp;logoColor=white&amp;labelColor=201A18"></a>
+  <a href="https://github.com/ayushgohil/Habit-Tracker-APP"><img alt="Star Ember Arc on GitHub" src="https://img.shields.io/github/stars/ayushgohil/Habit-Tracker-APP?style=for-the-badge&amp;label=Star%20on%20GitHub&amp;logo=github&amp;color=FFBB6B&amp;labelColor=201A18"></a>
 </p>
 
 <p align="center">
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&amp;logoColor=white">
-  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-FF975D"></a>
-  <a href="https://github.com/ayushgohil/Habit-Tracker-APP/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ayushgohil/Habit-Tracker-APP?color=FF975D"></a>
-  <a href="https://github.com/ayushgohil/Habit-Tracker-APP/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/ayushgohil/Habit-Tracker-APP/total?color=FF975D"></a>
+  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-FF7848"></a>
+  <a href="https://github.com/ayushgohil/Habit-Tracker-APP/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ayushgohil/Habit-Tracker-APP?color=FF7848"></a>
+  <a href="https://github.com/ayushgohil/Habit-Tracker-APP/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/ayushgohil/Habit-Tracker-APP/total?color=FF7848"></a>
   <img alt="Built with Flutter" src="https://img.shields.io/badge/Built%20with-Flutter-02569B?logo=flutter">
 </p>
 
 <p align="center">
   <b>No accounts. No ads. No tracking. Offline-first.</b><br>
-  <a href="#ember-in-action">Screenshots</a> ·
+  <a href="#ember-arc-in-action">Screenshots</a> ·
   <a href="#features">Features</a> ·
   <a href="#download-and-install">Download &amp; install</a> ·
   <a href="#privacy">Privacy</a> ·
-  <a href="#support-ember">Support</a>
+  <a href="#support-ember-arc">Support</a>
 </p>
 
-## Ember in action
+## Ember Arc in action
 
 <p align="center">
   <a href="docs/screenshots/demo/home.png"><img src="docs/screenshots/promo/ember-home.png" alt="Build your daily routine — the habit ring dashboard" width="250"></a>
@@ -43,13 +44,13 @@
   <a href="docs/screenshots/demo/milestones.png"><img src="docs/screenshots/promo/ember-milestones.png" alt="Celebrate every win — earned milestone badges" width="250"></a>
 </p>
 
-<p align="center"><sub>Actual Android screenshots from the current development build, using six fictional habits and 12 weeks of sample progress. Some features shown may not yet be in the latest published release.</sub></p>
+<p align="center"><sub>Actual Android screenshots captured before the Ember Arc rebrand, using six fictional habits and 12 weeks of sample progress. The original UI and previous app name are preserved in the captures. Some features shown may not yet be in the latest published release.</sub></p>
 
 <details>
 <summary><strong>View the plain screenshots and full collage</strong></summary>
 
 <p align="center">
-  <a href="docs/screenshots/ember-gallery.png"><img src="docs/screenshots/ember-gallery.png" alt="Collage of five actual Ember screens" width="700"></a>
+  <a href="docs/screenshots/ember-gallery.png"><img src="docs/screenshots/ember-gallery.png" alt="Collage of five actual app screens captured before the rename" width="700"></a>
 </p>
 
 Original 1080 × 2400 PNGs: [Dashboard](docs/screenshots/demo/home.png) · [Weekly insights](docs/screenshots/demo/insights.png) · [Analytics](docs/screenshots/demo/analytics.png) · [Habit history](docs/screenshots/demo/history.png) · [Milestones](docs/screenshots/demo/milestones.png).
@@ -73,7 +74,7 @@ Original 1080 × 2400 PNGs: [Dashboard](docs/screenshots/demo/home.png) · [Week
 
 **Languages**
 
-Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) under **Look and day → Language**. Ember follows your phone by default and falls back to English. Your saved habit names, notes, units and categories stay as you entered them.
+Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) under **Look and day → Language**. Ember Arc follows your phone by default and falls back to English. Your saved habit names, notes, units and categories stay as you entered them.
 
 **Tracking**
 - Tap a ring to log a habit or long-press for details, editing, pausing, archiving and deleting
@@ -86,9 +87,9 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 
 **Smart reminders and snooze**
 
-- In a habit's Schedule, turn on Daily reminder and optionally Smart reminders. Ember learns from the first check-in on each day. After three consistent days it can remind you 15 minutes before your usual time. Your chosen time stays available as a fallback.
+- In a habit's Schedule, turn on Daily reminder and optionally Smart reminders. Ember Arc learns from the first check-in on each day. After three consistent days it can remind you 15 minutes before your usual time. Your chosen time stays available as a fallback.
 - Smart reminders can show how much is left. Extra reminder times and second nudges stay fixed.
-- Snooze a notification for 10 or 30 minutes without opening Ember. A snooze stays within your habit day. Android may delay delivery.
+- Snooze a notification for 10 or 30 minutes without opening Ember Arc. A snooze stays within your habit day. Android may delay delivery.
 
 **Milestones**
 - Tap the trophy on Home for six badges earned from your habit history.
@@ -129,11 +130,11 @@ Get the latest APK from the [Releases page](https://github.com/ayushgohil/Habit-
 
 | Your phone | File to pick |
 | --- | --- |
-| Almost every phone from the last several years | `ember-…-arm64-v8a.apk` |
-| Older 32-bit phones | `ember-…-armeabi-v7a.apk` |
-| Emulators and some Chromebooks | `ember-…-x86_64.apk` |
+| Almost every phone from the last several years | `ember-arc-…-arm64-v8a.apk` |
+| Older 32-bit phones | `ember-arc-…-armeabi-v7a.apk` |
+| Emulators and some Chromebooks | `ember-arc-…-x86_64.apk` |
 
-Every release is signed with the same key, so a new APK installs over the old one and keeps your habits. `SHA256SUMS.txt` on each release lets you check your download.
+Earlier releases use the previous `ember-…` filename prefix. Every release is signed with the same key, so a new APK installs over the old one and keeps your habits. `SHA256SUMS.txt` on each release lets you check your download.
 
 **Obtainium (automatic updates).** Add `https://github.com/ayushgohil/Habit-Tracker-APP` in [Obtainium](https://github.com/ImranR98/Obtainium) and set the APK filter to `arm64`.
 
@@ -141,11 +142,11 @@ F-Droid and IzzyOnDroid listings are planned.
 
 ## Getting started
 
-On a fresh install, choose a language and create your first habit, restore a backup, or skip to Home. Open **Look and day → About Ember** to see the installed version, licenses, source code and privacy policy.
+On a fresh install, choose a language and create your first habit, restore a backup, or skip to Home. Open **Look and day → About Ember Arc** to see the installed version, licenses, source code and privacy policy.
 
 ## Privacy
 
-Ember stores habits, notes and settings in a local SQLite database. It has no service that uploads your habit data, and its own Android manifest does not request internet access. Exports, device backups and optional Health Connect writes have their own controls. Read the [privacy policy](PRIVACY.md). Optional features ask for their own permissions: notifications and exact alarms for reminders, and Health Connect access if you turn on health syncing. You can remove any of them in Android settings.
+Ember Arc stores habits, notes and settings in a local SQLite database. It has no service that uploads your habit data, and its own Android manifest does not request internet access. Exports, device backups and optional Health Connect writes have their own controls. Read the [privacy policy](PRIVACY.md). Optional features ask for their own permissions: notifications and exact alarms for reminders, and Health Connect access if you turn on health syncing. You can remove any of them in Android settings.
 
 ## Build it yourself
 
@@ -162,11 +163,11 @@ flutter run                                                # on a phone or emula
 
 Run `flutter analyze` and `flutter test` before you open a pull request. A local build is signed with Android's debug key, which is fine for trying things out. Release signing is explained in [docs/RELEASING.md](docs/RELEASING.md).
 
-## Support Ember
+## Support Ember Arc
 
-Ember is an independent, free and open-source project. If the app makes building a habit easier, a GitHub star helps other people discover it.
+Ember Arc is an independent, free and open-source project. If the app makes building a habit easier, a GitHub star helps other people discover it.
 
-- [Star the repository](https://github.com/ayushgohil/Habit-Tracker-APP) and share Ember with someone building a routine.
+- [Star the repository](https://github.com/ayushgohil/Habit-Tracker-APP) and share Ember Arc with someone building a routine.
 - [Report a bug or suggest an improvement](https://github.com/ayushgohil/Habit-Tracker-APP/issues).
 - Contribute a translation, code change, documentation fix or design idea.
 
@@ -191,6 +192,6 @@ Not planned: Screen Time tracking (Android only allows it with a special usage-a
 
 ## License
 
-Ember is free software, released under the [GNU General Public License v3.0](LICENSE). You can use, study, change and share it, and any version you share must stay open under the same license.
+Ember Arc is free software, released under the [GNU General Public License v3.0](LICENSE). You can use, study, change and share it, and any version you share must stay open under the same license.
 
 Copyright (C) 2026 Ayush Gohil.

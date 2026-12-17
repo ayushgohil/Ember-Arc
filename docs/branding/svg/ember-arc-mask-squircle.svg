@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Mask · squircle</title><desc id="desc">Original Ember Arc vector logo system.</desc>
+
+<defs><clipPath id="launcher-mask"><path d="M256 0 C455 0 512 57 512 256 C512 455 455 512 256 512 C57 512 0 455 0 256 C0 57 57 0 256 0 Z"/></clipPath></defs><g clip-path="url(#launcher-mask)"><rect width="512" height="512" fill="#201A18"/><g transform="translate(-128 -128) scale(1.5)"><g transform="translate(25.6000 25.6000) scale(0.9)"><path id="progress-ring" d="M399.2148 233.3170 A145 145 0 1 1 317.2796 124.5854" stroke="#FF7848" stroke-width="43" stroke-linecap="round" fill="none"/>
+<path id="ember-flame" d="M253 151 C268 192 317 213 322 258 C327 306 295 350 254 350 C216 350 185 321 190 278 C193 247 216 220 235 201 C226 229 239 247 251 236 C277 215 263 176 253 151 Z" fill="#FFE5CA"/></g></g></g>
+</svg>
