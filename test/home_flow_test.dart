@@ -5,6 +5,7 @@ import 'package:ember/core/day.dart';
 import 'package:ember/core/streak.dart';
 import 'package:ember/data/database.dart';
 import 'package:ember/data/providers.dart';
+import 'package:ember/ui/welcome/welcome_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +24,7 @@ Future<void> settle(WidgetTester tester) async {
 Future<AppDatabase> startApp(
   WidgetTester tester, {
   bool withHabit = false,
+  bool welcomePending = false,
   bool timed = false,
   Future<void> Function(AppDatabase)? seed,
 }) async {
@@ -49,7 +51,10 @@ Future<AppDatabase> startApp(
   }
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(db)],
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        initialWelcomePendingProvider.overrideWithValue(welcomePending),
+      ],
       child: const EmberApp(),
     ),
   );

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../security/app_lock.dart';
 import '../../theme/ember_theme.dart';
+import '../about/privacy_policy_screen.dart';
 
 /// The Android package Ember's automation actions are named after.
 const automationPackage = 'com.nextlyr.ember';
@@ -43,6 +44,17 @@ class PrivacyScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
+          ListTile(
+            key: const Key('privacy-policy-open'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: Text(strings.privacyPolicy),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen()),
+            ),
+          ),
+          const SizedBox(height: 12),
           Text(strings.appLock, style: text.titleMedium),
           SwitchListTile(
             key: const Key('app-lock-switch'),

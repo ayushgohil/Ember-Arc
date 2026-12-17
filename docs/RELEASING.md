@@ -2,6 +2,16 @@
 
 Releases are built by GitHub Actions. Nothing is built or published when you push to `main`; a release happens when you push a version tag.
 
+## Before cutting a release
+
+- [ ] Flutter analysis and all tests pass. Debug and release APKs compile.
+- [ ] Fresh install offers welcome, three languages, create, skip and restore. Existing or archived habits and notes survive an in-place signed upgrade.
+- [ ] On a physical device, check app lock, notifications and snooze, timer actions, widgets, backup and restore, Health Connect and its privacy link.
+- [ ] Check Hindi and Gujarati glyphs, larger text, screen-reader labels, reduced motion and small-screen layouts.
+- [ ] Export a backup and verify a restore on a separate test installation. Verify the installed version under **Look and day → About Ember**.
+- [ ] Review the [privacy policy](../PRIVACY.md), [store draft](STORE_LISTING.md) and [screenshot capture plan](screenshots/README.md).
+- [ ] Verify the previous signing certificate and that build numbers increase. Test an upgrade from the previous signed APK.
+
 ## Cut a release
 
 1. Pick the version, for example `0.2.0`, and set it in `pubspec.yaml`:
@@ -47,6 +57,15 @@ storePassword=...
 keyAlias=ember
 keyPassword=...
 ```
+
+## Draft release notes for the next release
+
+- Set up Ember with a first-run welcome, language choice and quick links to habit creation or backup restore.
+- Open About for the installed build, source, licenses and privacy policy.
+- Read the privacy policy directly from Health Connect without opening habit history.
+- Improved habit ring accessibility, reduced-motion handling, and loading and retry states.
+
+The final notes should also summarize all merged features since the previous release.
 
 ## Notes
 

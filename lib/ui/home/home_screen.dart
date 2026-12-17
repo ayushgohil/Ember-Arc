@@ -16,6 +16,7 @@ import '../appearance/appearance_sheet.dart';
 import '../notes/notes_screen.dart';
 import 'up_next_fold.dart';
 import '../common/text_dialogs.dart';
+import '../common/loading_state.dart';
 import '../backup/backup_screen.dart';
 import '../library/habit_library_screen.dart';
 import '../milestones/milestones_screen.dart';
@@ -134,7 +135,7 @@ class HomeScreen extends ConsumerWidget {
     });
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton(onPressed: () => _openAddHabit(context), child: const Icon(Icons.add_rounded)),
+      floatingActionButton: FloatingActionButton(tooltip: strings.addAHabit, onPressed: () => _openAddHabit(context), child: const Icon(Icons.add_rounded)),
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -212,8 +213,18 @@ class HomeScreen extends ConsumerWidget {
                   ],
                 ];
               },
-              loading: () => const [SliverFillRemaining(hasScrollBody: false, child: Center(child: CircularProgressIndicator()))],
-              error: (error, _) => [SliverFillRemaining(hasScrollBody: false, child: Center(child: Text(strings.errorMessage(error))))],
+              loading: () => const [SliverFillRemaining(hasScrollBody: false, child: LoadingState())],
+              error: (_, __) => [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: LoadErrorState(onRetry: () {
+                    ref.invalidate(habitsProvider);
+                    ref.invalidate(completionsProvider);
+                    ref.invalidate(goalsProvider);
+                    ref.invalidate(protectionsProvider);
+                  }),
+                ),
+              ],
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 96)),
           ],
@@ -405,7 +416,7 @@ class _Header extends StatelessWidget {
             const SizedBox(height: 8),
             TweenAnimationBuilder<double>(
               tween: Tween<double>(end: done / total),
-              duration: const Duration(milliseconds: 320),
+              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 320),
               curve: Curves.easeOutCubic,
               builder: (_, value, __) => LinearProgressIndicator(
                 key: const Key('day-progress'),
@@ -661,7 +672,7 @@ class _EmptyState extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  Text(pastDay ? strings.noHabitsOnThisDay : strings.lightYourFirstEmber, style: textTheme.titleLarge),
+                  Text(pastDay ? strings.noHabitsOnThisDay : strings.lightYourFirstEmber, textAlign: TextAlign.center, style: textTheme.titleLarge),
                   const SizedBox(height: 8),
                   Text(
                       pastDay
@@ -678,7 +689,7 @@ class _EmptyState extends StatelessWidget {
               ),
             ),
           ),
-          if (!pastDay)
+          if (!pastDay && MediaQuery.sizeOf(context).height >= 700 && MediaQuery.textScalerOf(context).scale(16) <= 20)
             Positioned(
               right: 30,
               bottom: 96,

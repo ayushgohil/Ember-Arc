@@ -2,10 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/providers.dart';
-import '../../l10n/language.dart';
 import '../../l10n/strings.dart';
 import '../../theme/ember_theme.dart';
 import '../../theme/theme_controller.dart';
+import '../about/about_screen.dart';
+import 'language_choices.dart';
 
 Future<void> showAppearanceSheet(BuildContext context) {
   return showModalBottomSheet<void>(
@@ -61,20 +62,7 @@ class _AppearanceSheet extends ConsumerWidget {
           children: [
             Text(strings.lookAndDay, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 16),
-            Text(strings.language, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final choice in [null, ...AppLanguage.values])
-                  ChoiceChip(
-                    key: Key('language-${choice?.name ?? 'system'}'),
-                    label: Text(choice?.nativeName ?? strings.followPhone),
-                    selected: ref.watch(languageProvider) == choice,
-                    onSelected: (_) => ref.read(languageProvider.notifier).select(choice),
-                  ),
-              ],
-            ),
+            const LanguageChoices(),
             const SizedBox(height: 16),
             Text(strings.themeHint, style: TextStyle(color: EmberColors.textMuted)),
             SwitchListTile(
@@ -112,6 +100,18 @@ class _AppearanceSheet extends ConsumerWidget {
                     onSelected: (_) => ref.read(dayStartProvider.notifier).select(hour * 60),
                   ),
               ],
+            ),
+            const SizedBox(height: 16),
+            const Divider(),
+            ListTile(
+              key: const Key('about-open'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.info_outline_rounded),
+              title: Text(strings.aboutEmber),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
+              ),
             ),
           ],
         ),

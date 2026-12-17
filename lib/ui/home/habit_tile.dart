@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/ember_theme.dart';
+import '../../l10n/strings.dart';
 import 'ring_painter.dart';
 
 /// One habit on the home grid: a progress ring around its icon, the name
@@ -37,75 +38,89 @@ class HabitTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return Semantics(
+      button: true,
+      label: name,
+      value: strings.habitProgress((progress * 100).round(), streakLabel),
+      hint: strings.habitRingHint,
       onTap: onTap,
       onLongPress: onLongPress,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AspectRatio(
-            aspectRatio: 1,
-            child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 0, end: progress),
-              duration: const Duration(milliseconds: 450),
-              curve: Curves.easeOutCubic,
-              builder: (context, value, child) => CustomPaint(
-                painter: RingPainter(
-                  progress: value,
-                  color: color,
-                  trackColor: EmberColors.track,
-                ),
-                child: child,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(11),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: _done ? color : EmberColors.surface,
+      excludeSemantics: true,
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AspectRatio(
+              aspectRatio: 1,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: progress),
+                duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 450),
+                curve: Curves.easeOutCubic,
+                builder: (context, value, child) => CustomPaint(
+                  painter: RingPainter(
+                    progress: value,
+                    color: color,
+                    trackColor: EmberColors.track,
                   ),
-                  child: Center(
-                    child: Icon(
-                      _done ? Icons.check_rounded : icon,
-                      size: 30,
-                      color: _done ? EmberColors.background : color,
+                  child: child,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(11),
+                  child: AnimatedContainer(
+                    duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _done ? color : EmberColors.surface,
+                    ),
+                    child: Center(
+                      child: Icon(
+                        _done ? Icons.check_rounded : icon,
+                        size: 30,
+                        color: _done ? EmberColors.background : color,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 2),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                atRisk ? Icons.warning_amber_rounded : Icons.local_fire_department_rounded,
-                key: atRisk ? const Key('streak-at-risk') : null,
-                size: 14,
-                color: atRisk ? const Color(0xFFFF5A5F) : (streakActive ? EmberColors.glow : EmberColors.textMuted),
-              ),
-              const SizedBox(width: 2),
-              Text(
-                streakLabel,
-                style: textTheme.bodySmall?.copyWith(
-                  color:
-                      streakActive ? EmberColors.glow : EmberColors.textMuted,
+            const SizedBox(height: 8),
+            Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 2),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  atRisk ? Icons.warning_amber_rounded : Icons.local_fire_department_rounded,
+                  key: atRisk ? const Key('streak-at-risk') : null,
+                  size: 14,
+                  color: atRisk ? const Color(0xFFFF5A5F) : (streakActive ? EmberColors.glow : EmberColors.textMuted),
                 ),
-              ),
-            ],
-          ),
-        ],
+                const SizedBox(width: 2),
+                Flexible(
+                  child: Text(
+                    streakLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: streakActive ? EmberColors.glow : EmberColors.textMuted,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

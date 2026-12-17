@@ -13,7 +13,7 @@ import 'health/health_sync.dart';
 import 'security/app_lock.dart';
 import 'theme/ember_theme.dart';
 import 'theme/theme_controller.dart';
-import 'ui/home/home_screen.dart';
+import 'ui/welcome/welcome_screen.dart';
 import 'ui/timer/timer_screen.dart';
 import 'widgets/home_screen_widget.dart';
 import 'widgets/widget_cards.dart';
@@ -209,7 +209,7 @@ class _EmberAppState extends ConsumerState<EmberApp>
       debugShowCheckedModeBanner: false,
       theme: emberTheme(palette),
       builder: (context, child) => LockGate(child: child ?? const SizedBox.shrink()),
-      home: const HomeScreen(),
+      home: const WelcomeGate(),
     );
   }
 }
