@@ -333,7 +333,7 @@ class _Header extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text('EMBER', style: textTheme.labelLarge?.copyWith(color: EmberColors.ember, letterSpacing: 3, fontWeight: FontWeight.w700)),
+                  child: Text('Ember Arc', style: textTheme.labelLarge?.copyWith(color: EmberColors.ember, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
                 ),
               ),
               IconButton(

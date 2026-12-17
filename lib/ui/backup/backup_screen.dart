@@ -61,12 +61,12 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
 
   Future<void> _exportBackup() => _run(() async {
         final json = await exportBackupJson(ref.read(databaseProvider));
-        await _share('ember-backup-$_stamp.json', json, 'application/json');
+        await _share('ember-arc-backup-$_stamp.json', json, 'application/json');
       });
 
   Future<void> _exportCsv() => _run(() async {
         final csv = await exportHistoryCsv(ref.read(databaseProvider));
-        await _share('ember-history-$_stamp.csv', csv, 'text/csv');
+        await _share('ember-arc-history-$_stamp.csv', csv, 'text/csv');
       });
 
   Future<void> _restore() => _run(() async {

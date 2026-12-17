@@ -220,7 +220,7 @@ void main() {
       auth.passes = false;
       final db = await start(tester, locked: true);
       expect(find.byKey(const Key('lock-screen')), findsOneWidget);
-      expect(auth.reasons, ['Unlock Ember']); // asked as soon as it opened
+      expect(auth.reasons, ['Unlock Ember Arc']); // asked as soon as it opened
 
       await tester.tap(find.byKey(const Key('unlock-button')));
       await settle(tester);
@@ -253,7 +253,7 @@ void main() {
       await openPrivacy(tester);
       await tester.tap(find.byKey(const Key('app-lock-switch')));
       await settle(tester);
-      expect(auth.reasons, ['Turn on the Ember lock']);
+      expect(auth.reasons, ['Turn on the Ember Arc lock']);
       final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
       expect(prefs.getBool('app_lock'), isTrue);
       expect(find.byKey(const Key('lock-screen')), findsNothing); // not locked out of the screen it was turned on in

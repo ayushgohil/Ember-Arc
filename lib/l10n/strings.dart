@@ -189,14 +189,14 @@ enum AppLanguage {
         'આ માન્ય બૅકઅપ ફાઇલ નથી.',
       );
   String get wrongBackupFormat => _pick(
-        'This is not an Ember backup file.',
-        'यह Ember की बैकअप फ़ाइल नहीं है।',
-        'આ Emberની બૅકઅપ ફાઇલ નથી.',
+        'This is not an Ember Arc backup file.',
+        'यह Ember Arc की बैकअप फ़ाइल नहीं है।',
+        'આ Ember Arcની બૅકઅપ ફાઇલ નથી.',
       );
   String get newerBackupVersion => _pick(
-        'This backup was made by a newer version of Ember. Update the app and try again.',
-        'यह बैकअप Ember के नए संस्करण में बना था। ऐप अपडेट करके फिर कोशिश करें।',
-        'આ બૅકઅપ Emberના નવા સંસ્કરણમાં બન્યું હતું. ઍપ અપડેટ કરીને ફરી પ્રયાસ કરો.',
+        'This backup was made by a newer version of Ember Arc. Update the app and try again.',
+        'यह बैकअप Ember Arc के नए संस्करण में बना था। ऐप अपडेट करके फिर कोशिश करें।',
+        'આ બૅકઅપ Ember Arcના નવા સંસ્કરણમાં બન્યું હતું. ઍપ અપડેટ કરીને ફરી પ્રયાસ કરો.',
       );
   String damagedField(String field) => _pick(
         'The backup is damaged ($field).',
@@ -235,9 +235,9 @@ enum AppLanguage {
       );
   String get thatFileIsEmpty => _pick('That file is empty.', 'फ़ाइल खाली है।', 'ફાઇલ ખાલી છે.');
   String get invalidHistoryCsv => _pick(
-        'This does not look like an Ember history file. It needs habit, date and amount columns.',
-        'Ember की इतिहास फ़ाइल में habit, date और amount कॉलम होने चाहिए।',
-        'Emberના ઇતિહાસની ફાઇલમાં habit, date અને amount કૉલમ જરૂરી છે.',
+        'This does not look like an Ember Arc history file. It needs habit, date and amount columns.',
+        'Ember Arc की इतिहास फ़ाइल में habit, date और amount कॉलम होने चाहिए।',
+        'Ember Arcના ઇતિહાસની ફાઇલમાં habit, date અને amount કૉલમ જરૂરી છે.',
       );
   String get futureRangeRequired => _pick(
         'Choose a current or future date range.',
@@ -361,14 +361,14 @@ enum AppLanguage {
         '$habitName · $total માંથી સત્ર $session પૂરું',
       );
   String get limitAlert => _pick(
-        'That is all the time you set for today. Open Ember to stop the timer.',
-        'आज की समय सीमा पूरी हुई। टाइमर रोकने के लिए Ember खोलें।',
-        'આજની સમયમર્યાદા પૂરી થઈ. ટાઇમર રોકવા Ember ખોલો.',
+        'That is all the time you set for today. Open Ember Arc to stop the timer.',
+        'आज की समय सीमा पूरी हुई। टाइमर रोकने के लिए Ember Arc खोलें।',
+        'આજની સમયમર્યાદા પૂરી થઈ. ટાઇમર રોકવા Ember Arc ખોલો.',
       );
   String get goalAlert => _pick(
-        'Nice work. Open Ember to save your time.',
-        'बहुत अच्छे! समय सहेजने के लिए Ember खोलें।',
-        'સરસ! સમય સાચવવા Ember ખોલો.',
+        'Nice work. Open Ember Arc to save your time.',
+        'बहुत अच्छे! समय सहेजने के लिए Ember Arc खोलें।',
+        'સરસ! સમય સાચવવા Ember Arc ખોલો.',
       );
   String get sessionAlert => _pick(
         'Take a short break, then start the next session.',
@@ -377,8 +377,8 @@ enum AppLanguage {
       );
 
   // App lock
-  String get unlockEmber => _pick('Unlock Ember', 'Ember अनलॉक करें', 'Ember અનલૉક કરો');
-  String get emberIsLocked => _pick('Ember is locked', 'Ember लॉक है', 'Ember લૉક છે');
+  String get unlockEmber => _pick('Unlock Ember Arc', 'Ember Arc अनलॉक करें', 'Ember Arc અનલૉક કરો');
+  String get emberIsLocked => _pick('Ember Arc is locked', 'Ember Arc लॉक है', 'Ember Arc લૉક છે');
   String get unlock => _pick('Unlock', 'अनलॉक करें', 'અનલૉક કરો');
 
   // Habit setup
@@ -402,11 +402,11 @@ enum AppLanguage {
         '$minuteCount મિનિટનાં $count સત્રો. દરેક સત્ર પૂરું થતાં સૂચના મળશે.',
       );
   String get healthUnavailable => _pick(
-        'Ember can\'t read Health Connect yet. Install or open Health Connect and allow access, then '
+        'Ember Arc can\'t read Health Connect yet. Install or open Health Connect and allow access, then '
         'edit this habit again.',
-        'Ember अभी Health Connect नहीं पढ़ सकता। Health Connect इंस्टॉल करें या खोलें, अनुमति दें और '
+        'Ember Arc अभी Health Connect नहीं पढ़ सकता। Health Connect इंस्टॉल करें या खोलें, अनुमति दें और '
         'फिर इस आदत को बदलें।',
-        'Ember હજી Health Connect વાંચી શકતું નથી. Health Connect ઇન્સ્ટૉલ કરો કે ખોલો, પરવાનગી આપો '
+        'Ember Arc હજી Health Connect વાંચી શકતું નથી. Health Connect ઇન્સ્ટૉલ કરો કે ખોલો, પરવાનગી આપો '
         'અને ફરી આ આદત સંપાદિત કરો.',
       );
   String get habitStartDate => _pick('Habit start date', 'आदत शुरू होने की तारीख', 'આદત શરૂ થવાની તારીખ');
@@ -495,9 +495,9 @@ enum AppLanguage {
       );
   String get goalHint => _pick('What counts as done?', 'आदत कब पूरी मानी जाए?', 'આદત ક્યારે પૂરી ગણવી?');
   String get scheduleHint => _pick(
-        'When does it repeat, and when should Ember remind you?',
-        'कितनी बार दोहराएँगे और Ember कब याद दिलाए?',
-        'કેટલી વાર કરશો અને Ember ક્યારે યાદ અપાવે?',
+        'When does it repeat, and when should Ember Arc remind you?',
+        'कितनी बार दोहराएँगे और Ember Arc कब याद दिलाए?',
+        'કેટલી વાર કરશો અને Ember Arc ક્યારે યાદ અપાવે?',
       );
   String get reviewHint => _pick(
         'Check how it looks, then create it.',
@@ -647,9 +647,9 @@ enum AppLanguage {
         'Health Connectમાંથી · $source',
       );
   String get healthHint => _pick(
-        'Ember reads this from Health Connect when you open the app. Tapping the habit refreshes it.',
-        'ऐप खुलने पर Ember इसे Health Connect से पढ़ता है। आदत पर टैप करके अपडेट करें।',
-        'ઍપ ખોલો ત્યારે Ember આ માહિતી Health Connectમાંથી વાંચે છે. અપડેટ કરવા આદત પર ટૅપ કરો.',
+        'Ember Arc reads this from Health Connect when you open the app. Tapping the habit refreshes it.',
+        'ऐप खुलने पर Ember Arc इसे Health Connect से पढ़ता है। आदत पर टैप करके अपडेट करें।',
+        'ઍપ ખોલો ત્યારે Ember Arc આ માહિતી Health Connectમાંથી વાંચે છે. અપડેટ કરવા આદત પર ટૅપ કરો.',
       );
   String get completionsPerWeek => _pick(
         'Completions per week',
@@ -814,9 +814,9 @@ enum AppLanguage {
         '$habitCount આદતો અને $loggedDays દિવસનો રેકૉર્ડ પાછો મળ્યો.',
       );
   String missingHabits(String names) => _pick(
-        ' Not found in Ember: $names.',
-        ' Ember में ये नहीं मिले। $names।',
-        ' Emberમાં આ મળ્યાં નથી. $names.',
+        ' Not found in Ember Arc: $names.',
+        ' Ember Arc में ये नहीं मिले। $names।',
+        ' Ember Arcમાં આ મળ્યાં નથી. $names.',
       );
   String imported(int loggedDays, int habitCount, int skipped, String missing) => _pick(
         'Added $loggedDays days across $habitCount habits, skipped $skipped rows.$missing',
@@ -825,11 +825,11 @@ enum AppLanguage {
       );
   String get backUpRestore => _pick('Back up & restore', 'बैकअप और बहाली', 'બૅકઅપ અને પુનઃસ્થાપન');
   String get backupInfo => _pick(
-        'Everything in Ember stays on this phone. A backup file lets you move to a new phone or '
+        'Everything in Ember Arc stays on this phone. A backup file lets you move to a new phone or '
         'recover after a reset. Save it somewhere safe, such as Google Drive.',
-        'Ember का सारा डेटा इसी फ़ोन पर रहता है। नए फ़ोन पर जाने या रीसेट के बाद डेटा वापस पाने के '
+        'Ember Arc का सारा डेटा इसी फ़ोन पर रहता है। नए फ़ोन पर जाने या रीसेट के बाद डेटा वापस पाने के '
         'लिए बैकअप को Google Drive जैसी सुरक्षित जगह रखें।',
-        'Emberનો બધો ડેટા આ ફોનમાં રહે છે. નવા ફોનમાં ખસેડવા કે રીસેટ પછી ડેટા પાછો મેળવવા બૅકઅપ '
+        'Ember Arcનો બધો ડેટા આ ફોનમાં રહે છે. નવા ફોનમાં ખસેડવા કે રીસેટ પછી ડેટા પાછો મેળવવા બૅકઅપ '
         'Google Drive જેવી સુરક્ષિત જગ્યાએ રાખો.',
       );
   String get backUpNow => _pick('Back up now', 'अभी बैकअप लें', 'હમણાં બૅકઅપ લો');
@@ -840,9 +840,9 @@ enum AppLanguage {
       );
   String get restoreFromABackup => _pick('Restore from a backup', 'बैकअप से वापस लाएँ', 'બૅકઅપમાંથી પાછું મેળવો');
   String get restoreHint => _pick(
-        'Replaces everything in Ember with a backup file',
-        'Ember का सारा डेटा बैकअप के डेटा से बदलता है',
-        'Emberનો બધો ડેટા બૅકઅપના ડેટાથી બદલે છે',
+        'Replaces everything in Ember Arc with a backup file',
+        'Ember Arc का सारा डेटा बैकअप के डेटा से बदलता है',
+        'Ember Arcનો બધો ડેટા બૅકઅપના ડેટાથી બદલે છે',
       );
   String get exportHistoryAsCsv => _pick('Export history as CSV', 'इतिहास CSV में सहेजें', 'ઇતિહાસ CSVમાં સાચવો');
   String get exportCsvHint => _pick(
@@ -1234,13 +1234,13 @@ enum AppLanguage {
         'पहले फ़ोन पर स्क्रीन लॉक या फ़िंगरप्रिंट सेट करें, फिर कोशिश करें।',
         'પહેલાં ફોન પર સ્ક્રીન લૉક કે ફિંગરપ્રિન્ટ સેટ કરો, પછી ફરી પ્રયાસ કરો.',
       );
-  String get turnOnTheEmberLock => _pick('Turn on the Ember lock', 'Ember लॉक चालू करें', 'Ember લૉક ચાલુ કરો');
-  String get turnOffTheEmberLock => _pick('Turn off the Ember lock', 'Ember लॉक बंद करें', 'Ember લૉક બંધ કરો');
+  String get turnOnTheEmberLock => _pick('Turn on the Ember Arc lock', 'Ember Arc लॉक चालू करें', 'Ember Arc લૉક ચાલુ કરો');
+  String get turnOffTheEmberLock => _pick('Turn off the Ember Arc lock', 'Ember Arc लॉक बंद करें', 'Ember Arc લૉક બંધ કરો');
   String get appLock => _pick('App lock', 'ऐप लॉक', 'ઍપ લૉક');
   String get askBeforeOpeningEmber => _pick(
-        'Ask before opening Ember',
-        'Ember खोलने से पहले पहचान जाँचें',
-        'Ember ખોલતાં પહેલાં ઓળખ તપાસો',
+        'Ask before opening Ember Arc',
+        'Ember Arc खोलने से पहले पहचान जाँचें',
+        'Ember Arc ખોલતાં પહેલાં ઓળખ તપાસો',
       );
   String get unlockHint => _pick(
         'Uses your fingerprint, face or your phone\'s PIN, pattern or password.',
@@ -1249,11 +1249,11 @@ enum AppLanguage {
       );
   String get quickSettingsTile => _pick('Quick settings tile', 'क्विक सेटिंग टाइल', 'ક્વિક સેટિંગ ટાઇલ');
   String get tileInstructions => _pick(
-        'Swipe down twice, tap the pencil and drag "Ember" into your tiles. Tapping it logs your next '
+        'Swipe down twice, tap the pencil and drag "Ember Arc" into your tiles. Tapping it logs your next '
         'habit that is still to do, without opening the app.',
-        'दो बार नीचे स्वाइप करें, पेंसिल पर टैप करें और “Ember” को टाइलों में खींचें। उस पर टैप करने '
+        'दो बार नीचे स्वाइप करें, पेंसिल पर टैप करें और “Ember Arc” को टाइलों में खींचें। उस पर टैप करने '
         'से ऐप खोले बिना अगली बाकी आदत दर्ज होगी।',
-        'બે વાર નીચે સ્વાઇપ કરો, પેન્સિલ પર ટૅપ કરો અને “Ember”ને ટાઇલોમાં ખેંચો. એના પર ટૅપ કરવાથી '
+        'બે વાર નીચે સ્વાઇપ કરો, પેન્સિલ પર ટૅપ કરો અને “Ember Arc”ને ટાઇલોમાં ખેંચો. એના પર ટૅપ કરવાથી '
         'ઍપ ખોલ્યા વગર આગળની બાકી આદત નોંધાશે.',
       );
   String get automationAdvanced => _pick('Automation (advanced)', 'ऑटोमेशन (उन्नत)', 'ઑટોમેશન (અદ્યતન)');
@@ -1263,13 +1263,13 @@ enum AppLanguage {
         'Tasker કે MacroDroid જેવી ઍપ માટે',
       );
   String get automationInstructions => _pick(
-        'You can ignore this unless you use an automation app. Those apps can tell Ember to log a '
+        'You can ignore this unless you use an automation app. Those apps can tell Ember Arc to log a '
         'habit, for example when you reach the gym. Send a broadcast with one of the actions below '
         'and a text extra named habit holding the habit\'s name. Tap an action to copy it.',
-        'ऑटोमेशन ऐप इस्तेमाल नहीं करते तो इसे छोड़ दें। ये ऐप जिम पहुँचने जैसे मौकों पर Ember में आदत '
+        'ऑटोमेशन ऐप इस्तेमाल नहीं करते तो इसे छोड़ दें। ये ऐप जिम पहुँचने जैसे मौकों पर Ember Arc में आदत '
         'दर्ज कर सकते हैं। नीचे की एक क्रिया के साथ ब्रॉडकास्ट भेजें। habit नाम के टेक्स्ट एक्स्ट्रा '
         'में आदत का नाम दें। क्रिया कॉपी करने के लिए उस पर टैप करें।',
-        'ઑટોમેશન ઍપ વાપરતા ન હો તો આ છોડી દો. આવી ઍપ તમે જિમ પહોંચો ત્યારે Emberમાં આદત નોંધી શકે છે. '
+        'ઑટોમેશન ઍપ વાપરતા ન હો તો આ છોડી દો. આવી ઍપ તમે જિમ પહોંચો ત્યારે Ember Arcમાં આદત નોંધી શકે છે. '
         'નીચેની એક ક્રિયા સાથે બ્રૉડકાસ્ટ મોકલો. habit નામના ટેક્સ્ટ એક્સ્ટ્રામાં આદતનું નામ આપો. '
         'ક્રિયા કૉપી કરવા તેના પર ટૅપ કરો.',
       );
@@ -1482,9 +1482,9 @@ enum AppLanguage {
 
   // Welcome, about, privacy and accessibility
   String get welcomeToEmber => _pick(
-        'Welcome to Ember',
-        'Ember में आपका स्वागत है',
-        'Emberમાં આપનું સ્વાગત છે',
+        'Welcome to Ember Arc',
+        'Ember Arc में आपका स्वागत है',
+        'Ember Arcમાં આપનું સ્વાગત છે',
       );
   String get welcomeIntro => _pick(
         'Build a little progress each day. Your habits stay under your control.',
@@ -1532,9 +1532,9 @@ enum AppLanguage {
         'હમણાં છોડો',
       );
   String get aboutEmber => _pick(
-        'About Ember',
-        'Ember के बारे में',
-        'Ember વિશે',
+        'About Ember Arc',
+        'Ember Arc के बारे में',
+        'Ember Arc વિશે',
       );
   String get aboutDescription => _pick(
         'A private, open-source habit and streak tracker.',
@@ -1577,9 +1577,9 @@ enum AppLanguage {
         'ગોપનીયતા નીતિ',
       );
   String get policyIntro => _pick(
-        'Ember does not require an account and has no advertising, app usage telemetry or Ember-operated server.',
-        'Ember के लिए खाता ज़रूरी नहीं है। इसमें विज्ञापन, ऐप के उपयोग की निगरानी या Ember का सर्वर नहीं है।',
-        'Ember માટે ખાતાની જરૂર નથી. તેમાં જાહેરાત, એપ વપરાશની દેખરેખ કે Emberનું સર્વર નથી.',
+        'Ember Arc does not require an account and has no advertising, app usage telemetry or Ember Arc-operated server.',
+        'Ember Arc के लिए खाता ज़रूरी नहीं है। इसमें विज्ञापन, ऐप के उपयोग की निगरानी या Ember Arc का सर्वर नहीं है।',
+        'Ember Arc માટે ખાતાની જરૂર નથી. તેમાં જાહેરાત, એપ વપરાશની દેખરેખ કે Ember Arcનું સર્વર નથી.',
       );
   String get policyLocalTitle => _pick(
         'Local data',
@@ -1587,9 +1587,9 @@ enum AppLanguage {
         'સ્થાનિક ડેટા',
       );
   String get policyLocal => _pick(
-        'Habits, daily logs, goals, notes and settings are stored on your device. Ember uses them to show progress and schedule reminders. Ember does not send that information to its developer.',
-        'आदतें, दैनिक रिकॉर्ड, लक्ष्य, नोट और सेटिंग आपके डिवाइस पर रहते हैं। Ember उनसे प्रगति दिखाता है और रिमाइंडर तय करता है। यह जानकारी डेवलपर को नहीं भेजी जाती।',
-        'આદતો, દૈનિક નોંધો, લક્ષ્યો, નોંધો અને સેટિંગ્સ તમારા ઉપકરણ પર રહે છે. Ember તેનો ઉપયોગ પ્રગતિ બતાવવા અને રિમાઇન્ડર ગોઠવવા કરે છે. તે માહિતી ડેવલપરને મોકલતું નથી.',
+        'Habits, daily logs, goals, notes and settings are stored on your device. Ember Arc uses them to show progress and schedule reminders. Ember Arc does not send that information to its developer.',
+        'आदतें, दैनिक रिकॉर्ड, लक्ष्य, नोट और सेटिंग आपके डिवाइस पर रहते हैं। Ember Arc उनसे प्रगति दिखाता है और रिमाइंडर तय करता है। यह जानकारी डेवलपर को नहीं भेजी जाती।',
+        'આદતો, દૈનિક નોંધો, લક્ષ્યો, નોંધો અને સેટિંગ્સ તમારા ઉપકરણ પર રહે છે. Ember Arc તેનો ઉપયોગ પ્રગતિ બતાવવા અને રિમાઇન્ડર ગોઠવવા કરે છે. તે માહિતી ડેવલપરને મોકલતું નથી.',
       );
   String get policyHealthTitle => _pick(
         'Optional Health Connect',
@@ -1597,9 +1597,9 @@ enum AppLanguage {
         'વૈકલ્પિક Health Connect',
       );
   String get policyHealth => _pick(
-        'If you choose a health-linked habit and grant access, Ember reads steps, exercise or sleep to update that habit. If you enable water syncing, Ember writes the water you log to Health Connect. These features are optional. Revoke access in Health Connect settings; existing habit logs remain in Ember until you remove them.',
-        'स्वास्थ्य से जुड़ी आदत चुनकर अनुमति देने पर Ember उसे अपडेट करने के लिए कदम, व्यायाम या नींद पढ़ता है। पानी सिंक चालू करने पर दर्ज पानी Health Connect में लिखा जाता है। ये सुविधाएँ वैकल्पिक हैं। Health Connect की सेटिंग में अनुमति वापस लें; पुराने रिकॉर्ड हटाने तक Ember में रहेंगे।',
-        'આરોગ્ય સાથે જોડાયેલી આદત પસંદ કરીને પરવાનગી આપો ત્યારે Ember તે આદતને અપડેટ કરવા પગલાં, કસરત કે ઊંઘ વાંચે છે. પાણી સિંક ચાલુ કરો તો નોંધેલું પાણી Health Connectમાં લખે છે. આ સુવિધાઓ વૈકલ્પિક છે. Health Connect સેટિંગ્સમાં પરવાનગી પાછી ખેંચો. જૂની આદતની નોંધો કાઢો ત્યાં સુધી Emberમાં રહેશે.',
+        'If you choose a health-linked habit and grant access, Ember Arc reads steps, exercise or sleep to update that habit. If you enable water syncing, Ember Arc writes the water you log to Health Connect. These features are optional. Revoke access in Health Connect settings; existing habit logs remain in Ember Arc until you remove them.',
+        'स्वास्थ्य से जुड़ी आदत चुनकर अनुमति देने पर Ember Arc उसे अपडेट करने के लिए कदम, व्यायाम या नींद पढ़ता है। पानी सिंक चालू करने पर दर्ज पानी Health Connect में लिखा जाता है। ये सुविधाएँ वैकल्पिक हैं। Health Connect की सेटिंग में अनुमति वापस लें; पुराने रिकॉर्ड हटाने तक Ember Arc में रहेंगे।',
+        'આરોગ્ય સાથે જોડાયેલી આદત પસંદ કરીને પરવાનગી આપો ત્યારે Ember Arc તે આદતને અપડેટ કરવા પગલાં, કસરત કે ઊંઘ વાંચે છે. પાણી સિંક ચાલુ કરો તો નોંધેલું પાણી Health Connectમાં લખે છે. આ સુવિધાઓ વૈકલ્પિક છે. Health Connect સેટિંગ્સમાં પરવાનગી પાછી ખેંચો. જૂની આદતની નોંધો કાઢો ત્યાં સુધી Ember Arcમાં રહેશે.',
       );
   String get policyExportTitle => _pick(
         'Backups and sharing',
@@ -1607,9 +1607,9 @@ enum AppLanguage {
         'બૅકઅપ અને શેરિંગ',
       );
   String get policyExport => _pick(
-        'You decide where to save or share JSON backups and CSV exports. These files can contain personal information and are not encrypted by Ember. Protect them and delete unwanted copies separately. Android backup or device transfer may also depend on your system settings.',
-        'JSON बैकअप और CSV फ़ाइल कहाँ सहेजनी या भेजनी हैं, यह आप तय करते हैं। इनमें निजी जानकारी हो सकती है और Ember इन्हें एन्क्रिप्ट नहीं करता। इन्हें सुरक्षित रखें और अनचाही प्रतियाँ अलग से हटाएँ। Android बैकअप या डिवाइस ट्रांसफ़र भी सिस्टम सेटिंग पर निर्भर हो सकता है।',
-        'JSON બૅકઅપ અને CSV ફાઇલો ક્યાં સાચવવી કે શેર કરવી તે તમે નક્કી કરો છો. તેમાં અંગત માહિતી હોઈ શકે છે અને Ember તેને એન્ક્રિપ્ટ કરતું નથી. તેને સુરક્ષિત રાખો અને બિનજરૂરી નકલો અલગથી કાઢો. Android બૅકઅપ કે ઉપકરણ ટ્રાન્સફર પણ સિસ્ટમ સેટિંગ્સ પર આધારિત હોઈ શકે છે.',
+        'You decide where to save or share JSON backups and CSV exports. These files can contain personal information and are not encrypted by Ember Arc. Protect them and delete unwanted copies separately. Android backup or device transfer may also depend on your system settings.',
+        'JSON बैकअप और CSV फ़ाइल कहाँ सहेजनी या भेजनी हैं, यह आप तय करते हैं। इनमें निजी जानकारी हो सकती है और Ember Arc इन्हें एन्क्रिप्ट नहीं करता। इन्हें सुरक्षित रखें और अनचाही प्रतियाँ अलग से हटाएँ। Android बैकअप या डिवाइस ट्रांसफ़र भी सिस्टम सेटिंग पर निर्भर हो सकता है।',
+        'JSON બૅકઅપ અને CSV ફાઇલો ક્યાં સાચવવી કે શેર કરવી તે તમે નક્કી કરો છો. તેમાં અંગત માહિતી હોઈ શકે છે અને Ember Arc તેને એન્ક્રિપ્ટ કરતું નથી. તેને સુરક્ષિત રાખો અને બિનજરૂરી નકલો અલગથી કાઢો. Android બૅકઅપ કે ઉપકરણ ટ્રાન્સફર પણ સિસ્ટમ સેટિંગ્સ પર આધારિત હોઈ શકે છે.',
       );
   String get policyDeviceTitle => _pick(
         'Device access',
@@ -1627,9 +1627,9 @@ enum AppLanguage {
         'તમારો ડેટા સંભાળો કે કાઢો',
       );
   String get policyDelete => _pick(
-        'Delete habits and notes inside Ember, or clear its app storage in Android settings to remove local data. Manually exported files, system backups and data written to Health Connect are managed separately. Review permissions in Android settings.',
-        'Ember में आदतें और नोट हटाएँ या Android सेटिंग में ऐप स्टोरेज साफ़ करके स्थानीय डेटा हटाएँ। निर्यात की गई फ़ाइलें, सिस्टम बैकअप और Health Connect में लिखा डेटा अलग से प्रबंधित होता है। Android सेटिंग में अनुमतियाँ देखें।',
-        'Emberમાં આદતો અને નોંધો કાઢો અથવા Android સેટિંગ્સમાં એપ સ્ટોરેજ સાફ કરીને સ્થાનિક ડેટા કાઢો. એક્સપોર્ટ કરેલી ફાઇલો, સિસ્ટમ બૅકઅપ અને Health Connectમાં લખેલો ડેટા અલગથી સંભાળો. Android સેટિંગ્સમાં પરવાનગીઓ તપાસો.',
+        'Delete habits and notes inside Ember Arc, or clear its app storage in Android settings to remove local data. Manually exported files, system backups and data written to Health Connect are managed separately. Review permissions in Android settings.',
+        'Ember Arc में आदतें और नोट हटाएँ या Android सेटिंग में ऐप स्टोरेज साफ़ करके स्थानीय डेटा हटाएँ। निर्यात की गई फ़ाइलें, सिस्टम बैकअप और Health Connect में लिखा डेटा अलग से प्रबंधित होता है। Android सेटिंग में अनुमतियाँ देखें।',
+        'Ember Arcમાં આદતો અને નોંધો કાઢો અથવા Android સેટિંગ્સમાં એપ સ્ટોરેજ સાફ કરીને સ્થાનિક ડેટા કાઢો. એક્સપોર્ટ કરેલી ફાઇલો, સિસ્ટમ બૅકઅપ અને Health Connectમાં લખેલો ડેટા અલગથી સંભાળો. Android સેટિંગ્સમાં પરવાનગીઓ તપાસો.',
       );
   String get policyContactTitle => _pick(
         'Questions',

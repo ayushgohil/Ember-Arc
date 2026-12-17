@@ -43,7 +43,7 @@ class AboutScreen extends ConsumerWidget {
           children: [
             Icon(Icons.local_fire_department_rounded, color: EmberColors.ember, size: 52),
             const SizedBox(height: 8),
-            Text('Ember', textAlign: TextAlign.center, style: text.headlineSmall),
+            Text('Ember Arc', textAlign: TextAlign.center, style: text.headlineSmall),
             Text(
               version.when(
                 data: (value) => value == null ? strings.versionUnavailable : strings.installedVersion(value),
@@ -86,7 +86,7 @@ class AboutScreen extends ConsumerWidget {
               leading: const Icon(Icons.description_outlined),
               title: Text(strings.openSourceLicenses),
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => showLicensePage(context: context, applicationName: 'Ember'),
+              onTap: () => showLicensePage(context: context, applicationName: 'Ember Arc'),
             ),
           ],
         ),

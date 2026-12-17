@@ -101,7 +101,7 @@ Color _readableOn(Color accent) {
 
 const _originalPalettes = <EmberPalette>[
   EmberPalette(
-    id: 'ember', name: 'Ember',
+    id: 'ember', name: 'Ember Arc',
     background: Color(0xFF14110F), surface: Color(0xFF211B18), surfaceHigh: Color(0xFF2C2420), track: Color(0xFF3A302B),
     accent: Color(0xFFFF6B2C), glow: Color(0xFFFFB347), onAccent: Color(0xFF1A0E08),
     text: Color(0xFFF6EFEA), textMuted: Color(0xFFA89B93),

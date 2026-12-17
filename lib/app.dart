@@ -202,7 +202,7 @@ class _EmberAppState extends ConsumerState<EmberApp>
     return MaterialApp(
       navigatorKey: _navigatorKey,
       scaffoldMessengerKey: _messengerKey,
-      title: 'Ember',
+      title: 'Ember Arc',
       locale: Locale(ref.watch(effectiveLanguageProvider).name),
       supportedLocales: supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,

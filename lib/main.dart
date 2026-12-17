@@ -60,7 +60,7 @@ Future<void> showEmberPrivacyPolicy() async {
   WidgetsFlutterBinding.ensureInitialized();
   await loadLanguage();
   runApp(MaterialApp(
-    title: 'Ember',
+    title: 'Ember Arc',
     locale: Locale(strings.name),
     supportedLocales: supportedLocales,
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
