@@ -67,20 +67,36 @@ class HabitNotificationService {
     }
   }
 
+  // An older refresh must finish before a new vacation or freeze cancels
+  // alarms. Otherwise it can still schedule alarms after the cancellation.
+  Future<void>? _pendingUpdate;
+
+  Future<void> _queueUpdate(Future<void> Function() update) {
+    final next = (_pendingUpdate ?? Future<void>.value()).then((_) => _safely(update));
+    _pendingUpdate = next;
+    return next.whenComplete(() {
+      if (identical(_pendingUpdate, next)) _pendingUpdate = null;
+    });
+  }
+
   /// Schedules every habit's reminders. [doneToday] are the habits already
   /// finished today, which get no reminder for the rest of the day.
-  Future<void> syncAll(List<Habit> habits, {required List<DayProtection> protections, Set<int> doneToday = const {}}) async {
+  Future<void> syncAll(
+    List<Habit> habits, {
+    required List<DayProtection> protections,
+    Set<int> doneToday = const {},
+  }) => _queueUpdate(() async {
     final now = DateTime.now();
     await _safely(() => reminderRefreshChannel.invokeMethod<void>(
           'setEnabled', habits.any((h) => needsReminder(h, now)),
         ));
     for (final habit in habits) {
-      await syncHabit(habit, protections: protections, doneToday: doneToday.contains(habit.id));
+      await _safely(() => _syncHabit(habit, doneToday.contains(habit.id), protectionFor(protections, habit.id)));
     }
-  }
+  });
 
   Future<void> syncHabit(Habit habit, {required List<DayProtection> protections, bool doneToday = false}) =>
-      _safely(() => _syncHabit(habit, doneToday, protectionFor(protections, habit.id)));
+      _queueUpdate(() => _syncHabit(habit, doneToday, protectionFor(protections, habit.id)));
 
   Future<void> _syncHabit(Habit habit, bool doneToday, ProtectedDays protectedDays) async {
     await initialize();
@@ -152,7 +168,7 @@ class HabitNotificationService {
     );
   }
 
-  Future<void> cancelHabit(int habitId) => _safely(() => _cancelHabit(habitId));
+  Future<void> cancelHabit(int habitId) => _queueUpdate(() => _cancelHabit(habitId));
 
   Future<void> _cancelHabit(int habitId) async {
     await initialize();
@@ -168,7 +184,7 @@ class HabitNotificationService {
 
   /// Drops today's reminders for a habit that was just finished (for example
   /// from the widget or the notification's Done button, when the app is closed).
-  Future<void> cancelToday(int habitId) => _safely(() async {
+  Future<void> cancelToday(int habitId) => _queueUpdate(() async {
         await initialize();
         // Reminders are scheduled for calendar dates, so this is the real date.
         final today = startOfDay(DateTime.now());

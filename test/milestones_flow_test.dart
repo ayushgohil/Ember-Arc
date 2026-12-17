@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:ember/core/day.dart';
+import 'package:ember/notifications/habit_notification_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +16,27 @@ void main() {
     await tester.tap(finder);
     await settle(tester);
   }
+
+  testWidgets('a new reminder refresh waits for the previous schedule to finish', (tester) async {
+    final release = Completer<void>();
+    final messenger = tester.binding.defaultBinaryMessenger;
+    var calls = 0;
+    messenger.setMockMethodCallHandler(reminderRefreshChannel, (call) async {
+      if (++calls == 1) await release.future;
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(reminderRefreshChannel, null));
+
+    final service = HabitNotificationService.instance;
+    final first = service.syncAll(const [], protections: const []);
+    final second = service.syncAll(const [], protections: const []);
+    await tester.pump();
+    expect(calls, 1);
+    release.complete();
+    await tester.pump();
+    await Future.wait([first, second]);
+    expect(calls, 2);
+  });
 
   testWidgets('start and cancel a challenge without changing the habit log', timeout: timeout, (tester) async {
     final db = await startApp(tester, withHabit: true);

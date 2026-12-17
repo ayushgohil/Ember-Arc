@@ -45,6 +45,7 @@ void main() {
     await container.read(habitsProvider.future);
     await container.read(completionsProvider.future);
     await container.read(goalsProvider.future);
+    await container.read(protectionsProvider.future);
 
     final today = container.read(todayProvider.notifier);
 

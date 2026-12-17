@@ -17,6 +17,31 @@ import 'package:ember/widgets/home_screen_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('Milestones', _milestoneTests);
+
+  test('schema 14 upgrades in place without losing history', () async {
+    final today = currentDay();
+    final dir = Directory.systemTemp.createTempSync('ember_schema_14');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/ember.sqlite');
+    final old = AppDatabase.forTesting(NativeDatabase(file));
+    final id = await old.insertHabit(HabitsCompanion.insert(name: 'Read', iconKey: 'book', colorValue: 1));
+    await old.setCompletion(habitId: id, day: dayKey(today), amount: 1);
+    await old.customStatement('DROP TABLE habit_challenges');
+    await old.customStatement('DROP TABLE day_protections');
+    await old.customStatement('PRAGMA user_version = 14');
+    await old.close();
+    final upgraded = AppDatabase.forTesting(NativeDatabase(file));
+    addTearDown(upgraded.close);
+    expect(await upgraded.loggedAmount(id, dayKey(today)), 1);
+    await upgraded.startChallenge(id, 7);
+    await upgraded.freezeDay(id, today);
+    expect((await upgraded.protectionsNow()).single.habitId, id);
+    expect((await upgraded.select(upgraded.habitChallenges).get()).single.targetDays, 7);
+  });
+}
+
+void _milestoneTests() {
   final today = currentDay();
   DateTime day(int offset) => addDays(today, offset);
   String key(int offset) => dayKey(day(offset));
@@ -207,25 +232,5 @@ void main() {
     expect(await db.protectionsNow(), isEmpty);
     expect((await report()).progress, isEmpty);
     expect((await db.activeHabitsNow()).single.id, id);
-  });
-
-  test('schema 14 upgrades in place without losing history', () async {
-    final dir = Directory.systemTemp.createTempSync('ember_schema_14');
-    addTearDown(() => dir.deleteSync(recursive: true));
-    final file = File('${dir.path}/ember.sqlite');
-    final old = AppDatabase.forTesting(NativeDatabase(file));
-    final id = await old.insertHabit(HabitsCompanion.insert(name: 'Read', iconKey: 'book', colorValue: 1));
-    await old.setCompletion(habitId: id, day: key(0), amount: 1);
-    await old.customStatement('DROP TABLE habit_challenges');
-    await old.customStatement('DROP TABLE day_protections');
-    await old.customStatement('PRAGMA user_version = 14');
-    await old.close();
-    final upgraded = AppDatabase.forTesting(NativeDatabase(file));
-    addTearDown(upgraded.close);
-    expect(await upgraded.loggedAmount(id, key(0)), 1);
-    await upgraded.startChallenge(id, 7);
-    await upgraded.freezeDay(id, today);
-    expect((await upgraded.protectionsNow()).single.habitId, id);
-    expect((await upgraded.select(upgraded.habitChallenges).get()).single.targetDays, 7);
   });
 }
