@@ -11,6 +11,7 @@ import '../../data/database.dart';
 import '../../data/insights.dart';
 import '../../theme/ember_theme.dart';
 import 'activity_heatmap.dart';
+import 'analytics_view.dart';
 
 class InsightsScreen extends ConsumerStatefulWidget {
   const InsightsScreen({super.key, required this.through, this.habitId, this.category});
@@ -83,34 +84,46 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(insightsProvider(widget.through));
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(strings.insights),
-        actions: [
-          IconButton(
-            tooltip: strings.howInsightsWork,
-            icon: const Icon(Icons.info_outline_rounded),
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (dialog) => AlertDialog(
-                scrollable: true,
-                title: Text(strings.howInsightsWork),
-                content: Text(
-                  strings.insightsHelp,
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          bottom: TabBar(tabs: [
+            Tab(text: strings.weeklyOverview),
+            Tab(key: const Key('analytics-tab'), text: strings.advancedAnalytics),
+          ]),
+          title: Text(strings.insights),
+          actions: [
+            IconButton(
+              tooltip: strings.howInsightsWork,
+              icon: const Icon(Icons.info_outline_rounded),
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (dialog) => AlertDialog(
+                  scrollable: true,
+                  title: Text(strings.howInsightsWork),
+                  content: Text(
+                    '${strings.insightsHelp}\n\n${strings.analysisHelp}',
+                  ),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(dialog), child: Text(strings.close)),
+                  ],
                 ),
-                actions: [
-                  TextButton(onPressed: () => Navigator.pop(dialog), child: Text(strings.close)),
-                ],
               ),
             ),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: data.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, __) => Center(child: Text(strings.couldNotLoadHabitHistory)),
-          data: _content,
+          ],
+        ),
+        body: SafeArea(
+          child: TabBarView(children: [
+            data.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (_, __) => Center(child: Text(strings.couldNotLoadHabitHistory)),
+              data: _content,
+            ),
+            AnalyticsView(
+              through: widget.through, habitId: _habitId, category: _category, onSelect: _select,
+            ),
+          ]),
         ),
       ),
     );

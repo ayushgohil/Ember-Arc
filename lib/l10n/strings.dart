@@ -1577,9 +1577,9 @@ enum AppLanguage {
         'ગોપનીયતા નીતિ',
       );
   String get policyIntro => _pick(
-        'Ember does not require an account and has no advertising, analytics or Ember-operated server.',
-        'Ember के लिए खाता ज़रूरी नहीं है। इसमें विज्ञापन, एनालिटिक्स या Ember का सर्वर नहीं है।',
-        'Ember માટે ખાતાની જરૂર નથી. તેમાં જાહેરાત, એનાલિટિક્સ કે Emberનું સર્વર નથી.',
+        'Ember does not require an account and has no advertising, app usage telemetry or Ember-operated server.',
+        'Ember के लिए खाता ज़रूरी नहीं है। इसमें विज्ञापन, ऐप के उपयोग की निगरानी या Ember का सर्वर नहीं है।',
+        'Ember માટે ખાતાની જરૂર નથી. તેમાં જાહેરાત, એપ વપરાશની દેખરેખ કે Emberનું સર્વર નથી.',
       );
   String get policyLocalTitle => _pick(
         'Local data',
@@ -1668,4 +1668,182 @@ enum AppLanguage {
       );
   String installedVersion(String version) => _pick('Version $version', 'संस्करण $version', 'વર્ઝન $version');
   String habitProgress(int percent, String streak) => _pick('$percent% · Streak $streak', '$percent% · सिलसिला $streak', '$percent% · સળંગ $streak');
+
+  // Advanced local analytics
+  String get weeklyOverview => _pick(
+        'Overview',
+        'सारांश',
+        'સારાંશ',
+      );
+  String get advancedAnalytics => _pick(
+        'Analytics',
+        'विश्लेषण',
+        'વિશ્લેષણ',
+      );
+  String get analysisRange => _pick(
+        'Date range',
+        'तारीख़ की सीमा',
+        'તારીખની મર્યાદા',
+      );
+  String get analysisCustom => _pick(
+        'Custom range',
+        'अपनी तारीख़ें',
+        'પસંદગીની તારીખો',
+      );
+  String get analysisRangeLimit => _pick(
+        'Choose a range of at most 3,660 days.',
+        'अधिकतम 3,660 दिनों की सीमा चुनें।',
+        'વધુમાં વધુ 3,660 દિવસની મર્યાદા પસંદ કરો.',
+      );
+  String get analysisConsistency => _pick(
+        'Consistency score',
+        'नियमितता स्कोर',
+        'નિયમિતતા સ્કોર',
+      );
+  String get analysisScoreHint => _pick(
+        'The percentage of finished schedule periods in which you met the goal.',
+        'समाप्त समय-अवधियों में लक्ष्य पूरा करने का प्रतिशत।',
+        'પૂરા થયેલા સમયગાળામાં લક્ષ્ય હાંસલ કર્યાની ટકાવારી.',
+      );
+  String get analysisClosedHint => _pick(
+        'Today and unfinished schedule periods are left out.',
+        'आज और अधूरी निर्धारित अवधियाँ शामिल नहीं हैं।',
+        'આજનો દિવસ અને અધૂરા સમયગાળા ગણાતા નથી.',
+      );
+  String get analysisNoPeriods => _pick(
+        'No finished periods in this range yet.',
+        'इस सीमा में अभी कोई निर्धारित अवधि पूरी नहीं हुई।',
+        'આ મર્યાદામાં હજી કોઈ સમયગાળો પૂરો થયો નથી.',
+      );
+  String get analysisMet => _pick(
+        'Completed periods',
+        'पूरी अवधियाँ',
+        'પૂરા સમયગાળા',
+      );
+  String get analysisPartial => _pick(
+        'Partially completed',
+        'आंशिक रूप से पूरी',
+        'અંશતઃ પૂરા',
+      );
+  String get analysisMissed => _pick(
+        'Missed periods',
+        'छूटी अवधियाँ',
+        'છૂટેલા સમયગાળા',
+      );
+  String get analysisTrend => _pick(
+        'Performance trend',
+        'प्रगति का रुझान',
+        'પ્રગતિનું વલણ',
+      );
+  String get analysisPrevious => _pick(
+        'Previous range',
+        'पिछली सीमा',
+        'અગાઉની મર્યાદા',
+      );
+  String get analysisCurrent => _pick(
+        'Selected range',
+        'चुनी सीमा',
+        'પસંદ કરેલી મર્યાદા',
+      );
+  String get analysisNoComparison => _pick(
+        'No comparable periods yet.',
+        'अभी तुलना योग्य अवधियाँ नहीं हैं।',
+        'હજી સરખામણી કરી શકાય તેવા સમયગાળા નથી.',
+      );
+  String get analysisSteady => _pick(
+        'No change in consistency',
+        'नियमितता में बदलाव नहीं',
+        'નિયમિતતામાં ફેરફાર નથી',
+      );
+  String get analysisTrendHint => _pick(
+        'Comparison uses habits with finished periods in both date ranges.',
+        'तुलना में केवल दोनों तारीख़ सीमाओं में पूरी हुई अवधि वाली आदतें शामिल हैं।',
+        'સરખામણીમાં બંને તારીખની મર્યાદામાં પૂરા સમયગાળા ધરાવતી આદતો ગણાય છે.',
+      );
+  String get analysisWeekdays => _pick(
+        'Weekday performance',
+        'हफ़्ते के दिनों का प्रदर्शन',
+        'અઠવાડિયાના દિવસોનું પ્રદર્શન',
+      );
+  String get analysisWeekdayHint => _pick(
+        'Daily and fixed-weekday habits only. Flexible quotas have no weekday deadline.',
+        'केवल दैनिक और तय वार वाली आदतें। लचीले लक्ष्यों की किसी ख़ास दिन की समय-सीमा नहीं होती।',
+        'માત્ર દૈનિક અને નક્કી કરેલા વારની આદતો. લવચીક લક્ષ્યો માટે કોઈ ખાસ વારની સમયમર્યાદા નથી.',
+      );
+  String get analysisNoBestDay => _pick(
+        'At least two scored periods and one success on a weekday are needed to identify a strongest day.',
+        'सबसे अच्छा वार जानने के लिए उस वार में कम से कम दो गिनी गई अवधियाँ और एक सफलता चाहिए।',
+        'સૌથી સારો વાર જાણવા તે વારે ઓછામાં ઓછા બે ગણાયેલા સમયગાળા અને એક સફળતા જરૂરી છે.',
+      );
+  String get analysisMonthly => _pick(
+        'Monthly reports',
+        'मासिक रिपोर्ट',
+        'માસિક અહેવાલ',
+      );
+  String get analysisMonthHint => _pick(
+        'Schedule periods count in the month when they finish.',
+        'निर्धारित अवधियाँ समाप्त होने वाले महीने में गिनी जाती हैं।',
+        'સમયગાળો જે મહિનામાં પૂરો થાય તેમાં ગણાય છે.',
+      );
+  String get analysisByCategory => _pick(
+        'By category',
+        'श्रेणी के अनुसार',
+        'શ્રેણી પ્રમાણે',
+      );
+  String get analysisPersonal => _pick(
+        'Personal insights',
+        'निजी सुझाव',
+        'વ્યક્તિગત સૂચનો',
+      );
+  String get analysisMoreHistory => _pick(
+        'Log a few finished schedule periods to see a suggestion based on your history.',
+        'अपने इतिहास पर आधारित सुझाव के लिए कुछ निर्धारित अवधियों को दर्ज करें।',
+        'તમારા ઇતિહાસ પરથી સૂચન મેળવવા થોડા પૂરા સમયગાળા નોંધો.',
+      );
+  String get analysisImprovingTip => _pick(
+        'Your consistency has improved. Keep the routine that is working for you.',
+        'आपकी नियमितता बढ़ी है। जो दिनचर्या काम कर रही है, उसे जारी रखें।',
+        'તમારી નિયમિતતા વધી છે. અનુકૂળ દિનચર્યા જાળવો.',
+      );
+  String get analysisDecliningTip => _pick(
+        'Consistency has dropped. Consider adjusting reminder times or reviewing your schedule.',
+        'नियमितता घटी है। रिमाइंडर का समय या अपना कार्यक्रम बदलने पर विचार करें।',
+        'નિયમિતતા ઘટી છે. રિમાઇન્ડરનો સમય કે સમયપત્રક અંગે વિચાર કરો.',
+      );
+  String get analysisPartialTip => _pick(
+        'Some periods had progress but missed the goal. Consider setting a reminder to check in before the period ends.',
+        'कुछ अवधियों में प्रगति हुई लेकिन लक्ष्य बाकी रहा। अवधि खत्म होने से पहले याद दिलाने वाला रिमाइंडर लगाने पर विचार करें।',
+        'અમુક સમયગાળામાં પ્રગતિ થઈ પણ લક્ષ્ય બાકી રહ્યું. સમયગાળો પૂરો થાય પહેલાં નોંધવા રિમાઇન્ડર ગોઠવવાનો વિચાર કરો.',
+      );
+  String get analysisReviewTip => _pick(
+        'Many goals were missed. Review whether your schedule is realistic for your routine.',
+        'कई लक्ष्य छूटे हैं। देखें कि आपका कार्यक्रम आपकी दिनचर्या के अनुकूल है या नहीं।',
+        'ઘણાં લક્ષ્યો ચૂકી ગયા. તમારું સમયપત્રક તમારી દિનચર્યા માટે યોગ્ય છે કે નહીં તે જુઓ.',
+      );
+  String get analysisSteadyTip => _pick(
+        'Keep checking in consistently and review your monthly pattern as more history builds up.',
+        'नियमित रूप से दर्ज करते रहें और अधिक इतिहास बनने पर मासिक पैटर्न देखें।',
+        'નિયમિત નોંધ કરતા રહો અને વધુ ઇતિહાસ બને ત્યારે માસિક પેટર્ન જુવો.',
+      );
+  String get analysisNoHabit => _pick(
+        'No matching habits in these dates.',
+        'इन तारीख़ों में मेल खाती कोई आदत नहीं।',
+        'આ તારીખોમાં મેળ ખાતી કોઈ આદત નથી.',
+      );
+  String get analysisHelp => _pick(
+        'Analytics scores only whole, closed schedule periods inside the chosen dates and habit lifetime. A weekly or monthly quota counts once when its required number of days is met. Each day uses its saved target. Periods interrupted by schedule changes or covered by protected days are omitted when relevant. The current pause or archive date ends a habit\'s active history; earlier pause intervals are unavailable. Today\'s open periods are excluded. The comparison uses the preceding date range of the same length and habits with scores in both ranges. Tips are computed from local history.',
+        'विश्लेषण चुनी तारीख़ों और आदत की सक्रिय अवधि के भीतर केवल पूरी तरह समाप्त निर्धारित अवधियों को गिनता है। साप्ताहिक या मासिक लक्ष्य ज़रूरी दिनों के पूरा होने पर एक बार गिना जाता है। हर दिन उसका सहेजा लक्ष्य लागू होता है। कार्यक्रम बदलने से टूटी या सुरक्षित दिनों से माफ़ हुई अवधियाँ जहाँ लागू हो छोड़ दी जाती हैं। अभी की रोक या संग्रह की तारीख़ पर सक्रिय इतिहास समाप्त होता है; पुरानी रोक की अवधियाँ उपलब्ध नहीं हैं। आज की खुली अवधियाँ नहीं गिनी जातीं। तुलना पिछली उतनी ही लंबी तारीख़ सीमा और दोनों में स्कोर वाली आदतों से होती है। सुझाव स्थानीय इतिहास से बनते हैं।',
+        'વિશ્લેષણ પસંદ કરેલી તારીખો અને આદતના સક્રિય સમયની અંદર માત્ર સંપૂર્ણ બંધ સમયગાળા ગણે છે. સાપ્તાહિક કે માસિક લક્ષ્ય જરૂરી દિવસો પૂરા થાય ત્યારે એક વાર ગણાય છે. દરેક દિવસે તેનો સંગ્રહિત લક્ષ્ય લાગુ પડે છે. સમયપત્રક બદલાવાથી તૂટેલા કે સુરક્ષિત દિવસોથી માફ થયેલા સમયગાળા જ્યાં લાગુ પડે ત્યાં છોડાય છે. હાલની વિરામ કે સંગ્રહની તારીખ સક્રિય ઇતિહાસનો અંત છે; જૂના વિરામના સમયગાળા ઉપલબ્ધ નથી. આજના ખુલ્લા સમયગાળા ગણાતા નથી. સરખામણી અગાઉની સમાન લંબાઈની તારીખ મર્યાદા અને બંનેમાં સ્કોર ધરાવતી આદતો સાથે થાય છે. સૂચનો સ્થાનિક ઇતિહાસ પરથી બને છે.',
+      );
+  String analysisDays(int days) => _pick('$days days', '$days दिन', '$days દિવસ');
+  String analysisCompleted(int done, int total) => _pick('$done of $total completed', '$total में से $done पूरे', '$total માંથી $done પૂરાં');
+  String analysisPoints(int points) => points >= 0
+      ? _pick('+$points percentage points', '+$points प्रतिशत अंक', '+$points ટકાવારી પોઇન્ટ')
+      : _pick('$points percentage points', '$points प्रतिशत अंक', '$points ટકાવારી પોઇન્ટ');
+  String analysisBestDays(String days) => _pick('Strongest: $days', 'सबसे अच्छा: $days', 'સૌથી સારું: $days');
+  String analysisMonthCounts(int completed, int partial, int missed) => _pick(
+        '$completed completed · $partial partial · $missed missed',
+        '$completed पूरे · $partial आंशिक · $missed छूटे',
+        '$completed પૂરાં · $partial અંશતઃ · $missed છૂટેલાં',
+      );
 }

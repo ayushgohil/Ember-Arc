@@ -18,7 +18,7 @@ See the [screenshot capture plan](docs/screenshots/README.md) and [store listing
 
 ## Why Ember
 
-- **Yours alone.** No account, no ads, no analytics and no server. Your habit data is stored on your phone, and Ember's own manifest does not ask for internet access. See the [privacy policy](PRIVACY.md) for details about exports, Health Connect and device backups.
+- **Yours alone.** No account, no ads, no app usage telemetry and no server. Your habit data is stored on your phone, and Ember's own manifest does not ask for internet access. See the [privacy policy](PRIVACY.md) for details about exports, Health Connect and device backups.
 - **Built around streaks.** Rings, flexible schedules, streaks that warn you before they break, and a stats screen that shows how you are really doing.
 - **Lives on your home screen.** Seven widgets, a Quick Settings tile and launcher shortcuts let you log a habit without opening the app.
 - **Open and changeable.** Ember is free software under the GPL-3.0. Read it, change it, and help make it better.
@@ -61,6 +61,7 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 **Streaks and stats**
 - Open Insights beside the Home date or from a habit’s stats to explore 12 weeks of activity. Tap a day for amounts and targets, or compare the latest seven days with the previous seven.
 - Switch between all habits, a category and a single habit. Insights run on your phone.
+- Open **Insights → Analytics** for 7, 30, 90, 365-day or custom ranges (up to 3,660 days), consistency scores, trends against the previous range, strongest weekdays, monthly summaries, and local suggestions. Scores use whole, closed schedule periods, including flexible quotas; today and incomplete boundary periods are excluded.
 - Current and best streak, completion rate and total done for every habit and schedule
 - A warning when today's streak is about to be lost
 - A calendar you can tap to fix any day, and week, month and year charts you can touch for details

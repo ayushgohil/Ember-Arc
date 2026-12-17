@@ -1,6 +1,6 @@
 # Ember privacy policy
 
-Ember does not require an account and has no advertising, analytics or Ember-operated server.
+Ember does not require an account and has no advertising, app usage telemetry or Ember-operated server.
 
 ## Local data
 
