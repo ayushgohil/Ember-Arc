@@ -53,13 +53,12 @@ class WelcomeScreen extends ConsumerWidget {
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Container(
-                    padding: const EdgeInsets.all(13),
-                    decoration: BoxDecoration(
-                      color: EmberColors.surface,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Icon(Icons.local_fire_department_rounded, size: 36, color: EmberColors.ember),
+                  child: Image.asset(
+                    'assets/branding/ember_arc_basic_dark.png',
+                    key: const Key('welcome-logo'),
+                    width: 64,
+                    height: 64,
+                    excludeFromSemantics: true,
                   ),
                 ),
                 const SizedBox(height: 16),

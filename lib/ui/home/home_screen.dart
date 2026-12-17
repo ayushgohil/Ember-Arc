@@ -327,7 +327,12 @@ class _Header extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.local_fire_department_rounded, color: EmberColors.ember, size: 20),
+              Image.asset(
+                'assets/branding/ember_arc_basic_dark.png',
+                width: 24,
+                height: 24,
+                excludeFromSemantics: true,
+              ),
               const SizedBox(width: 6),
               Expanded(
                 child: FittedBox(
