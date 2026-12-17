@@ -14,7 +14,17 @@
   <a href="https://github.com/ayushgohil/Habit-Tracker-APP/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/ayushgohil/Habit-Tracker-APP?style=flat"></a>
 </p>
 
-See the [screenshot capture plan](docs/screenshots/README.md) and [store listing draft](docs/STORE_LISTING.md).
+## Ember in action
+
+<p align="center">
+  <a href="docs/screenshots/ember-gallery.png"><img src="docs/screenshots/ember-gallery.png" alt="Five actual Ember Android screens: daily dashboard, weekly insights, advanced analytics, habit history and milestones"></a>
+</p>
+
+Captured from Ember running on an Android emulator with fictional habits and sample progress.
+
+**Full-resolution screens:** [Dashboard](docs/screenshots/demo/home.png) · [Weekly insights](docs/screenshots/demo/insights.png) · [Advanced analytics](docs/screenshots/demo/analytics.png) · [Habit history](docs/screenshots/demo/history.png) · [Milestones](docs/screenshots/demo/milestones.png)
+
+See the [screenshot capture notes](docs/screenshots/README.md) and [store listing draft](docs/STORE_LISTING.md).
 
 ## Why Ember
 
