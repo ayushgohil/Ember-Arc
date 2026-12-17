@@ -49,6 +49,8 @@ Screenshots go here once they are added to docs/screenshots/, for example:
 - A session that crosses midnight is credited to each day it ran on
 
 **Streaks and stats**
+- Open Insights beside the Home date or from a habit’s stats to explore 12 weeks of activity. Tap a day for amounts and targets, or compare the latest seven days with the previous seven.
+- Switch between all habits, a category and a single habit. Insights run on your phone.
 - Current and best streak, completion rate and total done for every habit and schedule
 - A warning when today's streak is about to be lost
 - A calendar you can tap to fix any day, and week, month and year charts you can touch for details
