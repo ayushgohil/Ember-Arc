@@ -53,7 +53,6 @@ Future<void> refreshEmberReminders() async {
   }
 }
 
-
 // Health Connect opens this public, read-only screen in a separate activity.
 // No habit database or authenticated Home route is initialized here.
 @pragma('vm:entry-point')

@@ -1652,9 +1652,9 @@ enum AppLanguage {
         'તમારી આદતો લોડ થઈ શકી નથી.',
       );
   String get retryLoadHint => _pick(
-        'Try loading them again. Your saved data is unchanged.',
-        'फिर से लोड करके देखें। आपका सहेजा डेटा बदला नहीं है।',
-        'ફરી લોડ કરીને જુઓ. તમારો સાચવેલો ડેટા બદલાયો નથી.',
+        'Try loading them again. Retrying does not clear saved data.',
+        'फिर से लोड करके देखें। दोबारा कोशिश करने से सहेजा डेटा नहीं मिटता।',
+        'ફરી લોડ કરીને જુઓ. ફરી પ્રયાસ કરવાથી સાચવેલો ડેટા ભૂંસાતો નથી.',
       );
   String get tryAgain => _pick(
         'Try again',
