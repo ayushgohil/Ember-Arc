@@ -56,6 +56,16 @@ Schema 14 adds a category label to each habit. Older rows and JSON backups defau
 
 `lib/ui/home/dashboard.dart` derives the visible habits from the selected day. The status counts reflect the selected category. Off days are separate from scheduled habits. The daily progress bar and completion celebration use every due habit on that date. Changing dates resets the filters. Only the grouping and Up Next display preferences persist between launches.
 
+## Insights
+
+Home opens Insights through the selected Ember day and carries over the category. The status filter stays on Home. An individual report opened from Stats ends on the earlier of the habit's end date and the current Ember day.
+
+`lib/data/insights.dart` uses the existing habit, goal and completion streams. It includes habits active during the displayed window, excluding currently paused and archived habits. The database does not record past pause intervals. The newest week ends on the selected day and the heatmap starts eleven Mondays before the current week's Monday.
+
+`lib/core/insights.dart` uses the target and schedule in force on each date. Each habit can meet its goal once per day. The two seven-day windows compare counts of goals met, partial goals and days with progress. The heatmap sums progress capped at one per habit, scaled against the largest daily total or one, whichever is greater. An outlined cell has no eligible goals. A filled neutral cell has goals with zero progress.
+
+A flexible schedule contributes on logged days without imposing a daily quota. Limit habits count days within the limit, including zero. The streak engine still evaluates whole periods. Insights never writes logs or changes streaks.
+
 ## Days, schedules and streaks
 
 - People can choose when their day starts (for example 4 am). Always go through `lib/core/day.dart` (`currentDay`, `currentDayKey`, `dayKey`, `addDays`) rather than comparing raw `DateTime.now()` values.

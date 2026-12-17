@@ -12,6 +12,7 @@ import '../../data/providers.dart';
 import '../../theme/ember_theme.dart';
 import '../common/text_dialogs.dart';
 import 'bar_chart.dart';
+import 'insights_screen.dart';
 
 enum _Range { week, month, year }
 
@@ -43,6 +44,15 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        actions: [
+          IconButton(
+            tooltip: 'Habit insights',
+            icon: const Icon(Icons.insights_rounded),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => InsightsScreen(through: today, habitId: habit.id),
+            )),
+          ),
+        ],
         title: Row(
           children: [
             Icon(habitIconFor(habit.iconKey), color: color, size: 22),

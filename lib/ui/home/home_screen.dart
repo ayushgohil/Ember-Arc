@@ -17,6 +17,7 @@ import 'up_next_fold.dart';
 import '../common/text_dialogs.dart';
 import '../backup/backup_screen.dart';
 import '../library/habit_library_screen.dart';
+import '../stats/insights_screen.dart';
 import '../timer/running_timers_banner.dart';
 import 'dashboard.dart';
 import 'dashboard_controls.dart';
@@ -140,6 +141,9 @@ class HomeScreen extends ConsumerWidget {
                 onToday: () => ref.read(todayProvider.notifier).state = currentDay(),
                 onNote: () => _editDayNote(context, ref, selectedDay),
                 onLibrary: () => _openLibrary(context),
+                onInsights: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => InsightsScreen(through: selectedDay, category: filter.category),
+                )),
                 onNotes: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen())),
                 onBackup: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BackupScreen())),
               ),
@@ -268,7 +272,7 @@ class _CategoryHeader extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.day, required this.views, required this.onPickDay, required this.onToday, required this.onNote, required this.onLibrary, required this.onNotes, required this.onBackup});
+  const _Header({required this.day, required this.views, required this.onPickDay, required this.onToday, required this.onNote, required this.onLibrary, required this.onNotes, required this.onInsights, required this.onBackup});
   final DateTime day;
   final List<HabitView>? views;
   final VoidCallback onPickDay;
@@ -276,6 +280,7 @@ class _Header extends StatelessWidget {
   final VoidCallback onNote;
   final VoidCallback onLibrary;
   final VoidCallback onNotes;
+  final VoidCallback onInsights;
   final VoidCallback onBackup;
 
   @override
@@ -343,6 +348,12 @@ class _Header extends StatelessWidget {
                     ),
                   ),
                   if (!isToday) TextButton(onPressed: onToday, child: const Text('Today')),
+                  IconButton(
+                    key: const Key('home-insights'),
+                    tooltip: 'Insights',
+                    onPressed: onInsights,
+                    icon: Icon(Icons.insights_rounded, color: EmberColors.glow),
+                  ),
                   IconButton(
                     key: const Key('notes-button'),
                     tooltip: 'All notes',
