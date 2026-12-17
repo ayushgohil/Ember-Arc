@@ -27,9 +27,9 @@ void main() {
     });
     addTearDown(() => messenger.setMockMethodCallHandler(reminderRefreshChannel, null));
 
-    final service = HabitNotificationService.instance;
-    final first = service.syncAll(const [], protections: const []);
-    final second = service.syncAll(const [], protections: const []);
+    final queue = ReminderRefreshQueue();
+    final first = queue.syncAll(const [], protections: const []);
+    final second = queue.syncAll(const [], protections: const []);
     await tester.pump();
     expect(calls, 1);
     release.complete();

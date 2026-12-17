@@ -5,7 +5,6 @@ import 'core/day.dart';
 import 'data/providers.dart';
 import 'core/streak.dart';
 import 'health/health_sync.dart';
-import 'notifications/habit_notification_service.dart';
 import 'security/app_lock.dart';
 import 'theme/ember_theme.dart';
 import 'theme/theme_controller.dart';
@@ -163,7 +162,7 @@ class _EmberAppState extends ConsumerState<EmberApp>
     ].join('|');
     if (fingerprint == _reminderFingerprint) return;
     _reminderFingerprint = fingerprint;
-    HabitNotificationService.instance.syncAll(habits, protections: protections, doneToday: done);
+    ref.read(reminderRefreshProvider).syncAll(habits, protections: protections, doneToday: done);
   }
 
   @override

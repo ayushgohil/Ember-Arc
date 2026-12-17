@@ -17,6 +17,7 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   ref.onDispose(db.close);
   return db;
 });
+final reminderRefreshProvider = Provider((ref) => ReminderRefreshQueue());
 final todayProvider = StateProvider<DateTime>((ref) => currentDay());
 
 /// Minutes after midnight when a new day begins. Changing it moves "today".

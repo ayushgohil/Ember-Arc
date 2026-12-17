@@ -100,6 +100,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
 
         final db = ref.read(databaseProvider);
         final service = HabitNotificationService.instance;
+        final refresh = ref.read(reminderRefreshProvider);
         final before = await db.select(db.habits).get();
         final summary = await preview.restore(db);
         // Reminders and timer notifications belong to the old data.
@@ -107,7 +108,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           await service.cancelHabit(habit.id);
           await service.cancelTimer(habit.id);
         }
-        await service.syncAll(await db.select(db.habits).get(), protections: await db.protectionsNow());
+        await refresh.syncAll(await db.select(db.habits).get(), protections: await db.protectionsNow());
         _say('Restored ${summary.habits} habits and ${summary.days} logged days.');
       });
 
