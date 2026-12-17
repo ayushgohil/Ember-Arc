@@ -7,7 +7,9 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../l10n/strings.dart';
 import '../core/day.dart';
+import '../l10n/language.dart';
 import '../core/protected_days.dart';
 import '../core/reminder_plan.dart';
 import '../core/streak.dart';
@@ -55,7 +57,7 @@ class HabitNotificationService {
   bool _initialized = false;
 
   static const _channelId = 'habit_reminders';
-  static const _channelName = 'Habit reminders';
+  static String get _channelName => strings.habitReminders;
 
   Future<void> initialize() async {
     if (_initialized) return;
@@ -131,16 +133,16 @@ class HabitNotificationService {
   String _message(Habit habit, PlannedReminder reminder, int amount) {
     // A pending snooze can outlive a partial log. Keep its copy accurate
     // even when the user logs more before it fires.
-    if (reminder.snoozed) return 'Here’s the reminder you snoozed.';
+    if (reminder.snoozed) return strings.snoozedReminder;
     if (habit.smartReminders && amount > 0 && amount < targetForHabit(habit)) {
       final left = targetForHabit(habit) - amount;
-      if (habit.taskType == HabitTaskType.timed.index) return '${formatClock(left)} left to reach your goal.';
+      if (habit.taskType == HabitTaskType.timed.index) return strings.timeLeft(formatClock(left));
       final unit = habit.unitLabel.trim();
-      return unit.isEmpty ? '$left more to reach your goal.' : '$left $unit left to reach your goal.';
+      return unit.isEmpty ? strings.moreToGoal(left) : strings.amountLeft(left, unit);
     }
-    if (reminder.nudge) return 'A second reminder for ${habit.name}. Keep your momentum going.';
-    if (reminder.extra) return 'Time for ${habit.name}.';
-    return 'A small step today keeps your streak alive.';
+    if (reminder.nudge) return strings.reminderNudge(habit.name);
+    if (reminder.extra) return strings.extraReminder(habit.name);
+    return strings.mainReminder;
   }
 
   Future<void> _schedule({required Habit habit, required PlannedReminder reminder, int amount = 0}) async {
@@ -149,14 +151,14 @@ class HabitNotificationService {
       android: AndroidNotificationDetails(
         _channelId,
         _channelName,
-        channelDescription: 'Gentle reminders for the habits you choose.',
+        channelDescription: strings.reminderChannelDescription,
         importance: Importance.high,
         priority: Priority.high,
         actions: [
-          if (canMarkDone(habit)) const AndroidNotificationAction('done', 'Done', showsUserInterface: false),
+          if (canMarkDone(habit)) AndroidNotificationAction('done', strings.done, showsUserInterface: false),
           for (final minutes in snoozeMinutes)
             if (snoozeTime(when, minutes) != null)
-              AndroidNotificationAction('snooze_$minutes', 'Snooze ${minutes}m', showsUserInterface: false),
+              AndroidNotificationAction('snooze_$minutes', strings.snoozeMinutes(minutes), showsUserInterface: false),
         ],
       ),
     );
@@ -220,7 +222,7 @@ class HabitNotificationService {
   // ---- Timers -------------------------------------------------------------
 
   static const _timerChannelId = 'habit_timer';
-  static const _timerChannelName = 'Habit timers';
+  static String get _timerChannelName => strings.habitTimers;
   static const _timerPayloadPrefix = 'timer:';
 
   static int _timerNotificationId(int habitId) => 900000 + habitId;
@@ -237,12 +239,12 @@ class HabitNotificationService {
         await _plugin.show(
           _timerNotificationId(habit.id),
           habit.name,
-          running ? 'Timer running' : 'Paused at ${formatClock(elapsed)}',
+          running ? strings.timerRunning : strings.pausedAt(formatClock(elapsed)),
           NotificationDetails(
             android: AndroidNotificationDetails(
               _timerChannelId,
               _timerChannelName,
-              channelDescription: 'Shows a timer that is running for a habit.',
+              channelDescription: strings.timerChannelDescription,
               importance: Importance.low,
               priority: Priority.low,
               ongoing: true,
@@ -256,8 +258,8 @@ class HabitNotificationService {
               color: Color(habit.colorValue),
               category: AndroidNotificationCategory.stopwatch,
               actions: [
-                AndroidNotificationAction(running ? 'timer_pause' : 'timer_resume', running ? 'Pause' : 'Resume', showsUserInterface: false),
-                const AndroidNotificationAction('timer_save', 'Save', showsUserInterface: false),
+                AndroidNotificationAction(running ? 'timer_pause' : 'timer_resume', running ? strings.pause : strings.resume, showsUserInterface: false),
+                AndroidNotificationAction('timer_save', strings.save, showsUserInterface: false),
               ],
             ),
           ),
@@ -282,21 +284,21 @@ class HabitNotificationService {
       await _plugin.zonedSchedule(
         _alertId(habit.id, alert.session, alert.sessions),
         alert.isGoal && habit.limitMode
-            ? '${habit.name}: limit reached'
+            ? strings.limitReached(habit.name)
             : alert.isGoal
-            ? '${habit.name}: goal reached'
-            : '${habit.name}: session ${alert.session} of ${alert.sessions} done',
+            ? strings.timerGoalMet(habit.name)
+            : strings.sessionDone(habit.name, alert.session, alert.sessions),
         alert.isGoal && habit.limitMode
-            ? 'That is all the time you set for today. Open Ember to stop the timer.'
+            ? strings.limitAlert
             : alert.isGoal
-            ? 'Nice work. Open Ember to save your time.'
-            : 'Take a short break, then start the next session.',
+            ? strings.goalAlert
+            : strings.sessionAlert,
         now.add(Duration(seconds: alert.secondsFromNow)),
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
             _channelId,
             _channelName,
-            channelDescription: 'Gentle reminders for the habits you choose.',
+            channelDescription: strings.reminderChannelDescription,
             importance: Importance.high,
             priority: Priority.high,
           ),
@@ -323,6 +325,7 @@ class HabitNotificationService {
 
   static Future<void> _dispatch(NotificationResponse response) async {
     await loadDayStart();
+    await loadLanguage();
     final action = response.actionId;
     final payload = response.payload ?? '';
     if (action != null && (action == 'done' || action.startsWith('snooze_'))) {

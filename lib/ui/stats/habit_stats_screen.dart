@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/strings.dart';
 import '../../core/day.dart';
 import '../../core/history.dart';
 import '../../core/habit_icons.dart';
@@ -33,7 +34,7 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
     final history = ref.watch(habitHistoryProvider(widget.habitId));
     if (history == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Stats')),
+        appBar: AppBar(title: Text(strings.stats)),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -46,7 +47,7 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
       appBar: AppBar(
         actions: [
           IconButton(
-            tooltip: 'Habit insights',
+            tooltip: strings.habitInsights,
             icon: const Icon(Icons.insights_rounded),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
               builder: (_) => InsightsScreen(through: today, habitId: habit.id),
@@ -125,10 +126,10 @@ class _StatsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final stats = history.stats;
     final tiles = <(String, String, IconData)>[
-      ('Current streak', stats.currentStreak.longLabel, Icons.local_fire_department_rounded),
-      ('Best streak', stats.bestStreak.longLabel, Icons.emoji_events_rounded),
-      ('Completion', '${(stats.completionRate * 100).round()}%', Icons.pie_chart_rounded),
-      ('Total done', '${history.totalDone}', Icons.check_circle_rounded),
+      (strings.currentStreak, stats.currentStreak.longLabel, Icons.local_fire_department_rounded),
+      (strings.bestStreak, stats.bestStreak.longLabel, Icons.emoji_events_rounded),
+      (strings.completion, '${(stats.completionRate * 100).round()}%', Icons.pie_chart_rounded),
+      (strings.totalDone, '${history.totalDone}', Icons.check_circle_rounded),
     ];
     return GridView(
       shrinkWrap: true,
@@ -214,7 +215,7 @@ class _CalendarCard extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(DateFormat('MMMM yyyy').format(month), style: Theme.of(context).textTheme.titleMedium),
-                    Text('$doneThisMonth done', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: EmberColors.textMuted)),
+                    Text(strings.doneCount(doneThisMonth), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: EmberColors.textMuted)),
                   ],
                 ),
               ),
@@ -228,10 +229,10 @@ class _CalendarCard extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              for (final name in weekdayShortNames)
+              for (final name in strings.dayInitials)
                 Expanded(
                   child: Center(
-                    child: Text(name.substring(0, 1), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: EmberColors.textMuted)),
+                    child: Text(name, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: EmberColors.textMuted)),
                   ),
                 ),
             ],
@@ -326,7 +327,7 @@ class _DayCell extends StatelessWidget {
                 ? Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.ac_unit_rounded, size: 12, color: text, semanticLabel: 'Streak protected'),
+                      Icon(Icons.ac_unit_rounded, size: 12, color: text, semanticLabel: strings.streakProtected),
                       Text('${day.day}', style: TextStyle(color: text, fontSize: 11)),
                     ],
                   )
@@ -353,7 +354,7 @@ class _ChartCard extends StatelessWidget {
   final Color color;
   final ValueChanged<_Range> onRange;
 
-  static String _days(int n) => n == 1 ? '1 day' : '$n days';
+  static String _days(int n) => n == 1 ? strings.dayLabel : strings.daysValue(n);
 
   @override
   Widget build(BuildContext context) {
@@ -368,7 +369,7 @@ class _ChartCard extends StatelessWidget {
     final String? axisMid;
     var every = 1;
 
-    String percent(double v) => v >= 0.999 ? 'Done' : '${(v * 100).round()}%';
+    String percent(double v) => v >= 0.999 ? strings.done : '${(v * 100).round()}%';
 
     switch (range) {
       case _Range.week:
@@ -390,8 +391,8 @@ class _ChartCard extends StatelessWidget {
             : const <String>[];
         final done = values.where((v) => v >= 0.999).length;
         final average = (values.fold<double>(0, (a, b) => a + b) / n * 100).round();
-        summary = '${_days(done)} done out of $n · average $average%';
-        title = 'Progress per day';
+        summary = strings.chartSummary(_days(done), n, average);
+        title = strings.progressPerDay;
         maxValue = 1;
         axisTop = '100%';
         axisMid = '50%';
@@ -409,8 +410,8 @@ class _ChartCard extends StatelessWidget {
         axisTop = '$nice';
         axisMid = '${nice ~/ 2}';
         final total = counts.fold<int>(0, (a, b) => a + b);
-        summary = '${_days(total)} done in the last 12 months';
-        title = 'Days done per month';
+        summary = strings.yearSummary(_days(total));
+        title = strings.daysDonePerMonth;
     }
     return Container(
       padding: const EdgeInsets.all(14),
@@ -427,10 +428,10 @@ class _ChartCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           SegmentedButton<_Range>(
-            segments: const [
-              ButtonSegment(value: _Range.week, label: Text('Week')),
-              ButtonSegment(value: _Range.month, label: Text('Month')),
-              ButtonSegment(value: _Range.year, label: Text('Year')),
+            segments: [
+              ButtonSegment(value: _Range.week, label: Text(strings.weekLabel)),
+              ButtonSegment(value: _Range.month, label: Text(strings.monthLabel)),
+              ButtonSegment(value: _Range.year, label: Text(strings.yearLabel)),
             ],
             selected: {range},
             showSelectedIcon: false,
@@ -452,7 +453,7 @@ class _ChartCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Touch or drag across the bars for details.',
+            strings.chartInteractionHint,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(color: EmberColors.textMuted),
           ),
         ],

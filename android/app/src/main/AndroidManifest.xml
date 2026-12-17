@@ -32,43 +32,43 @@
             </intent-filter>
         </receiver>
         <receiver android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" android:exported="false" />
-        <receiver android:name=".EmberWidgetProvider" android:exported="true" android:label="Ember: today">
+        <receiver android:name=".EmberWidgetProvider" android:exported="true" android:label="@string/ember_label_today">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/ember_widget_info" />
         </receiver>
-        <receiver android:name=".EmberStreakWidget" android:exported="true" android:label="Ember: streak">
+        <receiver android:name=".EmberStreakWidget" android:exported="true" android:label="@string/ember_label_streak">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/ember_streak_info" />
         </receiver>
-        <receiver android:name=".EmberRingWidget" android:exported="true" android:label="Ember: ring">
+        <receiver android:name=".EmberRingWidget" android:exported="true" android:label="@string/ember_label_ring">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/ember_ring_info" />
         </receiver>
-        <receiver android:name=".EmberWeekWidget" android:exported="true" android:label="Ember: week">
+        <receiver android:name=".EmberWeekWidget" android:exported="true" android:label="@string/ember_label_week">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/ember_week_info" />
         </receiver>
-        <receiver android:name=".EmberTrendWidget" android:exported="true" android:label="Ember: trend">
+        <receiver android:name=".EmberTrendWidget" android:exported="true" android:label="@string/ember_label_trend">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/ember_trend_info" />
         </receiver>
-        <receiver android:name=".EmberMonthWidget" android:exported="true" android:label="Ember: month">
+        <receiver android:name=".EmberMonthWidget" android:exported="true" android:label="@string/ember_label_month">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/ember_month_info" />
         </receiver>
-        <receiver android:name=".EmberGridWidget" android:exported="true" android:label="Ember: habits">
+        <receiver android:name=".EmberGridWidget" android:exported="true" android:label="@string/ember_label_habits">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

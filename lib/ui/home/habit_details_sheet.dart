@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../l10n/strings.dart';
 import '../../core/habit_icons.dart';
 import '../../core/streak.dart';
 import '../../data/providers.dart';
@@ -58,9 +59,9 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
               spacing: 18,
               runSpacing: 10,
               children: [
-                _Stat(label: 'Current', value: view.stats.currentStreak.longLabel),
-                _Stat(label: 'Best', value: view.stats.bestStreak.longLabel),
-                _Stat(label: 'Completion', value: '${(view.stats.completionRate * 100).round()}%'),
+                _Stat(label: strings.current, value: view.stats.currentStreak.longLabel),
+                _Stat(label: strings.best, value: view.stats.bestStreak.longLabel),
+                _Stat(label: strings.completion, value: '${(view.stats.completionRate * 100).round()}%'),
               ],
             ),
             const SizedBox(height: 12),
@@ -69,13 +70,13 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
                 key: const Key('open-link'),
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.open_in_new_rounded),
-                title: const Text('Open link'),
+                title: Text(strings.openLink),
                 subtitle: Text(habit.linkUrl, maxLines: 1, overflow: TextOverflow.ellipsis),
                 onTap: () async {
                   final opened = await linkOpener.open(habit.linkUrl);
                   if (!opened && sheetContext.mounted) {
                     ScaffoldMessenger.of(sheetContext).showSnackBar(
-                      const SnackBar(content: Text('Could not open that link.')),
+                      SnackBar(content: Text(strings.couldNotOpenThatLink)),
                     );
                   }
                 },
@@ -84,8 +85,8 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.timer_outlined),
-                title: const Text('Timer'),
-                subtitle: const Text('Time it live, with a notification'),
+                title: Text(strings.timer),
+                subtitle: Text(strings.timerHint),
                 onTap: () async {
                   Navigator.of(sheetContext).pop();
                   await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TimerScreen(habitId: habit.id)));
@@ -96,8 +97,8 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
                 key: const Key('log-amount'),
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.add_circle_outline_rounded),
-                title: const Text('Log an amount'),
-                subtitle: Text('Add any amount${habit.unitLabel.trim().isEmpty ? '' : ' of ${habit.unitLabel.trim()}'} for ${DateFormat('d MMM').format(day)}'),
+                title: Text(strings.logAnAmount),
+                subtitle: Text(strings.addAmountFor(habit.unitLabel.trim().isEmpty ? '' : ' (${habit.unitLabel.trim()})', DateFormat('d MMM').format(day))),
                 onTap: () async {
                   final amount = await showAmountDialog(sheetContext, habitName: habit.name, unit: habit.unitLabel.trim());
                   if (amount != null) await actions.setAmount(view, day, view.countToday + amount);
@@ -107,8 +108,8 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.insights_rounded),
-              title: const Text('Stats & history'),
-              subtitle: const Text('Calendar, streaks and charts'),
+              title: Text(strings.statsHistory),
+              subtitle: Text(strings.historyHint),
               onTap: () async {
                 Navigator.of(sheetContext).pop();
                 await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => HabitStatsScreen(habitId: habit.id)));
@@ -117,16 +118,16 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.note_alt_outlined),
-              title: const Text('Day note'),
-              subtitle: Text('Add a note for ${DateFormat('d MMM yyyy').format(day)}'),
+              title: Text(strings.dayNote),
+              subtitle: Text(strings.noteFor(DateFormat('d MMM yyyy').format(day))),
               onTap: () async {
                 final existing = await actions.loadNote(day);
                 if (!sheetContext.mounted) return;
                 final note = await showNoteDialog(
                   sheetContext,
-                  title: 'Daily note',
+                  title: strings.dailyNote,
                   initialText: existing ?? '',
-                  hintText: 'How did this day go?',
+                  hintText: strings.howDidThisDayGo,
                   maxLength: 500,
                 );
                 if (note != null) await actions.saveNote(day, note);
@@ -136,7 +137,7 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.edit_outlined),
-              title: const Text('Edit habit'),
+              title: Text(strings.editHabit),
               onTap: () async {
                 Navigator.of(sheetContext).pop();
                 await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AddHabitScreen(habit: habit)));
@@ -145,8 +146,8 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(habit.pausedAt == null ? Icons.pause_circle_outline : Icons.play_circle_outline),
-              title: Text(habit.pausedAt == null ? 'Pause' : 'Resume'),
-              subtitle: const Text('Temporarily exclude it from your daily list'),
+              title: Text(habit.pausedAt == null ? strings.pause : strings.resume),
+              subtitle: Text(strings.pauseHint),
               onTap: () async {
                 if (habit.pausedAt == null) {
                   await actions.pause(habit.id);
@@ -159,8 +160,8 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.inventory_2_outlined),
-              title: const Text('Archive'),
-              subtitle: const Text('Hide it but keep its history'),
+              title: Text(strings.archive),
+              subtitle: Text(strings.archiveHint),
               onTap: () async {
                 await actions.archive(habit.id);
                 if (sheetContext.mounted) Navigator.of(sheetContext).pop();
@@ -169,17 +170,17 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.delete_outline_rounded),
-              title: const Text('Delete'),
-              subtitle: const Text('Remove it and its history permanently'),
+              title: Text(strings.delete),
+              subtitle: Text(strings.deleteHint),
               onTap: () async {
                 final confirmed = await showDialog<bool>(
                   context: sheetContext,
                   builder: (dialogContext) => AlertDialog(
-                    title: const Text('Delete habit?'),
-                    content: Text('"${habit.name}" and its whole history will be removed. This cannot be undone.'),
+                    title: Text(strings.deleteHabit),
+                    content: Text(strings.deleteWarning(habit.name)),
                     actions: [
-                      TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
-                      TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('Delete')),
+                      TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(strings.cancel)),
+                      TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(strings.delete)),
                     ],
                   ),
                 );

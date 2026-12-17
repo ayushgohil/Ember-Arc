@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/strings.dart';
 import '../../core/day.dart';
 import '../../core/goals.dart';
 import '../../core/timer.dart';
@@ -119,24 +120,24 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                         const SizedBox(height: 4),
                         if (plan.isSplit && !reached && !limit)
                           Text(
-                            'Session $session of ${plan.count}',
+                            strings.sessionOf(session, plan.count),
                             key: const Key('timer-session'),
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         Text(
                           limit
-                              ? (reached ? 'Over the limit by ${formatClock(over)}' : '${formatClock(target - total)} left of ${formatClock(target)}')
+                              ? (reached ? strings.overLimit(formatClock(over)) : strings.timeRemaining(formatClock(target - total), formatClock(target)))
                               : reached
-                              ? (over > 0 ? 'Goal reached · +${formatClock(over)} over' : 'Goal reached')
+                              ? (over > 0 ? strings.overGoal(formatClock(over)) : strings.goalReached)
                               : (plan.isSplit
-                                  ? '${formatClock(plan.secondsIntoSession(total))} of ${formatClock(plan.lengthOf(session))}'
-                                  : 'Goal ${formatClock(target)}'),
+                                  ? strings.sessionProgress(formatClock(plan.secondsIntoSession(total)), formatClock(plan.lengthOf(session)))
+                                  : strings.goalTime(formatClock(target))),
                           key: const Key('timer-goal'),
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: EmberColors.textMuted),
                         ),
                         if (logged > 0)
                           Text(
-                            '${formatClock(logged)} already logged',
+                            strings.timeLoggedAlready(formatClock(logged)),
                             key: const Key('timer-logged'),
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: EmberColors.textMuted),
                           ),
@@ -151,7 +152,7 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                 child: FilledButton(
                   key: const Key('timer-toggle'),
                   onPressed: () => state.isRunning ? actions.pauseTimer(habit.id) : actions.startTimer(habit.id),
-                  child: Text(state.isRunning ? 'Pause' : (row == null ? 'Start' : 'Resume')),
+                  child: Text(state.isRunning ? strings.pause : (row == null ? strings.start : strings.resume)),
                 ),
               ),
               if (row != null) ...[
@@ -169,11 +170,11 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                         final ok = await showDialog<bool>(
                           context: context,
                           builder: (dialogContext) => AlertDialog(
-                            title: const Text('Save a very long session?'),
-                            content: Text('This timer has run for ${formatClock(elapsed)}. Save all of it?'),
+                            title: Text(strings.saveAVeryLongSession),
+                            content: Text(strings.longSessionMessage(formatClock(elapsed))),
                             actions: [
-                              TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
-                              FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('Save')),
+                              TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(strings.cancel)),
+                              FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(strings.save)),
                             ],
                           ),
                         );
@@ -181,11 +182,11 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                       }
                       final seconds = await actions.finishTimer(habit.id);
                       messenger.showSnackBar(SnackBar(
-                        content: Text(seconds > 0 ? '${habit.name}: ${formatClock(seconds)} saved' : 'Nothing to save yet'),
+                        content: Text(seconds > 0 ? strings.timeSaved(habit.name, formatClock(seconds)) : strings.nothingToSaveYet),
                       ));
                       navigator.pop();
                     },
-                    child: const Text('Save time'),
+                    child: Text(strings.saveTime),
                   ),
                 ),
                 TextButton(
@@ -195,7 +196,7 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                     await actions.discardTimer(habit.id);
                     navigator.pop();
                   },
-                  child: const Text('Discard'),
+                  child: Text(strings.discard),
                 ),
               ],
             ],

@@ -2,6 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/day.dart';
+import 'l10n/language.dart';
+import 'l10n/strings.dart';
+import 'notifications/habit_notification_service.dart';
+import 'data/database.dart';
 import 'data/providers.dart';
 import 'data/reminder_data.dart';
 import 'core/streak.dart';
@@ -31,6 +35,13 @@ class _EmberAppState extends ConsumerState<EmberApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    useLanguage(ref.read(effectiveLanguageProvider));
+    ref.listenManual<AppLanguage>(effectiveLanguageProvider, (_, next) {
+      useLanguage(next);
+      _repaintEverything();
+      _onTodayChanged(ref.read(liveTodayViewsProvider));
+      _translateTimers();
+    });
     LauncherShortcuts.instance.initialize(_onShortcut);
     _syncHealth();
     HomeScreenWidget.instance.registerTaps();
@@ -40,6 +51,24 @@ class _EmberAppState extends ConsumerState<EmberApp>
       (_, next) => _onTodayChanged(next),
       fireImmediately: true,
     );
+  }
+
+  @override
+  void didChangeLocales(List<Locale>? locales) {
+    ref.read(systemLanguageProvider.notifier).state =
+        deviceLanguage(locales ?? WidgetsBinding.instance.platformDispatcher.locales);
+  }
+
+  Future<void> _translateTimers() async {
+    final db = ref.read(databaseProvider);
+    final active = ref.read(habitsProvider).valueOrNull ?? const <Habit>[];
+    for (final timer in await db.select(db.activeTimers).get()) {
+      final habit = active.where((h) => h.id == timer.habitId).firstOrNull;
+      if (habit == null || !mounted) continue;
+      await HabitNotificationService.instance.showTimer(
+        habit, AppDatabase.stateOf(timer), alerts: await db.timerAlerts(habit.id, DateTime.now()),
+      );
+    }
   }
 
   @override
@@ -79,7 +108,7 @@ class _EmberAppState extends ConsumerState<EmberApp>
     }
     if (view.isDone) return;
     ref.read(habitActionsProvider).tap(view, currentDay());
-    _messengerKey.currentState?.showSnackBar(SnackBar(content: Text('Logged ${view.habit.name}')));
+    _messengerKey.currentState?.showSnackBar(SnackBar(content: Text(strings.loggedHabit(view.habit.name))));
   }
 
   /// Keeps the home-screen widget and launcher shortcuts in step with today.
@@ -152,7 +181,7 @@ class _EmberAppState extends ConsumerState<EmberApp>
     final now = DateTime.now();
     final progress = ReminderData.group(logs, now);
     final fingerprint = [
-      currentDayKey(now), dayStartOffsetMinutes,
+      strings.name, currentDayKey(now), dayStartOffsetMinutes,
       for (final p in protections) '${p.habitId}:${p.startsOn}:${p.endsOn}',
       for (final h in habits)
         if (h.reminderEnabled) ...[
@@ -174,6 +203,9 @@ class _EmberAppState extends ConsumerState<EmberApp>
       navigatorKey: _navigatorKey,
       scaffoldMessengerKey: _messengerKey,
       title: 'Ember',
+      locale: Locale(ref.watch(effectiveLanguageProvider).name),
+      supportedLocales: supportedLocales,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       debugShowCheckedModeBanner: false,
       theme: emberTheme(palette),
       builder: (context, child) => LockGate(child: child ?? const SizedBox.shrink()),

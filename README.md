@@ -34,6 +34,10 @@ Screenshots go here once they are added to docs/screenshots/, for example:
 
 ## Features
 
+**Languages**
+
+Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) under **Look and day → Language**. Ember follows your phone by default and falls back to English. Your saved habit names, notes, units and categories stay as you entered them.
+
 **Tracking**
 - Tap a ring to log a habit or long-press for details, editing, pausing, archiving and deleting
 - Give habits a category in Basics, group their rings, or filter by category and status. The progress bar always covers the full day.
@@ -128,7 +132,7 @@ Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security pr
 
 - Release polish, store listings and screenshots
 - Optional backup to your own Google Drive
-- Translations
+- More languages
 - A Wear OS companion
 
 Not planned: Screen Time tracking (Android only allows it with a special usage-access permission), accounts and cloud sync.

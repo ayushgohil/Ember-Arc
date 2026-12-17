@@ -2,6 +2,7 @@
 /// Dart so it can be tested; reading Health Connect itself is in lib/health.
 library;
 
+import '../l10n/strings.dart';
 import 'day.dart';
 import 'streak.dart';
 
@@ -16,10 +17,10 @@ enum HealthMetric {
       index >= 0 && index < values.length ? values[index] : HealthMetric.none;
 
   String get label => switch (this) {
-        HealthMetric.none => 'Manual',
-        HealthMetric.steps => 'Steps',
-        HealthMetric.exercise => 'Workout time',
-        HealthMetric.sleep => 'Sleep',
+        HealthMetric.none => strings.manual,
+        HealthMetric.steps => strings.steps,
+        HealthMetric.exercise => strings.workoutTime,
+        HealthMetric.sleep => strings.sleep,
       };
 
   /// Steps are counted; workout and sleep are durations.
@@ -29,12 +30,12 @@ enum HealthMetric {
   /// Wording for the goal field.
   String get goalLabel => switch (this) {
         HealthMetric.none => '',
-        HealthMetric.steps => 'Daily step goal',
-        HealthMetric.exercise => 'Daily workout goal',
-        HealthMetric.sleep => 'Nightly sleep goal',
+        HealthMetric.steps => strings.dailyStepGoal,
+        HealthMetric.exercise => strings.dailyWorkoutGoal,
+        HealthMetric.sleep => strings.nightlySleepGoal,
       };
 
-  String get goalUnit => this == HealthMetric.steps ? 'steps' : 'minutes';
+  String get goalUnit => this == HealthMetric.steps ? strings.stepsUnit : strings.minutes;
 }
 
 /// A stretch of time recorded by a health app (a workout, a sleep session).

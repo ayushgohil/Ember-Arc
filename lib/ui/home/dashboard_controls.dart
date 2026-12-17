@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/strings.dart';
 import '../../theme/ember_theme.dart';
 import 'dashboard.dart';
 import 'up_next_fold.dart';
@@ -68,7 +69,7 @@ class DashboardControls extends ConsumerWidget {
                           const SizedBox(width: 8),
                           Flexible(
                             child: Text(
-                              category == null ? 'All categories' : category.isEmpty ? 'Uncategorized' : category,
+                              category == null ? strings.allCategories : category.isEmpty ? strings.uncategorized : category,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -80,7 +81,7 @@ class DashboardControls extends ConsumerWidget {
                   ),
                   if (category != null)
                     IconButton(
-                      tooltip: 'Clear category filter',
+                      tooltip: strings.clearCategoryFilter,
                       icon: const Icon(Icons.close_rounded, size: 18),
                       onPressed: () => ref.read(dashboardFilterProvider.notifier).state =
                           DashboardFilter(status: filter.status),
@@ -91,7 +92,7 @@ class DashboardControls extends ConsumerWidget {
                         alignment: Alignment.centerRight,
                         child: FilterChip(
                           key: const Key('group-rings'),
-                          label: const Text('Group rings', overflow: TextOverflow.ellipsis),
+                          label: Text(strings.groupRings, overflow: TextOverflow.ellipsis),
                           selected: grouped,
                           onSelected: (value) => ref.read(groupRingsProvider.notifier).set(value),
                         ),
@@ -123,7 +124,7 @@ class DashboardControls extends ConsumerWidget {
             return ListTile(
               key: Key('category-option-$index'),
               leading: Icon(label == null ? Icons.grid_view_rounded : Icons.folder_outlined),
-              title: Text(label == null ? 'All categories' : label.isEmpty ? 'Uncategorized' : label),
+              title: Text(label == null ? strings.allCategories : label.isEmpty ? strings.uncategorized : label),
               selected: selected,
               trailing: selected ? const Icon(Icons.check_rounded) : null,
               onTap: () {
@@ -150,10 +151,10 @@ class NoMatchingHabits extends ConsumerWidget {
         children: [
           Icon(Icons.filter_alt_off_outlined, color: EmberColors.textMuted, size: 32),
           const SizedBox(height: 12),
-          Text('No habits match these filters', style: Theme.of(context).textTheme.titleMedium),
+          Text(strings.noHabitsMatchTheseFilters, style: Theme.of(context).textTheme.titleMedium),
           TextButton(
             onPressed: () => ref.read(dashboardFilterProvider.notifier).state = const DashboardFilter(),
-            child: const Text('Clear filters'),
+            child: Text(strings.clearFilters),
           ),
         ],
       ),

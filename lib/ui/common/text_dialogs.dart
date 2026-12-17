@@ -1,3 +1,4 @@
+import '../../l10n/strings.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Both dialogs own their TextEditingController in their State.
@@ -70,11 +71,11 @@ class _NoteDialogState extends State<_NoteDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(strings.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: const Text('Save'),
+          child: Text(strings.save),
         ),
       ],
     );
@@ -121,25 +122,25 @@ class _LogTimeDialogState extends State<_LogTimeDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('Log time · ${widget.habitName}'),
+      title: Text(strings.logTimeFor(widget.habitName)),
       content: TextField(
         controller: _controller,
         autofocus: true,
         keyboardType: TextInputType.number,
-        decoration: const InputDecoration(
-          labelText: 'Minutes completed',
-          suffixText: 'min',
+        decoration: InputDecoration(
+          labelText: strings.minutesCompleted,
+          suffixText: strings.min,
         ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(strings.cancel),
         ),
         if (widget.canClear)
           TextButton(
             onPressed: () => Navigator.of(context).pop(clearLoggedTime),
-            child: const Text('Clear logged time'),
+            child: Text(strings.clearLoggedTime),
           ),
         FilledButton(
           onPressed: () {
@@ -148,7 +149,7 @@ class _LogTimeDialogState extends State<_LogTimeDialog> {
             final typed = int.tryParse(_controller.text);
             Navigator.of(context).pop(typed != null && typed > 0 ? typed : null);
           },
-          child: const Text('Save'),
+          child: Text(strings.save),
         ),
       ],
     );
@@ -197,18 +198,18 @@ class _AmountDialogState extends State<_AmountDialog> {
         autofocus: true,
         keyboardType: TextInputType.number,
         decoration: InputDecoration(
-          labelText: 'Amount to add',
+          labelText: strings.amountToAdd,
           suffixText: widget.unit.isEmpty ? null : widget.unit,
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(strings.cancel)),
         FilledButton(
           onPressed: () {
             final typed = int.tryParse(_controller.text.trim());
             Navigator.of(context).pop(typed != null && typed > 0 ? typed : null);
           },
-          child: const Text('Add'),
+          child: Text(strings.add),
         ),
       ],
     );

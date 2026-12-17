@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/strings.dart';
 import '../../core/timer.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
@@ -36,8 +37,8 @@ class RunningTimersBanner extends ConsumerWidget {
               title: Text(habit.name),
               subtitle: Text(
                 state.isRunning
-                    ? 'Timer running'
-                    : 'Paused at ${formatClock(state.elapsedSeconds(DateTime.now()))}',
+                    ? strings.timerRunning
+                    : strings.pausedAt(formatClock(state.elapsedSeconds(DateTime.now()))),
               ),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => Navigator.of(context).push(

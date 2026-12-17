@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/strings.dart';
 import '../../core/habit_icons.dart';
 import '../../theme/ember_theme.dart';
 
@@ -34,9 +35,9 @@ class _IconPickerState extends State<IconPicker> {
       children: [
         TextField(
           key: const Key('icon-search'),
-          decoration: const InputDecoration(
-            hintText: 'Search icons (run, book, money...)',
-            prefixIcon: Icon(Icons.search_rounded),
+          decoration: InputDecoration(
+            hintText: strings.iconSearchHint,
+            prefixIcon: const Icon(Icons.search_rounded),
             isDense: true,
           ),
           onChanged: (v) => setState(() => _query = v),
@@ -45,7 +46,7 @@ class _IconPickerState extends State<IconPicker> {
         if (found.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text('No icon matches that.', style: TextStyle(color: EmberColors.textMuted)),
+            child: Text(strings.noIconMatchesThat, style: TextStyle(color: EmberColors.textMuted)),
           )
         else
           Wrap(
@@ -54,7 +55,7 @@ class _IconPickerState extends State<IconPicker> {
             children: [
               for (final entry in shown)
                 Tooltip(
-                  message: entry.words.split(' ').first,
+                  message: entry.label,
                   child: InkWell(
                     key: Key('icon-${entry.key}'),
                     customBorder: const CircleBorder(),
@@ -71,7 +72,7 @@ class _IconPickerState extends State<IconPicker> {
           TextButton(
             key: const Key('icon-show-all'),
             onPressed: () => setState(() => _showAll = !_showAll),
-            child: Text(_showAll ? 'Show fewer icons' : 'Show all ${found.length} icons'),
+            child: Text(_showAll ? strings.showFewerIcons : strings.allIcons(found.length)),
           ),
       ],
     );

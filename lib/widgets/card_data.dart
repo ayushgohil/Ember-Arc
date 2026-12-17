@@ -2,6 +2,7 @@
 /// from its history. Pure data, so it can be tested without drawing anything.
 library;
 
+import '../l10n/strings.dart';
 import '../core/day.dart';
 import '../core/streak.dart';
 import '../core/timer.dart';
@@ -13,7 +14,7 @@ enum CardKind { streak, ring, week, trend, month, grid }
 /// One day in the month calendar.
 enum DotState { done, missed, today, upcoming, off }
 
-const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+List<String> get _months => [strings.jan, strings.feb, strings.mar, strings.apr, strings.may, strings.jun, strings.jul, strings.aug, strings.sep, strings.oct, strings.nov, strings.dec];
 
 /// Days shown on the trend chart.
 const trendDays = 30;
@@ -125,9 +126,9 @@ CardHabit buildCardHabit(HabitView view, HabitHistory history, DateTime today) {
   final timed = habit.taskType == HabitTaskType.timed.index;
   final String countText;
   if (habit.limitMode) {
-    countText = '${formatClock(view.countToday)} used';
+    countText = strings.timeUsed(formatClock(view.countToday));
   } else if (timed) {
-    countText = '${view.countToday ~/ 60}/${view.target ~/ 60} min';
+    countText = strings.minutesProgress(view.countToday ~/ 60, view.target ~/ 60);
   } else if (view.target > 1) {
     final unit = habit.unitLabel.trim();
     countText = unit.isEmpty ? '${view.countToday}/${view.target}' : '${view.countToday}/${view.target} $unit';
@@ -145,11 +146,11 @@ CardHabit buildCardHabit(HabitView view, HabitHistory history, DateTime today) {
     tappable: !timed && habit.healthMetric == 0,
     streakLength: view.streak.length,
     streakNoun: switch (view.streak.unit) {
-      StreakUnit.days => 'day',
-      StreakUnit.weeks => 'week',
-      StreakUnit.fortnights => 'fortnight',
-      StreakUnit.months => 'month',
-      StreakUnit.years => 'year',
+      StreakUnit.days => strings.day,
+      StreakUnit.weeks => strings.week,
+      StreakUnit.fortnights => strings.fortnight,
+      StreakUnit.months => strings.month,
+      StreakUnit.years => strings.year,
     },
     countText: countText,
     week: week,

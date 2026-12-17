@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/strings.dart';
 import '../../core/habit_icons.dart';
 import '../../core/insights.dart';
 import '../../core/streak.dart';
@@ -26,7 +27,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   late int? _habitId = widget.habitId;
   late String? _category = widget.category;
 
-  String _categoryName(String label) => label.isEmpty ? 'Uncategorized' : label;
+  String _categoryName(String label) => label.isEmpty ? strings.uncategorized : label;
 
   void _select({int? habitId, String? category}) {
     setState(() {
@@ -65,12 +66,12 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.only(bottom: 16),
             children: [
-              option('All habits', Icons.grid_view_rounded),
+              option(strings.allHabits, Icons.grid_view_rounded),
               if (data.categories.isNotEmpty) ...[
-                const _SectionTitle('Categories'),
+                _SectionTitle(strings.categories),
                 for (final c in categories) option(_categoryName(c), Icons.folder_outlined, category: c),
               ],
-              const _SectionTitle('Habits'),
+              _SectionTitle(strings.habits),
               for (final h in data.available) option(h.name, habitIconFor(h.iconKey), id: h.id),
             ],
           ),
@@ -84,27 +85,21 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     final data = ref.watch(insightsProvider(widget.through));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Insights'),
+        title: Text(strings.insights),
         actions: [
           IconButton(
-            tooltip: 'How insights work',
+            tooltip: strings.howInsightsWork,
             icon: const Icon(Icons.info_outline_rounded),
             onPressed: () => showDialog<void>(
               context: context,
               builder: (dialog) => AlertDialog(
                 scrollable: true,
-                title: const Text('How insights work'),
-                content: const Text(
-                  'A habit can meet its daily goal once per day. Partial logs add colour to the heatmap. '
-                  'Staying within a limit counts, including days with no time used. '
-                  'The brightest shade marks the most progress in the selected view.\n\n'
-                  'Each day uses the goal and schedule in effect then. For flexible schedules, '
-                  'each day you log counts toward activity. Weekly and monthly streaks still use their own quotas.\n\n'
-                  'The view excludes paused and archived habits. Ended habits count through their final day. '
-                  'A dash means there were no eligible goals for that period.',
+                title: Text(strings.howInsightsWork),
+                content: Text(
+                  strings.insightsHelp,
                 ),
                 actions: [
-                  TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('Close')),
+                  TextButton(onPressed: () => Navigator.pop(dialog), child: Text(strings.close)),
                 ],
               ),
             ),
@@ -114,7 +109,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
       body: SafeArea(
         child: data.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, __) => const Center(child: Text('Could not load habit history.')),
+          error: (_, __) => Center(child: Text(strings.couldNotLoadHabitHistory)),
           data: _content,
         ),
       ),
@@ -123,16 +118,16 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
   Widget _content(InsightData data) {
     if (data.available.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(28),
-          child: Text('No habits in this period. Insights appear once a habit starts.', textAlign: TextAlign.center),
+          padding: const EdgeInsets.all(28),
+          child: Text(strings.emptyInsights, textAlign: TextAlign.center),
         ),
       );
     }
     final habits = data.select(habitId: _habitId, category: _category);
     final single = _habitId == null ? null : habits.firstOrNull;
-    final title = single?.name ?? (_category == null ? 'All habits' : _categoryName(_category!));
+    final title = single?.name ?? (_category == null ? strings.allHabits : _categoryName(_category!));
     final report = data.reportFor(habits);
     return Align(
       alignment: Alignment.topCenter,
@@ -146,12 +141,12 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               leading: Icon(single == null ? Icons.filter_list_rounded : habitIconFor(single.iconKey),
                   color: EmberColors.glow),
               title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
-              subtitle: Text('Through ${DateFormat.yMMMd().format(widget.through)}'),
+              subtitle: Text(strings.through(DateFormat.yMMMd().format(widget.through))),
               trailing: const Icon(Icons.expand_more_rounded),
               onTap: () => _choose(data),
             ),
             if (habits.isEmpty)
-              TextButton(onPressed: () => _select(), child: const Text('Show all habits'))
+              TextButton(onPressed: () => _select(), child: Text(strings.showAllHabits))
             else
               Expanded(
                 child: ListView(
@@ -242,14 +237,14 @@ class _WeekComparison extends StatelessWidget {
     }
 
     final summary = change == null
-        ? current.hasGoals ? 'No earlier goals to compare' : 'No goals in the last 7 days'
+        ? current.hasGoals ? strings.noEarlierGoalsToCompare : strings.noGoalsInTheLastDays
         : change == 0
-            ? 'Same number of goals met'
-            : '${change.abs()} ${change > 0 ? 'more' : 'fewer'} ${change.abs() == 1 ? 'goal' : 'goals'} met';
+            ? strings.sameNumberOfGoalsMet
+            : strings.goalChange(change);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Weekly comparison', style: text.titleMedium),
+        Text(strings.weeklyComparison, style: text.titleMedium),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -262,13 +257,13 @@ class _WeekComparison extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        row('Last 7 vs prior 7', dates, heading: true),
+        row(strings.weekComparison, dates, heading: true),
         Divider(color: EmberColors.track, height: 8),
-        row('Goals met', (w) => '${w.met}'),
-        if (single?.limitMode != true) row('Partial goals', (w) => '${w.partial}'),
-        row('Days with progress', (w) => '${w.activeDays}'),
+        row(strings.goalsMet, (w) => '${w.met}'),
+        if (single?.limitMode != true) row(strings.partialGoals, (w) => '${w.partial}'),
+        row(strings.daysWithProgress, (w) => '${w.activeDays}'),
         if (single != null)
-          row(timed ? 'Time logged' : unit.isEmpty ? 'Total logged' : 'Total ($unit)', (w) {
+          row(timed ? strings.timeLogged : unit.isEmpty ? strings.totalLogged : strings.totalWithUnit(unit), (w) {
             final amount = w.amountFor(single.id);
             return timed ? formatClock(amount) : '$amount';
           }),
@@ -289,8 +284,8 @@ class _HabitBreakdown extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('By habit', style: text.titleMedium),
-        Text('Days meeting the goal · Previous 7 → Latest 7', style: text.bodySmall?.copyWith(color: EmberColors.textMuted)),
+        Text(strings.byHabit, style: text.titleMedium),
+        Text(strings.goalComparison, style: text.bodySmall?.copyWith(color: EmberColors.textMuted)),
         const SizedBox(height: 8),
         for (final h in habits)
           ListTile(
@@ -322,7 +317,7 @@ class _DailyBreakdown extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Last 7 days', style: Theme.of(context).textTheme.titleMedium),
+          Text(strings.lastDays, style: Theme.of(context).textTheme.titleMedium),
           for (final day in week.days.reversed)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),

@@ -2,6 +2,8 @@
 /// Android code so it can be tested.
 library;
 
+import '../l10n/strings.dart';
+
 class WidgetHabit {
   const WidgetHabit({
     required this.name,
@@ -52,7 +54,7 @@ class WidgetSummary {
 /// the last row says how many are not shown.
 WidgetSummary buildWidgetSummary(List<WidgetHabit> habits, {int maxRows = 6}) {
   if (habits.isEmpty) {
-    return const WidgetSummary(summary: 'No habits today', rows: []);
+    return WidgetSummary(summary: strings.noHabitsToday, rows: const []);
   }
   final done = habits.where((h) => h.done).length;
   final ordered = [
@@ -64,15 +66,15 @@ WidgetSummary buildWidgetSummary(List<WidgetHabit> habits, {int maxRows = 6}) {
     for (final h in ordered.take(visible)) WidgetRow(_rowText(h), done: h.done, id: h.id, tappable: h.tappable && !h.done),
   ];
   if (ordered.length > visible) {
-    rows.add(WidgetRow('+${ordered.length - visible} more', done: false));
+    rows.add(WidgetRow(strings.moreHabits(ordered.length - visible), done: false));
   }
-  return WidgetSummary(summary: '$done of ${habits.length} done', rows: rows);
+  return WidgetSummary(summary: strings.widgetSummary(done, habits.length), rows: rows);
 }
 
 String _rowText(WidgetHabit h) {
   if (h.done) return '✓ ${h.name}';
   if (h.timed && h.count > 0) {
-    return '○ ${h.name}  ${h.count ~/ 60}/${h.target ~/ 60} min';
+    return strings.widgetMinutes(h.name, h.count ~/ 60, h.target ~/ 60);
   }
   if (!h.timed && h.target > 1 && h.count > 0) {
     return h.unit.isEmpty ? '○ ${h.name}  ${h.count}/${h.target}' : '○ ${h.name}  ${h.count}/${h.target} ${h.unit}';

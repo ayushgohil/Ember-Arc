@@ -74,7 +74,7 @@ The native side lives in `android/`: the home-screen widgets, the Quick Settings
 
 ## Translations
 
-All text is currently English and written directly in the code. Proper translation support is planned. If you would like to help with that, open an issue and we will plan it together.
+Add interface text to `lib/l10n/strings.dart` in English, Hindi and Gujarati. Keep whole sentences together so translators can change word order. Keep stored values, export keys, automation actions and user content independent of the display language. Add Android widget strings to all three `ember_widget_strings.xml` files. Switch languages under **Look and day** and check wrapping on a narrow screen.
 
 ## License of your contribution
 

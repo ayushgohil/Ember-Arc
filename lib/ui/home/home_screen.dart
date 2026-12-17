@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../l10n/strings.dart';
 import '../../core/day.dart';
 import '../../core/habit_icons.dart';
 import '../../core/habit_order.dart';
@@ -43,7 +44,7 @@ class HomeScreen extends ConsumerWidget {
       initialDate: selected,
       firstDate: DateTime(now.year - 10),
       lastDate: now,
-      helpText: 'Choose a day to review or log',
+      helpText: strings.reviewDayHint,
     );
     if (picked != null) ref.read(todayProvider.notifier).state = startOfDay(picked);
   }
@@ -56,7 +57,7 @@ class HomeScreen extends ConsumerWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(changed > 0 ? 'Updated from Health Connect' : 'Nothing new in Health Connect')),
+        SnackBar(content: Text(changed > 0 ? strings.updatedFromHealthConnect : strings.nothingNewInHealthConnect)),
       );
       return;
     }
@@ -67,10 +68,10 @@ class HomeScreen extends ConsumerWidget {
       final step = view.habit.stepSize;
       final unit = view.habit.unitLabel.trim();
       message = view.isDone
-          ? '${view.habit.name} marked incomplete'
+          ? strings.markedIncomplete(view.habit.name)
           : step > 1 || unit.isNotEmpty
               ? '${view.habit.name}: +$step${unit.isEmpty ? '' : ' $unit'}'
-              : '${view.habit.name} logged';
+              : strings.habitLogged(view.habit.name);
     } else {
       final minutes = await showLogTimeDialog(
         context,
@@ -80,10 +81,10 @@ class HomeScreen extends ConsumerWidget {
       if (minutes == null || !context.mounted) return;
       if (minutes == clearLoggedTime) {
         await actions.setTimedProgress(view, day, 0);
-        message = '${view.habit.name} time cleared';
+        message = strings.timeCleared(view.habit.name);
       } else {
         await actions.setTimedProgress(view, day, previousAmount + minutes * 60);
-        message = '${view.habit.name}: $minutes min logged';
+        message = strings.minutesLogged(view.habit.name, minutes);
       }
     }
     if (!context.mounted) return;
@@ -91,7 +92,7 @@ class HomeScreen extends ConsumerWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        action: SnackBarAction(label: 'Undo', onPressed: () => actions.setAmount(view, day, previousAmount)),
+        action: SnackBarAction(label: strings.undo, onPressed: () => actions.setAmount(view, day, previousAmount)),
       ),
     );
     HapticFeedback.selectionClick();
@@ -103,9 +104,9 @@ class HomeScreen extends ConsumerWidget {
     if (!context.mounted) return;
     final note = await showNoteDialog(
       context,
-      title: 'Note · ${DateFormat('d MMM yyyy').format(day)}',
+      title: strings.datedNote(DateFormat('d MMM yyyy').format(day)),
       initialText: existing ?? '',
-      hintText: 'What happened today?',
+      hintText: strings.whatHappenedToday,
     );
     if (note != null) await actions.saveNote(day, note);
   }
@@ -156,8 +157,8 @@ class HomeScreen extends ConsumerWidget {
               SliverToBoxAdapter(
                 child: ListTile(
                   leading: Icon(Icons.beach_access_rounded, color: EmberColors.glow),
-                  title: const Text('Vacation active'),
-                  subtitle: Text('Through ${DateFormat.yMMMd().format(DateTime.parse(activeVacation.endsOn))}'),
+                  title: Text(strings.vacationActive),
+                  subtitle: Text(strings.through(DateFormat.yMMMd().format(DateTime.parse(activeVacation.endsOn)))),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                     builder: (_) => const MilestonesScreen(initialTab: 2),
@@ -212,7 +213,7 @@ class HomeScreen extends ConsumerWidget {
                 ];
               },
               loading: () => const [SliverFillRemaining(hasScrollBody: false, child: Center(child: CircularProgressIndicator()))],
-              error: (error, _) => [SliverFillRemaining(hasScrollBody: false, child: Center(child: Text('Something went wrong: $error')))],
+              error: (error, _) => [SliverFillRemaining(hasScrollBody: false, child: Center(child: Text(strings.errorMessage(error))))],
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 96)),
           ],
@@ -325,30 +326,30 @@ class _Header extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Milestones',
+                tooltip: strings.milestones,
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => const MilestonesScreen(),
                 )),
                 icon: Icon(Icons.emoji_events_outlined, color: EmberColors.glow),
               ),
               IconButton(
-                tooltip: 'Daily note',
+                tooltip: strings.dailyNote,
                 onPressed: onNote,
                 icon: const Icon(Icons.note_alt_outlined),
               ),
               IconButton(
-                tooltip: 'Habit library',
+                tooltip: strings.habitLibrary,
                 onPressed: onLibrary,
                 icon: const Icon(Icons.inventory_2_outlined),
               ),
               IconButton(
                 key: const Key('appearance-button'),
-                tooltip: 'Look and day',
+                tooltip: strings.lookAndDay,
                 onPressed: () => showAppearanceSheet(context),
                 icon: const Icon(Icons.palette_outlined),
               ),
               IconButton(
-                tooltip: 'Back up & restore',
+                tooltip: strings.backUpRestore,
                 onPressed: onBackup,
                 icon: const Icon(Icons.cloud_upload_outlined),
               ),
@@ -368,21 +369,21 @@ class _Header extends StatelessWidget {
                       children: [
                         Text(isToday ? DateFormat('EEEE').format(day) : DateFormat('EEEE, d MMM').format(day),
                             style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
-                        Text(isToday ? DateFormat('d MMMM').format(day) : 'Past day · edit your history',
+                        Text(isToday ? DateFormat('d MMMM').format(day) : strings.pastDayEditYourHistory,
                             style: textTheme.titleSmall?.copyWith(color: EmberColors.textMuted)),
                       ],
                     ),
                   ),
-                  if (!isToday) TextButton(onPressed: onToday, child: const Text('Today')),
+                  if (!isToday) TextButton(onPressed: onToday, child: Text(strings.today)),
                   IconButton(
                     key: const Key('home-insights'),
-                    tooltip: 'Insights',
+                    tooltip: strings.insights,
                     onPressed: onInsights,
                     icon: Icon(Icons.insights_rounded, color: EmberColors.glow),
                   ),
                   IconButton(
                     key: const Key('notes-button'),
-                    tooltip: 'All notes',
+                    tooltip: strings.allNotes,
                     onPressed: onNotes,
                     icon: Icon(Icons.sticky_note_2_outlined, color: EmberColors.textMuted),
                   ),
@@ -395,7 +396,7 @@ class _Header extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                Expanded(child: Text('$done of $total due habits done', style: textTheme.bodyMedium)),
+                Expanded(child: Text(strings.dueSummary(done, total), style: textTheme.bodyMedium)),
                 const SizedBox(width: 10),
                 Text('${(100 * done / total).round()}%',
                     style: textTheme.titleSmall?.copyWith(color: EmberColors.glow, fontWeight: FontWeight.w700)),
@@ -413,12 +414,12 @@ class _Header extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
                 color: EmberColors.ember,
                 backgroundColor: EmberColors.track,
-                semanticsLabel: 'Due habits completed',
+                semanticsLabel: strings.dueHabitsCompleted,
               ),
             ),
           ] else if (views?.isNotEmpty ?? false) ...[
             const SizedBox(height: 12),
-            Text('No habits due on this day', style: textTheme.bodyMedium?.copyWith(color: EmberColors.textMuted)),
+            Text(strings.noHabitsDueOnThisDay, style: textTheme.bodyMedium?.copyWith(color: EmberColors.textMuted)),
           ],
         ],
       ),
@@ -444,16 +445,16 @@ class _GoldState extends StatelessWidget {
                 gradient: const LinearGradient(colors: [Color(0xFF5A4218), Color(0xFF342716)]),
                 border: Border.all(color: const Color(0xFFFFD36A).withValues(alpha: .65)),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.workspace_premium_rounded, color: Color(0xFFFFD36A), size: 30),
-                  SizedBox(width: 12),
+                  const Icon(Icons.workspace_premium_rounded, color: Color(0xFFFFD36A), size: 30),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('All sparks lit', style: TextStyle(color: Color(0xFFFFD36A), fontWeight: FontWeight.w800, fontSize: 16)),
-                        Text('Every habit due on this day is complete.', style: TextStyle(color: Color(0xFFFFE9B0))),
+                        Text(strings.allSparksLit, style: const TextStyle(color: Color(0xFFFFD36A), fontWeight: FontWeight.w800, fontSize: 16)),
+                        Text(strings.allDueComplete, style: const TextStyle(color: Color(0xFFFFE9B0))),
                       ],
                     ),
                   ),
@@ -508,9 +509,9 @@ class _UpNextState extends ConsumerState<_UpNext> {
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
                 children: [
-                  Text('UP NEXT', style: Theme.of(context).textTheme.labelLarge?.copyWith(letterSpacing: 1.8, fontWeight: FontWeight.w800)),
+                  Text(strings.upNext, style: Theme.of(context).textTheme.labelLarge?.copyWith(letterSpacing: strings == AppLanguage.en ? 1.8 : 0, fontWeight: FontWeight.w800)),
                   const Spacer(),
-                  Text('$pending remaining', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: EmberColors.textMuted)),
+                  Text(strings.remaining(pending), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: EmberColors.textMuted)),
                   const SizedBox(width: 4),
                   AnimatedRotation(
                     turns: open ? 0.5 : 0,
@@ -590,14 +591,14 @@ class _UpNextState extends ConsumerState<_UpNext> {
                     child: Icon(done ? Icons.check_rounded : habitIconFor(view.habit.iconKey), size: 18, color: Color(view.habit.colorValue)),
                   ),
                   title: Text(view.habit.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  subtitle: Text(done ? 'Completed' : view.isProtected ? 'Streak protected'
-                      : due ? (view.progressText ?? 'Ready when you are') : view.schedule.describe(),
+                  subtitle: Text(done ? strings.completed : view.isProtected ? strings.streakProtected
+                      : due ? (view.progressText ?? strings.readyWhenYouAre) : view.schedule.describe(),
                       style: TextStyle(color: done ? EmberColors.glow : EmberColors.textMuted, fontSize: 12)),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        tooltip: done ? 'Undo completion' : 'Mark complete',
+                        tooltip: done ? strings.undoCompletion : strings.markComplete,
                         onPressed: due ? () => onTap(view) : null,
                         icon: Icon(done ? Icons.check_circle_rounded : Icons.circle_outlined,
                             color: done ? const Color(0xFFFFD36A) : EmberColors.textMuted),
@@ -660,19 +661,19 @@ class _EmptyState extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  Text(pastDay ? 'No habits on this day' : 'Light your first ember', style: textTheme.titleLarge),
+                  Text(pastDay ? strings.noHabitsOnThisDay : strings.lightYourFirstEmber, style: textTheme.titleLarge),
                   const SizedBox(height: 8),
                   Text(
                       pastDay
-                          ? 'Your habits start on a later day. Go back to today to log them.'
-                          : 'Add a habit and keep it burning every day.',
+                          ? strings.pastDayEmpty
+                          : strings.addFirstHabit,
                       textAlign: TextAlign.center,
                       style: textTheme.bodyMedium?.copyWith(color: EmberColors.textMuted)),
                   const SizedBox(height: 24),
                   if (pastDay)
-                    FilledButton(onPressed: onToday, child: const Text('Back to today'))
+                    FilledButton(onPressed: onToday, child: Text(strings.backToToday))
                   else
-                    FilledButton(onPressed: onAdd, child: const Text('Add a habit')),
+                    FilledButton(onPressed: onAdd, child: Text(strings.addAHabit)),
                 ],
               ),
             ),

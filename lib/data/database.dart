@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../l10n/strings.dart';
 import '../core/day.dart';
 import '../core/protected_days.dart';
 import '../core/timer.dart';
@@ -371,19 +372,19 @@ class AppDatabase extends _$AppDatabase {
   Future<void> scheduleVacation(DateTime first, DateTime last) => transaction(() async {
     final today = currentDayKey();
     if (dayKey(first).compareTo(today) < 0 || dayKey(first).compareTo(dayKey(last)) > 0) {
-      throw ArgumentError('Choose a current or future date range.');
+      throw ArgumentError(strings.futureRangeRequired);
     }
     final existing = await (select(dayProtections)
           ..where((p) => p.habitId.isNull() & p.endsOn.isBiggerOrEqualValue(today)))
         .get();
-    if (existing.isNotEmpty) throw StateError('A vacation is already planned.');
+    if (existing.isNotEmpty) throw StateError(strings.vacationAlreadyPlanned);
     await into(dayProtections).insert(
       DayProtectionsCompanion.insert(startsOn: dayKey(first), endsOn: dayKey(last)),
     );
   });
 
   Future<void> endVacation(DayProtection vacation) async {
-    if (vacation.habitId != null) throw ArgumentError('Expected a vacation.');
+    if (vacation.habitId != null) throw ArgumentError(strings.expectedAVacation);
     final day = currentDay();
     final key = dayKey(day);
     if (vacation.endsOn.compareTo(key) < 0) return;

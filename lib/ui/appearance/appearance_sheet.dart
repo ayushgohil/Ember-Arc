@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/providers.dart';
+import '../../l10n/language.dart';
+import '../../l10n/strings.dart';
 import '../../theme/ember_theme.dart';
 import '../../theme/theme_controller.dart';
 
@@ -57,29 +59,44 @@ class _AppearanceSheet extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Look and day', style: Theme.of(context).textTheme.titleLarge),
+            Text(strings.lookAndDay, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 16),
+            Text(strings.language, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 4),
-            Text('Pick a look. It applies right away.', style: TextStyle(color: EmberColors.textMuted)),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final choice in [null, ...AppLanguage.values])
+                  ChoiceChip(
+                    key: Key('language-${choice?.name ?? 'system'}'),
+                    label: Text(choice?.nativeName ?? strings.followPhone),
+                    selected: ref.watch(languageProvider) == choice,
+                    onSelected: (_) => ref.read(languageProvider.notifier).select(choice),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(strings.themeHint, style: TextStyle(color: EmberColors.textMuted)),
             SwitchListTile(
               key: const Key('auto-theme-switch'),
               contentPadding: EdgeInsets.zero,
-              title: const Text('Match my phone'),
+              title: Text(strings.matchMyPhone),
               subtitle: Text(
                 auto.enabled
-                    ? 'Uses your chosen dark look at night and your light look by day.'
-                    : 'Switch between a dark and a light look with the phone.',
+                    ? strings.automaticThemeInfo
+                    : strings.automaticThemeHint,
               ),
               value: auto.enabled,
               onChanged: (on) => ref.read(autoThemeProvider.notifier).setEnabled(on, current: active),
             ),
             const SizedBox(height: 8),
-            group(auto.enabled ? 'Dark look' : 'Dark', true),
-            group(auto.enabled ? 'Light look' : 'Light', false),
+            group(auto.enabled ? strings.darkLook : strings.dark, true),
+            group(auto.enabled ? strings.lightLook : strings.light, false),
             const SizedBox(height: 24),
-            Text('Day starts at', style: Theme.of(context).textTheme.titleMedium),
+            Text(strings.dayStartsAt, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-              'Stay up late? Until this time, what you log still counts for the day before.',
+              strings.dayStartInfo,
               style: TextStyle(color: EmberColors.textMuted),
             ),
             const SizedBox(height: 12),
@@ -90,7 +107,7 @@ class _AppearanceSheet extends ConsumerWidget {
                 for (final hour in const [0, 1, 2, 3, 4, 5, 6])
                   ChoiceChip(
                     key: Key('day-start-$hour'),
-                    label: Text(hour == 0 ? 'Midnight' : '$hour AM'),
+                    label: Text(hour == 0 ? strings.midnight : strings.morningTime(hour)),
                     selected: ref.watch(dayStartProvider) == hour * 60,
                     onSelected: (_) => ref.read(dayStartProvider.notifier).select(hour * 60),
                   ),
@@ -143,7 +160,7 @@ class _Swatch extends StatelessWidget {
               children: [
                 if (selected) Icon(Icons.check_rounded, size: 14, color: palette.accent),
                 Flexible(
-                  child: Text(palette.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: palette.text, fontSize: 12, fontWeight: FontWeight.w600)),
+                  child: Text(strings.paletteName(palette.id, palette.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: palette.text, fontSize: 12, fontWeight: FontWeight.w600)),
                 ),
               ],
             ),

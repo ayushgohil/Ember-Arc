@@ -1,0 +1,1482 @@
+/// Language is scoped to the running Dart isolate, including Android's
+/// headless engines. Selection and persistence live in language.dart.
+AppLanguage strings = AppLanguage.en;
+
+enum AppLanguage {
+  en('English'),
+  hi('हिन्दी'),
+  gu('ગુજરાતી');
+
+  const AppLanguage(this.nativeName);
+  final String nativeName;
+
+  static AppLanguage? fromCode(String? code) => values.where((v) => v.name == code).firstOrNull;
+
+  String _pick(String english, String hindi, String gujarati) => switch (this) {
+    AppLanguage.en => english,
+    AppLanguage.hi => hindi,
+    AppLanguage.gu => gujarati,
+  };
+
+
+  // Language and formatting
+  String get shortDay => _pick('d', 'दि', 'દિ');
+  String get shortWeek => _pick('w', 'ह', 'અઠ');
+  String get shortFortnight => _pick('2w', 'प', 'પખ');
+  String get shortMonth => _pick('m', 'मा', 'મ');
+  String get shortYear => _pick('y', 'व', 'વ');
+  String get withinLimit => _pick('Within limit', 'सीमा में', 'મર્યાદામાં');
+  String get overLimitLabel => _pick('Over limit', 'सीमा पार', 'મર્યાદા વટાવી');
+
+  String streakUnit(String unit, int count) {
+    if (count == 1) return unit;
+    if (this == AppLanguage.en) return '${unit}s';
+    if (unit == week) return _pick('weeks', 'हफ़्ते', 'અઠવાડિયાં');
+    if (unit == fortnight) return _pick('fortnights', 'पखवाड़े', 'પખવાડિયાં');
+    if (unit == month) return _pick('months', 'महीने', 'મહિના');
+    return unit;
+  }
+
+  String streakCaption(String unit, int count) {
+    final label = streakUnit(unit, count);
+    return _pick('$label streak', 'लगातार $label', 'સળંગ $label');
+  }
+
+  String paletteName(String id, String name) => switch (id) {
+    'amoled' => _pick(name, 'काला', 'કાળો'),
+    'ocean' => _pick(name, 'महासागर', 'મહાસાગર'),
+    'forest' => _pick(name, 'जंगल', 'જંગલ'),
+    'mint' => _pick(name, 'पुदीना', 'ફુદીનો'),
+    'violet' => _pick(name, 'बैंगनी', 'જાંબલી'),
+    'rose' => _pick(name, 'गुलाब', 'ગુલાબ'),
+    'crimson' => _pick(name, 'सुर्ख़', 'ઘેરો લાલ'),
+    'gold' => _pick(name, 'सुनहरा', 'સોનેરી'),
+    'slate' => _pick(name, 'स्लेट', 'સ્લેટ'),
+    'paper' => _pick(name, 'कागज़', 'કાગળ'),
+    'daylight' => _pick(name, 'दिन', 'દિવસ'),
+    'midnight' => _pick(name, 'आधी रात', 'મધરાત'),
+    'sunset' => _pick(name, 'सूर्यास्त', 'સૂર્યાસ્ત'),
+    'dusk' => _pick(name, 'शाम', 'સાંજ'),
+    'berry' => _pick(name, 'बेरी', 'બેરી'),
+    'aqua' => _pick(name, 'फ़िरोज़ी', 'ફિરોઝી'),
+    'lime' => _pick(name, 'लाइम', 'લીંબુડી'),
+    'coral' => _pick(name, 'मूँगा', 'પરવાળું'),
+    'indigo' => _pick(name, 'नील', 'ગળી'),
+    'copper' => _pick(name, 'ताँबा', 'તાંબું'),
+    'sakura' => _pick(name, 'सकुरा', 'સાકુરા'),
+    'emerald' => _pick(name, 'पन्ना', 'પન્નું'),
+    'sand' => _pick(name, 'रेत', 'રેતી'),
+    'steel' => _pick(name, 'इस्पात', 'સ્ટીલ'),
+    'neon' => _pick(name, 'निऑन', 'નિયોન'),
+    'cream' => _pick(name, 'क्रीम', 'ક્રીમ'),
+    'sky' => _pick(name, 'आकाश', 'આકાશ'),
+    'blush' => _pick(name, 'लाली', 'ગુલાબી'),
+    'meadow' => _pick(name, 'हरा मैदान', 'મેદાન'),
+    'lilac' => _pick(name, 'बकाइन', 'લાઇલેક'),
+    'lemon' => _pick(name, 'नींबू', 'લીંબુ'),
+    _ => name,
+  };
+
+  String get language => _pick('Language', 'भाषा', 'ભાષા');
+  String get followPhone => _pick('Follow phone', 'फ़ोन की भाषा', 'ફોનની ભાષા');
+  String goalChange(int change) {
+    final count = change.abs();
+    final noun = count == 1 ? 'goal' : 'goals';
+    return change > 0
+        ? _pick('$count more $noun met', '$count ज़्यादा लक्ष्य पूरे', '$count વધુ લક્ષ્યો પૂરાં')
+        : _pick('$count fewer $noun met', '$count कम लक्ष्य पूरे', '$count ઓછાં લક્ષ્યો પૂરાં');
+  }
+
+  List<String> get dayInitials => switch (this) {
+    AppLanguage.en => const ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+    AppLanguage.hi => const ['सो', 'मं', 'बु', 'गु', 'शु', 'श', 'र'],
+    AppLanguage.gu => const ['સો', 'મં', 'બુ', 'ગુ', 'શુ', 'શ', 'ર'],
+  };
+
+  String loggedHabit(String habitName) => _pick('Logged $habitName', '$habitName दर्ज किया', '$habitName નોંધ્યું');
+
+  // Habit templates and Health Connect
+  String get drinkWater => _pick('Drink water', 'पानी पिएँ', 'પાણી પીઓ');
+  String get read => _pick('Read', 'पढ़ें', 'વાંચો');
+  String get stepsUnit => _pick('steps', 'कदम', 'પગલાં');
+  String get walkSteps => _pick('Walk 8,000 steps', '8,000 कदम चलें', '8,000 પગલાં ચાલો');
+  String get meditate => _pick('Meditate', 'ध्यान करें', 'ધ્યાન કરો');
+  String get workout => _pick('Workout', 'कसरत', 'કસરત');
+  String get sleepHours => _pick('Sleep 8 hours', '8 घंटे सोएँ', '8 કલાક ઊંઘો');
+  String get brushTeeth => _pick('Brush teeth', 'दाँत साफ़ करें', 'દાંત સાફ કરો');
+  String get focusSessions => _pick('Focus sessions', 'एकाग्रता के सत्र', 'એકાગ્રતાનાં સત્રો');
+  String get study => _pick('Study', 'पढ़ाई', 'અભ્યાસ');
+  String get practiceCoding => _pick('Practice coding', 'कोडिंग का अभ्यास करें', 'કોડિંગની પ્રેક્ટિસ કરો');
+  String get stretch => _pick('Stretch', 'स्ट्रेचिंग करें', 'સ્ટ્રેચિંગ કરો');
+  String get writeInMyJournal => _pick('Write in my journal', 'डायरी लिखें', 'ડાયરી લખો');
+  String get gratitudeTemplate => _pick(
+        'Note something I am grateful for',
+        'आभार की एक बात लिखें',
+        'આભારની એક વાત લખો',
+      );
+  String get takeVitamins => _pick('Take vitamins', 'विटामिन लें', 'વિટામિન લો');
+  String get takeMedicine => _pick('Take medicine', 'दवा लें', 'દવા લો');
+  String get doses => _pick('doses', 'खुराक', 'ડોઝ');
+  String get wakeUpEarly => _pick('Wake up early', 'जल्दी उठें', 'વહેલા ઊઠો');
+  String get tidyUp => _pick('Tidy up', 'सामान व्यवस्थित करें', 'સામાન ગોઠવો');
+  String get noSugar => _pick('No sugar', 'चीनी से परहेज़', 'ખાંડ ટાળો');
+  String get noSmoking => _pick('No smoking', 'धूम्रपान न करें', 'ધૂમ્રપાન ટાળો');
+  String get noEndlessScrolling => _pick(
+        'No endless scrolling',
+        'बेवजह स्क्रॉल न करें',
+        'અમસ્તું સ્ક્રોલ કરવાનું ટાળો',
+      );
+  String get manual => _pick('Manual', 'खुद दर्ज करें', 'જાતે નોંધો');
+  String get steps => _pick('Steps', 'कदम', 'પગલાં');
+  String get workoutTime => _pick('Workout time', 'कसरत का समय', 'કસરતનો સમય');
+  String get sleep => _pick('Sleep', 'नींद', 'ઊંઘ');
+  String get dailyStepGoal => _pick('Daily step goal', 'रोज़ के कदमों का लक्ष्य', 'રોજનાં પગલાંનું લક્ષ્ય');
+  String get dailyWorkoutGoal => _pick('Daily workout goal', 'रोज़ की कसरत का लक्ष्य', 'રોજની કસરતનું લક્ષ્ય');
+  String get nightlySleepGoal => _pick('Nightly sleep goal', 'रात की नींद का लक्ष्य', 'રાતની ઊંઘનું લક્ષ્ય');
+  String get minutes => _pick('minutes', 'मिनट', 'મિનિટ');
+
+  // Schedules and streaks
+  String get mon => _pick('Mon', 'सोम', 'સોમ');
+  String get tue => _pick('Tue', 'मंगल', 'મંગળ');
+  String get wed => _pick('Wed', 'बुध', 'બુધ');
+  String get thu => _pick('Thu', 'गुरु', 'ગુરુ');
+  String get fri => _pick('Fri', 'शुक्र', 'શુક્ર');
+  String get sat => _pick('Sat', 'शनि', 'શનિ');
+  String get sun => _pick('Sun', 'रवि', 'રવિ');
+  String get everyDay => _pick('Every day', 'हर दिन', 'દરરોજ');
+  String get noDaysSelected => _pick('No days selected', 'कोई दिन नहीं चुना', 'કોઈ દિવસ પસંદ કર્યો નથી');
+  String timesPerWeek(int count) => _pick(
+        '$count times a week',
+        'हफ़्ते में $count बार',
+        'અઠવાડિયામાં $count વાર',
+      );
+  String everyNDays(int dayCount) => _pick('Every $dayCount days', 'हर $dayCount दिन में', 'દર $dayCount દિવસે');
+  String get weekly => _pick('Weekly', 'हर हफ़्ते', 'દર અઠવાડિયે');
+  String get everyTwoWeeks => _pick('Every 2 weeks', 'हर 2 हफ़्ते में', 'દર 2 અઠવાડિયે');
+  String timesPerFortnight(int count) => _pick(
+        '$count times per 2 weeks',
+        '2 हफ़्ते में $count बार',
+        '2 અઠવાડિયામાં $count વાર',
+      );
+  String get monthly => _pick('Monthly', 'हर महीने', 'દર મહિને');
+  String timesPerMonth(int count) => _pick('$count times a month', 'महीने में $count बार', 'મહિનામાં $count વાર');
+  String get yearly => _pick('Yearly', 'हर साल', 'દર વર્ષે');
+  String timesPerYear(int count) => _pick('$count times a year', 'साल में $count बार', 'વર્ષમાં $count વાર');
+  String get day => _pick('day', 'दिन', 'દિવસ');
+  String get week => _pick('week', 'हफ़्ता', 'અઠવાડિયું');
+  String get fortnight => _pick('fortnight', 'पखवाड़ा', 'પખવાડિયું');
+  String get month => _pick('month', 'महीना', 'મહિનો');
+  String get year => _pick('year', 'साल', 'વર્ષ');
+
+  // Home-screen summary
+  String get noHabitsToday => _pick('No habits today', 'आज कोई आदत नहीं', 'આજે કોઈ આદત નથી');
+  String moreHabits(int count) => _pick('+$count more', '+$count और', 'વધુ $count');
+  String widgetSummary(int finished, int total) => _pick(
+        '$finished of $total done',
+        '$total में से $finished पूरे',
+        '$total માંથી $finished પૂરાં',
+      );
+  String widgetMinutes(String habitName, int elapsed, int target) => _pick(
+        '○ $habitName  $elapsed/$target min',
+        '○ $habitName  $elapsed/$target मिनट',
+        '○ $habitName  $elapsed/$target મિનિટ',
+      );
+
+  // Backup validation and time off
+  String get invalidBackup => _pick(
+        'This file is not a valid backup.',
+        'यह मान्य बैकअप फ़ाइल नहीं है।',
+        'આ માન્ય બૅકઅપ ફાઇલ નથી.',
+      );
+  String get wrongBackupFormat => _pick(
+        'This is not an Ember backup file.',
+        'यह Ember की बैकअप फ़ाइल नहीं है।',
+        'આ Emberની બૅકઅપ ફાઇલ નથી.',
+      );
+  String get newerBackupVersion => _pick(
+        'This backup was made by a newer version of Ember. Update the app and try again.',
+        'यह बैकअप Ember के नए संस्करण में बना था। ऐप अपडेट करके फिर कोशिश करें।',
+        'આ બૅકઅપ Emberના નવા સંસ્કરણમાં બન્યું હતું. ઍપ અપડેટ કરીને ફરી પ્રયાસ કરો.',
+      );
+  String damagedField(String field) => _pick(
+        'The backup is damaged ($field).',
+        'बैकअप में खराबी है ($field)।',
+        'બૅકઅપમાં ખામી છે ($field).',
+      );
+  String get damagedBackup => _pick(
+        'The backup is damaged or incomplete.',
+        'बैकअप खराब या अधूरा है।',
+        'બૅકઅપ બગડેલું અથવા અધૂરું છે.',
+      );
+  String get backupHistoryMismatch => _pick(
+        'The backup is damaged (habits do not match their history).',
+        'बैकअप में आदतें और उनका इतिहास मेल नहीं खाते।',
+        'બૅકઅપમાં આદતો અને તેમનો ઇતિહાસ મેળ ખાતાં નથી.',
+      );
+  String get emptyBackup => _pick(
+        'This backup is empty. Your data has not been changed.',
+        'बैकअप खाली है। आपका डेटा नहीं बदला गया।',
+        'બૅકઅપ ખાલી છે. તમારો ડેટા બદલાયો નથી.',
+      );
+  String get overlappingVacations => _pick(
+        'The backup contains overlapping vacations.',
+        'बैकअप में छुट्टियों की तारीखें आपस में टकराती हैं।',
+        'બૅકઅપમાં રજાઓની તારીખો એકબીજા સાથે અથડાય છે.',
+      );
+  String get invalidTimeOffOrChallenges => _pick(
+        'The backup contains invalid time off or challenges.',
+        'बैकअप में छुट्टी या चुनौती की जानकारी अमान्य है।',
+        'બૅકઅપમાં રજા કે પડકારની માહિતી અમાન્ય છે.',
+      );
+  String get invalidBackupEntries => _pick(
+        'The backup contains invalid or duplicate entries.',
+        'बैकअप में अमान्य या दोहराई गई प्रविष्टियाँ हैं।',
+        'બૅકઅપમાં અમાન્ય અથવા પુનરાવર્તિત નોંધો છે.',
+      );
+  String get thatFileIsEmpty => _pick('That file is empty.', 'फ़ाइल खाली है।', 'ફાઇલ ખાલી છે.');
+  String get invalidHistoryCsv => _pick(
+        'This does not look like an Ember history file. It needs habit, date and amount columns.',
+        'Ember की इतिहास फ़ाइल में habit, date और amount कॉलम होने चाहिए।',
+        'Emberના ઇતિહાસની ફાઇલમાં habit, date અને amount કૉલમ જરૂરી છે.',
+      );
+  String get futureRangeRequired => _pick(
+        'Choose a current or future date range.',
+        'आज से या आगे की तारीखें चुनें।',
+        'આજની કે પછીની તારીખો પસંદ કરો.',
+      );
+  String get vacationAlreadyPlanned => _pick(
+        'A vacation is already planned.',
+        'छुट्टी पहले से तय है।',
+        'રજા પહેલેથી નક્કી છે.',
+      );
+  String get expectedAVacation => _pick('Expected a vacation.', 'छुट्टी की जानकारी चाहिए।', 'રજાની માહિતી જરૂરી છે.');
+
+  // Milestones
+  String get firstSpark => _pick('First spark', 'पहली चिंगारी', 'પહેલો તણખો');
+  String get meetADailyGoal => _pick(
+        'Meet a daily goal',
+        'एक दिन का लक्ष्य पूरा करें',
+        'એક દિવસનું લક્ષ્ય પૂરું કરો',
+      );
+  String get variety => _pick('Variety', 'विविधता', 'વિવિધતા');
+  String get varietyDescription => _pick(
+        'Meet goals for 3 different habits',
+        '3 अलग-अलग आदतों के लक्ष्य पूरे करें',
+        '3 જુદી જુદી આદતોનાં લક્ષ્યો પૂરાં કરો',
+      );
+  String get doubleDigits => _pick('Double digits', 'दहाई में पहुँचे', 'દસનો આંકડો');
+  String get doubleDigitsDescription => _pick(
+        'Meet 10 daily goals',
+        '10 दैनिक लक्ष्य पूरे करें',
+        'દૈનિક લક્ષ્ય 10 વાર પૂરું કરો',
+      );
+  String get onARoll => _pick('On a roll', 'लय में हैं', 'લયમાં છો');
+  String get streakBadgeDescription => _pick(
+        'Build a streak of 7 periods in one habit',
+        'एक आदत में लगातार 7 अवधियों का लक्ष्य पूरा करें',
+        'એક આદતમાં સતત 7 સમયગાળાનું લક્ષ્ય પૂરું કરો',
+      );
+  String get challengeWon => _pick('Challenge won', 'चुनौती जीती', 'પડકાર જીત્યો');
+  String get finishAHabitChallenge => _pick(
+        'Finish a habit challenge',
+        'किसी आदत की चुनौती पूरी करें',
+        'કોઈ આદતનો પડકાર પૂરો કરો',
+      );
+  String get century => _pick('Century', 'शतक', 'સદી');
+  String get centuryDescription => _pick(
+        'Meet 100 daily goals',
+        '100 दैनिक लक्ष्य पूरे करें',
+        'દૈનિક લક્ષ્ય 100 વાર પૂરું કરો',
+      );
+  String usedOf(String used, String limit) => _pick(
+        'Used $used of $limit',
+        '$limit में से $used इस्तेमाल किया',
+        '$limit માંથી $used વાપર્યું',
+      );
+
+  // Notifications
+  String get habitReminders => _pick('Habit reminders', 'आदतों के रिमाइंडर', 'આદતોનાં રિમાઇન્ડર');
+  String get snoozedReminder => _pick(
+        'Here’s the reminder you snoozed.',
+        'यह वही रिमाइंडर है जिसे आपने टाला था।',
+        'તમે મુલતવી રાખેલું રિમાઇન્ડર ફરી આવ્યું છે.',
+      );
+  String timeLeft(String duration) => _pick(
+        '$duration left to reach your goal.',
+        'लक्ष्य तक पहुँचने में $duration बाकी है।',
+        'લક્ષ્ય સુધી પહોંચવા $duration બાકી છે.',
+      );
+  String moreToGoal(int count) => _pick(
+        '$count more to reach your goal.',
+        'लक्ष्य के लिए $count और चाहिए।',
+        'લક્ષ્ય માટે હજુ $count બાકી છે.',
+      );
+  String amountLeft(int amount, String unit) => _pick(
+        '$amount $unit left to reach your goal.',
+        'लक्ष्य के लिए $amount $unit बाकी हैं।',
+        'લક્ષ્ય માટે $amount $unit બાકી છે.',
+      );
+  String reminderNudge(String habitName) => _pick(
+        'A second reminder for $habitName. Keep your momentum going.',
+        '$habitName के लिए दूसरी याद। अपनी लय बनाए रखें।',
+        '$habitName માટે બીજી યાદ. તમારી લય જાળવો.',
+      );
+  String extraReminder(String habitName) => _pick('Time for $habitName.', '$habitName का समय हो गया।', '$habitName માટેનો સમય થયો.');
+  String get mainReminder => _pick(
+        'A small step today keeps your streak alive.',
+        'आज का छोटा सा कदम आपकी लय बनाए रखेगा।',
+        'આજનું એક નાનું પગલું તમારી લય જાળવશે.',
+      );
+  String get reminderChannelDescription => _pick(
+        'Gentle reminders for the habits you choose.',
+        'चुनी हुई आदतों के लिए रिमाइंडर।',
+        'પસંદ કરેલી આદતો માટે રિમાઇન્ડર.',
+      );
+  String get done => _pick('Done', 'पूरा', 'પૂર્ણ');
+  String snoozeMinutes(int minuteCount) => _pick('Snooze ${minuteCount}m', '$minuteCount मिनट बाद', '$minuteCount મિનિટ પછી');
+  String get habitTimers => _pick('Habit timers', 'आदतों के टाइमर', 'આદતોનાં ટાઇમર');
+  String get timerRunning => _pick('Timer running', 'टाइमर चल रहा है', 'ટાઇમર ચાલુ છે');
+  String pausedAt(String duration) => _pick('Paused at $duration', '$duration पर रुका है', '$duration પર થોભ્યું છે');
+  String get timerChannelDescription => _pick(
+        'Shows a timer that is running for a habit.',
+        'आदत का चालू टाइमर दिखाता है।',
+        'આદતનું ચાલુ ટાઇમર બતાવે છે.',
+      );
+  String get pause => _pick('Pause', 'रोकें', 'થોભો');
+  String get resume => _pick('Resume', 'फिर शुरू करें', 'ફરી શરૂ કરો');
+  String get save => _pick('Save', 'सहेजें', 'સાચવો');
+  String limitReached(String habitName) => _pick(
+        '$habitName: limit reached',
+        '$habitName की सीमा पूरी हुई',
+        '$habitName ની મર્યાદા પૂરી થઈ',
+      );
+  String timerGoalMet(String habitName) => _pick(
+        '$habitName: goal reached',
+        '$habitName का लक्ष्य पूरा हुआ',
+        '$habitName નું લક્ષ્ય પૂરું થયું',
+      );
+  String sessionDone(String habitName, int session, int total) => _pick(
+        '$habitName: session $session of $total done',
+        '$habitName · $total में से सत्र $session पूरा',
+        '$habitName · $total માંથી સત્ર $session પૂરું',
+      );
+  String get limitAlert => _pick(
+        'That is all the time you set for today. Open Ember to stop the timer.',
+        'आज की समय सीमा पूरी हुई। टाइमर रोकने के लिए Ember खोलें।',
+        'આજની સમયમર્યાદા પૂરી થઈ. ટાઇમર રોકવા Ember ખોલો.',
+      );
+  String get goalAlert => _pick(
+        'Nice work. Open Ember to save your time.',
+        'बहुत अच्छे! समय सहेजने के लिए Ember खोलें।',
+        'સરસ! સમય સાચવવા Ember ખોલો.',
+      );
+  String get sessionAlert => _pick(
+        'Take a short break, then start the next session.',
+        'थोड़ा आराम करें, फिर अगला सत्र शुरू करें।',
+        'થોડો આરામ કરો, પછી આગળનું સત્ર શરૂ કરો.',
+      );
+
+  // App lock
+  String get unlockEmber => _pick('Unlock Ember', 'Ember अनलॉक करें', 'Ember અનલૉક કરો');
+  String get emberIsLocked => _pick('Ember is locked', 'Ember लॉक है', 'Ember લૉક છે');
+  String get unlock => _pick('Unlock', 'अनलॉक करें', 'અનલૉક કરો');
+
+  // Habit setup
+  String get basics => _pick('Basics', 'विवरण', 'વિગત');
+  String get goal => _pick('Goal', 'लक्ष्य', 'લક્ષ્ય');
+  String get schedule => _pick('Schedule', 'समय', 'સમય');
+  String get review => _pick('Review', 'समीक्षा', 'સમીક્ષા');
+  String get learningReminder => _pick(
+        'Using your chosen time until 3 days show a pattern.',
+        'तीन दिनों में एक जैसा समय दिखने तक आपका चुना समय इस्तेमाल होगा।',
+        'ત્રણ દિવસનો સમય સરખો જણાય ત્યાં સુધી તમે પસંદ કરેલો સમય વપરાશે.',
+      );
+  String smartTime(String time) => _pick(
+        'Smart reminder at $time today',
+        'आज का स्मार्ट रिमाइंडर $time बजे',
+        'આજનું સ્માર્ટ રિમાઇન્ડર $time વાગ્યે',
+      );
+  String sessionsSummary(int count, int minuteCount) => _pick(
+        '$count sessions of $minuteCount min. You get an alert as each one ends.',
+        '$count सत्र, हर एक $minuteCount मिनट का। हर सत्र के अंत में सूचना मिलेगी।',
+        '$minuteCount મિનિટનાં $count સત્રો. દરેક સત્ર પૂરું થતાં સૂચના મળશે.',
+      );
+  String get healthUnavailable => _pick(
+        'Ember can\'t read Health Connect yet. Install or open Health Connect and allow access, then '
+        'edit this habit again.',
+        'Ember अभी Health Connect नहीं पढ़ सकता। Health Connect इंस्टॉल करें या खोलें, अनुमति दें और '
+        'फिर इस आदत को बदलें।',
+        'Ember હજી Health Connect વાંચી શકતું નથી. Health Connect ઇન્સ્ટૉલ કરો કે ખોલો, પરવાનગી આપો '
+        'અને ફરી આ આદત સંપાદિત કરો.',
+      );
+  String get habitStartDate => _pick('Habit start date', 'आदत शुरू होने की तारीख', 'આદત શરૂ થવાની તારીખ');
+  String get habitEndDate => _pick('Habit end date', 'आदत खत्म होने की तारीख', 'આદત પૂરી થવાની તારીખ');
+  String get giveYourHabitAName => _pick(
+        'Give your habit a name.',
+        'अपनी आदत का नाम लिखें।',
+        'તમારી આદતનું નામ લખો.',
+      );
+  String get pickAtLeastOneDay => _pick(
+        'Pick at least one day.',
+        'कम से कम एक दिन चुनें।',
+        'ઓછામાં ઓછો એક દિવસ પસંદ કરો.',
+      );
+  String minutesValue(int minuteCount) => _pick('$minuteCount min', '$minuteCount मिनट', '$minuteCount મિનિટ');
+  String hoursValue(int hours) => _pick('$hours hr', '$hours घंटे', '$hours કલાક');
+  String hoursMinutes(int hours, int minuteCount) => _pick(
+        '$hours hr $minuteCount min',
+        '$hours घंटे $minuteCount मिनट',
+        '$hours કલાક $minuteCount મિનિટ',
+      );
+  String healthSource(String source) => _pick('Health: $source', 'स्वास्थ्य · $source', 'આરોગ્ય · $source');
+  String underLimit(String duration) => _pick('Under $duration', '$duration से कम', '$duration કરતાં ઓછું');
+  String get avoidIt => _pick('Avoid it', 'परहेज़', 'ટાળો');
+  String get once => _pick('Once', 'एक बार', 'એક વાર');
+  String timesValue(int count) => _pick('$count times', '$count बार', '$count વાર');
+  String endsOn(String date) => _pick('Ends $date', 'अंत $date', 'અંત $date');
+  String smartFallback(String time) => _pick(
+        'Smart · $time fallback',
+        'स्मार्ट · वैकल्पिक समय $time',
+        'સ્માર્ટ · વૈકલ્પિક સમય $time',
+      );
+  String get cancel => _pick('Cancel', 'रद्द करें', 'રદ કરો');
+  String get invalidEndDate => _pick(
+        'The end date must be on or after the start date.',
+        'आखिरी तारीख शुरू होने की तारीख से पहले नहीं हो सकती।',
+        'છેલ્લી તારીખ શરૂઆતની તારીખ પહેલાં ન હોઈ શકે.',
+      );
+  String get invalidLink => _pick(
+        'That link does not look right. Try a web address like example.com.',
+        'लिंक सही नहीं लगता। example.com जैसा पता आज़माएँ।',
+        'લિંક સાચી લાગતી નથી. example.com જેવું સરનામું અજમાવો.',
+      );
+  String get notificationsDenied => _pick(
+        'Allow notifications in Android settings to receive habit reminders.',
+        'रिमाइंडर पाने के लिए Android सेटिंग में सूचनाओं की अनुमति दें।',
+        'રિમાઇન્ડર મેળવવા Android સેટિંગમાં સૂચનાઓની પરવાનગી આપો.',
+      );
+  String get confirmStartChange => _pick(
+        'Change the start date?',
+        'शुरुआत की तारीख बदलें?',
+        'શરૂઆતની તારીખ બદલવી છે?',
+      );
+  String get startChangeInfo => _pick(
+        'Days before the new start date stop counting towards this habit, and days since an earlier '
+        'start count as missed. Nothing you logged is deleted.',
+        'नई तारीख से पहले के दिन नहीं गिने जाएँगे। पहले की तारीख चुनने पर खाली दिन चूके हुए माने '
+        'जाएँगे। आपकी कोई भी प्रविष्टि नहीं मिटेगी।',
+        'નવી તારીખ પહેલાના દિવસો ગણાશે નહીં. વહેલી તારીખ પસંદ કરશો તો ખાલી દિવસો ચૂકેલા ગણાશે. તમારી '
+        'કોઈ નોંધ ભૂંસાશે નહીં.',
+      );
+  String get confirmChange => _pick('Change it', 'बदलें', 'બદલો');
+  String get goalChangeTitle => _pick(
+        'Apply the new goal from when?',
+        'नया लक्ष्य कब से लागू करें?',
+        'નવું લક્ષ્ય ક્યારથી લાગુ કરવું છે?',
+      );
+  String get goalChangeInfo => _pick(
+        'Past days can keep the goal they had, so your streak and history stay as they were, or '
+        'everything can be judged against the new goal.',
+        'पुराने लक्ष्य रखने पर आपका पिछला रिकॉर्ड और सिलसिला वही रहेगा। आप सभी दिनों पर नया लक्ष्य भी '
+        'लागू कर सकते हैं।',
+        'જૂનાં લક્ષ્યો રાખવાથી તમારો અગાઉનો રેકૉર્ડ અને સળંગ ક્રમ જળવાશે. તમે બધા દિવસો માટે નવું '
+        'લક્ષ્ય પણ લાગુ કરી શકો છો.',
+      );
+  String get allPastDays => _pick('All past days', 'सभी पिछले दिन', 'બધા અગાઉના દિવસો');
+  String get fromToday => _pick('From today', 'आज से', 'આજથી');
+  String get nameHabit => _pick('Name your habit', 'आदत का नाम रखें', 'આદતનું નામ આપો');
+  String get setTheGoal => _pick('Set the goal', 'लक्ष्य तय करें', 'લક્ષ્ય નક્કી કરો');
+  String get chooseASchedule => _pick('Choose a schedule', 'समय तय करें', 'સમય નક્કી કરો');
+  String get reviewAndCreate => _pick('Review and create', 'जाँचें और बनाएँ', 'તપાસો અને બનાવો');
+  String get nameHint => _pick(
+        'Pick something small and clear. You can change anything later.',
+        'शुरुआत छोटी और आसान रखें। बाद में सब बदल सकते हैं।',
+        'નાની અને સરળ શરૂઆત કરો. પછી બધું બદલી શકશો.',
+      );
+  String get goalHint => _pick('What counts as done?', 'आदत कब पूरी मानी जाए?', 'આદત ક્યારે પૂરી ગણવી?');
+  String get scheduleHint => _pick(
+        'When does it repeat, and when should Ember remind you?',
+        'कितनी बार दोहराएँगे और Ember कब याद दिलाए?',
+        'કેટલી વાર કરશો અને Ember ક્યારે યાદ અપાવે?',
+      );
+  String get reviewHint => _pick(
+        'Check how it looks, then create it.',
+        'देख लें कि सब ठीक है, फिर आदत बनाएँ।',
+        'બધું બરાબર છે તે જોઈને આદત બનાવો.',
+      );
+  String get onceADayEveryDay => _pick('Once a day, every day.', 'रोज़ एक बार।', 'દરરોજ એક વાર.');
+  String get specificDays => _pick('Specific days', 'चुने हुए दिन', 'પસંદ કરેલા દિવસો');
+  String get weekdayHint => _pick(
+        'Pick the weekdays it happens.',
+        'हफ़्ते के दिन चुनें।',
+        'અઠવાડિયાના દિવસો પસંદ કરો.',
+      );
+  String get weeklyCount => _pick('Times per week', 'हफ़्ते में कितनी बार', 'અઠવાડિયામાં કેટલી વાર');
+  String get flexibleWeekHint => _pick(
+        'Any days you like, a set number each week.',
+        'हफ़्ते में तय संख्या में, अपनी पसंद के दिनों पर।',
+        'દર અઠવાડિયે નક્કી કરેલી વાર, તમારી પસંદના દિવસોએ.',
+      );
+  String get everyFewDays => _pick('Every few days', 'हर कुछ दिनों में', 'દર થોડા દિવસે');
+  String get intervalHint => _pick(
+        'A repeating gap, like every 3 days.',
+        'एक तय अंतर पर, जैसे हर 3 दिन में।',
+        'નક્કી અંતરે, જેમ કે દર 3 દિવસે.',
+      );
+  String get weeklyGoal => _pick('Weekly goal', 'साप्ताहिक लक्ष्य', 'સાપ્તાહિક લક્ષ્ય');
+  String get weeklyGoalHint => _pick(
+        'A number of completions each week.',
+        'हर हफ़्ते कितनी बार पूरा करना है।',
+        'દર અઠવાડિયે કેટલી વાર પૂરું કરવું.',
+      );
+  String get fortnightlyGoal => _pick('Fortnightly goal', 'दो हफ़्तों का लक्ष्य', 'બે અઠવાડિયાનું લક્ષ્ય');
+  String get fortnightlyGoalHint => _pick(
+        'A number of completions every two weeks.',
+        'हर दो हफ़्तों में कितनी बार पूरा करना है।',
+        'દર બે અઠવાડિયે કેટલી વાર પૂરું કરવું.',
+      );
+  String get monthlyGoal => _pick('Monthly goal', 'मासिक लक्ष्य', 'માસિક લક્ષ્ય');
+  String get monthlyGoalHint => _pick(
+        'A number of completions each month.',
+        'हर महीने कितनी बार पूरा करना है।',
+        'દર મહિને કેટલી વાર પૂરું કરવું.',
+      );
+  String get yearlyGoal => _pick('Yearly goal', 'सालाना लक्ष्य', 'વાર્ષિક લક્ષ્ય');
+  String get yearlyGoalHint => _pick(
+        'A number of completions each year.',
+        'हर साल कितनी बार पूरा करना है।',
+        'દર વર્ષે કેટલી વાર પૂરું કરવું.',
+      );
+  String get editHabit => _pick('Edit habit', 'आदत बदलें', 'આદત બદલો');
+  String get newHabit => _pick('New habit', 'नई आदत', 'નવી આદત');
+  String get back => _pick('Back', 'पीछे', 'પાછળ');
+  String get saveChanges => _pick('Save changes', 'बदलाव सहेजें', 'ફેરફારો સાચવો');
+  String get createHabit => _pick('Create habit', 'आदत बनाएँ', 'આદત બનાવો');
+  String get continueLabel => _pick('Continue', 'आगे बढ़ें', 'આગળ વધો');
+  String get health => _pick('Health', 'स्वास्थ्य', 'આરોગ્ય');
+  String get learning => _pick('Learning', 'सीखना', 'શિક્ષણ');
+  String get work => _pick('Work', 'काम', 'કામ');
+  String get personal => _pick('Personal', 'निजी', 'વ્યક્તિગત');
+  String get habitName => _pick('Habit name', 'आदत का नाम', 'આદતનું નામ');
+  String get quickStart => _pick('Quick start', 'तुरंत शुरू करें', 'ઝટપટ શરૂઆત');
+  String get categoryOptional => _pick('Category (optional)', 'श्रेणी (वैकल्पिक)', 'શ્રેણી (વૈકલ્પિક)');
+  String get categoryHint => _pick(
+        'Choose below or type a new category',
+        'नीचे चुनें या नई श्रेणी लिखें',
+        'નીચે પસંદ કરો અથવા નવી શ્રેણી લખો',
+      );
+  String get clearCategory => _pick('Clear category', 'श्रेणी हटाएँ', 'શ્રેણી દૂર કરો');
+  String get icon => _pick('Icon', 'चिह्न', 'ચિહ્ન');
+  String get colour => _pick('Colour', 'रंग', 'રંગ');
+  String get doIt => _pick('Do it', 'करें', 'કરો');
+  String get positiveHabitHint => _pick(
+        'Tick it off, or count it: 8 glasses, 20 pages.',
+        'पूरा होने पर निशान लगाएँ या गिनें, जैसे 8 गिलास या 20 पन्ने।',
+        'પૂરું થાય ત્યારે નિશાની કરો કે ગણો, જેમ કે 8 ગ્લાસ કે 20 પાનાં.',
+      );
+  String get negativeHabitHint => _pick(
+        'Something to stay away from, like sugar or scrolling.',
+        'जिससे बचना है, जैसे चीनी या स्क्रॉल करना।',
+        'જે ટાળવું છે, જેમ કે ખાંડ કે સ્ક્રોલ કરવું.',
+      );
+  String get timed => _pick('Timed', 'समय मापें', 'સમય માપો');
+  String get timedHabitHint => _pick(
+        'Track time with a timer. Set a goal or a limit.',
+        'टाइमर से समय मापें। लक्ष्य या सीमा तय करें।',
+        'ટાઇમરથી સમય માપો. લક્ષ્ય કે મર્યાદા નક્કી કરો.',
+      );
+  String get dailyTimeLimit => _pick('Daily time limit', 'रोज़ की समय सीमा', 'રોજની સમયમર્યાદા');
+  String get dailyTimeTarget => _pick('Daily time target', 'रोज़ के समय का लक्ष्य', 'રોજના સમયનું લક્ષ્ય');
+  String get dailyCompletionTarget => _pick(
+        'Daily completion target',
+        'रोज़ कितनी बार पूरा करना है',
+        'રોજ કેટલી વાર પૂરું કરવું',
+      );
+  String get type => _pick('Type', 'प्रकार', 'પ્રકાર');
+  String get healthTypeHint => _pick(
+        'The type is set by the Health Connect source below.',
+        'प्रकार नीचे चुने गए Health Connect स्रोत से तय होता है।',
+        'પ્રકાર નીચે પસંદ કરેલા Health Connect સ્રોતથી નક્કી થાય છે.',
+      );
+  String get applyTheDayRule => _pick('Apply the 2-day rule', '2 दिन का नियम लगाएँ', '2 દિવસનો નિયમ લાગુ કરો');
+  String get twoDayExplanation => _pick(
+        'One missed scheduled period is allowed; two in a row break the streak.',
+        'एक बार चूक सकते हैं। लगातार दो बार चूकने पर सिलसिला टूटता है।',
+        'એક વાર ચૂકી શકો છો. સળંગ બે વાર ચૂકવાથી ક્રમ તૂટે છે.',
+      );
+  String get keepUnderThisTime => _pick('Keep under this time', 'इस समय से कम रखें', 'આ સમયથી ઓછું રાખો');
+  String get limitExplanation => _pick(
+        'A limit, like 30 minutes of social media. The day stays done until the timer passes it.',
+        'जैसे सोशल मीडिया पर 30 मिनट। समय सीमा पार होने तक दिन पूरा माना जाता है।',
+        'જેમ કે સોશિયલ મીડિયા માટે 30 મિનિટ. મર્યાદા ઓળંગાય ત્યાં સુધી દિવસ પૂરો ગણાય છે.',
+      );
+  String get sessionOption => _pick(
+        'Split into sessions (optional)',
+        'सत्रों में बाँटें (वैकल्पिक)',
+        'સત્રોમાં વહેંચો (વૈકલ્પિક)',
+      );
+  String get minutesEach => _pick('minutes each', 'मिनट प्रति सत्र', 'મિનિટ પ્રતિ સત્ર');
+  String get sessionLengthHint => _pick(
+        'e.g. 25 for focus rounds',
+        'जैसे ध्यान लगाने के लिए 25',
+        'જેમ કે એકાગ્રતા માટે 25',
+      );
+  String get countedInOptional => _pick('Counted in (optional)', 'इकाई (वैकल्पिक)', 'એકમ (વૈકલ્પિક)');
+  String get mlPagesDoses => _pick('ml, pages, doses...', 'मिली, पन्ने, खुराक…', 'મિલી, પાનાં, ડોઝ…');
+  String get eachTapAdds => _pick('Each tap adds', 'हर टैप पर जोड़ें', 'દરેક ટૅપે ઉમેરો');
+  String get saveToHealthConnect => _pick(
+        'Save to Health Connect',
+        'Health Connect में सहेजें',
+        'Health Connectમાં સાચવો',
+      );
+  String get waterSyncHint => _pick(
+        'Adds each drink you log to Health Connect as water',
+        'दर्ज किए हर पेय को Health Connect में पानी के रूप में जोड़ता है',
+        'નોંધેલું દરેક પીણું Health Connectમાં પાણી તરીકે ઉમેરે છે',
+      );
+  String get waterSyncDenied => _pick(
+        'Health Connect did not allow writing water.',
+        'Health Connect ने पानी दर्ज करने की अनुमति नहीं दी।',
+        'Health Connectએ પાણી નોંધવાની પરવાનગી આપી નથી.',
+      );
+  String get fillInAutomatically => _pick('Fill in automatically', 'अपने आप भरें', 'આપમેળે ભરો');
+  String get noIWillLogItMyself => _pick('No, I will log it myself', 'नहीं, खुद दर्ज करें', 'ના, જાતે નોંધો');
+  String fromHealth(String source) => _pick(
+        'From Health Connect: $source',
+        'Health Connect से · $source',
+        'Health Connectમાંથી · $source',
+      );
+  String get healthHint => _pick(
+        'Ember reads this from Health Connect when you open the app. Tapping the habit refreshes it.',
+        'ऐप खुलने पर Ember इसे Health Connect से पढ़ता है। आदत पर टैप करके अपडेट करें।',
+        'ઍપ ખોલો ત્યારે Ember આ માહિતી Health Connectમાંથી વાંચે છે. અપડેટ કરવા આદત પર ટૅપ કરો.',
+      );
+  String get completionsPerWeek => _pick(
+        'Completions per week',
+        'हफ़्ते में कितनी बार पूरा करें',
+        'અઠવાડિયામાં કેટલી વાર પૂરું કરવું',
+      );
+  String get repeatEveryNDays => _pick('Repeat every N days', 'कितने दिनों में दोहराएँ', 'કેટલા દિવસે ફરી કરવું');
+  String get periodGoal => _pick(
+        'Goal completions in this period',
+        'इस अवधि में कितनी बार पूरा करें',
+        'આ સમયગાળામાં કેટલી વાર પૂરું કરવું',
+      );
+  String get repeat => _pick('Repeat', 'दोहराएँ', 'ફરી કરો');
+  String get dates => _pick('Dates', 'तारीखें', 'તારીખો');
+  String get startDateHint => _pick(
+        'Starts on. Pick an earlier day to log past days.',
+        'शुरुआत। पिछले दिनों की प्रगति दर्ज करने के लिए पहले की तारीख चुनें।',
+        'શરૂઆત. અગાઉના દિવસોની પ્રગતિ નોંધવા પહેલાની તારીખ પસંદ કરો.',
+      );
+  String get setAnEndDate => _pick('Set an end date', 'आखिरी तारीख तय करें', 'છેલ્લી તારીખ નક્કી કરો');
+  String get endDateHint => _pick(
+        'For a challenge or a short sprint. Your history stays after it ends.',
+        'चुनौती या छोटे लक्ष्य के लिए। बाद में भी रिकॉर्ड रहेगा।',
+        'પડકાર કે ટૂંકા લક્ષ્ય માટે. તમારો ઇતિહાસ જળવાશે.',
+      );
+  String endDateSummary(String dayCount) => _pick('Ends on. $dayCount', 'आखिरी दिन। $dayCount', 'છેલ્લો દિવસ. $dayCount');
+  String get reminders => _pick('Reminders', 'रिमाइंडर', 'રિમાઇન્ડર');
+  String get dailyReminder => _pick('Daily reminder', 'रोज़ का रिमाइंडर', 'રોજનું રિમાઇન્ડર');
+  String get reminderHint => _pick(
+        'On scheduled days. Snooze for 10 or 30 minutes from the notification.',
+        'तय दिनों पर। सूचना से 10 या 30 मिनट के लिए टालें।',
+        'નક્કી કરેલા દિવસોએ. સૂચનામાંથી 10 કે 30 મિનિટ માટે મુલતવી રાખો.',
+      );
+  String get fallbackTime => _pick('Fallback time', 'वैकल्पिक समय', 'વૈકલ્પિક સમય');
+  String get reminderTime => _pick('Reminder time', 'रिमाइंडर का समय', 'રિમાઇન્ડરનો સમય');
+  String get smartReminders => _pick('Smart reminders', 'स्मार्ट रिमाइंडर', 'સ્માર્ટ રિમાઇન્ડર');
+  String get smartReminderHint => _pick(
+        'Save the first check-in time each day on this phone. Use the last 28 days to remind you 15 '
+        'minutes before your usual time.',
+        'रोज़ पहली प्रविष्टि का समय इस फ़ोन पर सहेजें। पिछले 28 दिनों के आधार पर आपके सामान्य समय से '
+        '15 मिनट पहले याद दिलाएँ।',
+        'રોજ પહેલી નોંધનો સમય આ ફોનમાં સાચવો. છેલ્લા 28 દિવસના આધારે તમારા સામાન્ય સમયની 15 મિનિટ '
+        'પહેલાં યાદ અપાવો.',
+      );
+  String get addDoseReminder => _pick(
+        'Add another time (other doses)',
+        'और समय जोड़ें (अन्य खुराक)',
+        'બીજો સમય ઉમેરો (બીજા ડોઝ)',
+      );
+  String get addAnotherTime => _pick('Add another time', 'और समय जोड़ें', 'બીજો સમય ઉમેરો');
+  String get partialProgressNudge => _pick('Partial-progress nudge', 'अधूरी प्रगति की याद', 'અધૂરી પ્રગતિની યાદ');
+  String get nudgeHint => _pick(
+        'Send a second reminder later in the day',
+        'दिन में बाद में फिर याद दिलाएँ',
+        'દિવસમાં પછીથી ફરી યાદ અપાવો',
+      );
+  String get nudgeTime => _pick('Nudge time', 'दोबारा याद दिलाने का समय', 'ફરી યાદ અપાવવાનો સમય');
+  String get dayInTotal => _pick('1 day in total.', 'कुल 1 दिन।', 'કુલ 1 દિવસ.');
+  String daysTotal(int dayCount) => _pick('$dayCount days in total.', 'कुल $dayCount दिन।', 'કુલ $dayCount દિવસ.');
+  String get linkOptional => _pick('Link (optional)', 'लिंक (वैकल्पिक)', 'લિંક (વૈકલ્પિક)');
+  String get linkExample => _pick(
+        'example.com or an app link',
+        'example.com या ऐप लिंक',
+        'example.com કે ઍપની લિંક',
+      );
+  String get linkHint => _pick(
+        'Adds an "Open link" button to the habit, for a website or an app.',
+        'वेबसाइट या ऐप के लिए आदत में लिंक खोलने का बटन जोड़ता है।',
+        'વેબસાઇટ કે ઍપ માટે આદતમાં લિંક ખોલવાનું બટન ઉમેરે છે.',
+      );
+  String get optional => _pick('Optional', 'वैकल्पिक', 'વૈકલ્પિક');
+  String get yourHabit => _pick('Your habit', 'आपकी आदत', 'તમારી આદત');
+  String get firstCheckInToday => _pick(
+        'Your first check-in is today. Make it count.',
+        'पहली बार आज दर्ज करें। अच्छी शुरुआत करें।',
+        'આજે પહેલી નોંધ કરો. સારી શરૂઆત કરો.',
+      );
+  String firstCheckInDate(String date) => _pick(
+        'Your first check-in is on $date.',
+        'पहली प्रविष्टि $date को करें।',
+        'પહેલી નોંધ $date ના રોજ કરો.',
+      );
+  String get close => _pick('Close', 'बंद करें', 'બંધ કરો');
+  String get habitCreated => _pick('Habit created!', 'आदत बन गई!', 'આદત બની ગઈ!');
+  String get letsGo => _pick('Let\'s go', 'चलें', 'ચાલો');
+  String get iconSearchHint => _pick(
+        'Search icons (run, book, money...)',
+        'चिह्न खोजें (दौड़, किताब, पैसे…)',
+        'ચિહ્ન શોધો (દોડ, પુસ્તક, પૈસા…)',
+      );
+  String get noIconMatchesThat => _pick(
+        'No icon matches that.',
+        'ऐसा कोई चिह्न नहीं मिला।',
+        'આવું કોઈ ચિહ્ન મળ્યું નથી.',
+      );
+  String get showFewerIcons => _pick('Show fewer icons', 'कम चिह्न दिखाएँ', 'ઓછાં ચિહ્નો બતાવો');
+  String allIcons(int count) => _pick(
+        'Show all $count icons',
+        'सभी $count चिह्न दिखाएँ',
+        'બધાં $count ચિહ્નો બતાવો',
+      );
+
+  // Appearance
+  String get lookAndDay => _pick('Look and day', 'रूप और दिन', 'દેખાવ અને દિવસ');
+  String get themeHint => _pick(
+        'Pick a look. It applies right away.',
+        'रूप चुनें। यह तुरंत लागू होगा।',
+        'દેખાવ પસંદ કરો. તરત જ લાગુ થશે.',
+      );
+  String get matchMyPhone => _pick('Match my phone', 'फ़ोन के अनुसार', 'ફોન પ્રમાણે');
+  String get automaticThemeInfo => _pick(
+        'Uses your chosen dark look at night and your light look by day.',
+        'रात में आपका गहरा और दिन में हल्का रूप दिखता है।',
+        'રાત્રે તમારો ઘેરો અને દિવસે આછો દેખાવ વપરાય છે.',
+      );
+  String get automaticThemeHint => _pick(
+        'Switch between a dark and a light look with the phone.',
+        'फ़ोन के साथ गहरे और हल्के रूप में बदलें।',
+        'ફોન પ્રમાણે ઘેરો કે આછો દેખાવ અપનાવો.',
+      );
+  String get darkLook => _pick('Dark look', 'गहरा रूप', 'ઘેરો દેખાવ');
+  String get dark => _pick('Dark', 'गहरा', 'ઘેરો');
+  String get lightLook => _pick('Light look', 'हल्का रूप', 'આછો દેખાવ');
+  String get light => _pick('Light', 'हल्का', 'આછો');
+  String get dayStartsAt => _pick('Day starts at', 'दिन की शुरुआत', 'દિવસની શરૂઆત');
+  String get dayStartInfo => _pick(
+        'Stay up late? Until this time, what you log still counts for the day before.',
+        'देर तक जागते हैं? इस समय से पहले की प्रविष्टियाँ पिछले दिन में गिनी जाएँगी।',
+        'મોડે સુધી જાગો છો? આ સમય પહેલાં કરેલી નોંધો અગાઉના દિવસે ગણાશે.',
+      );
+  String get midnight => _pick('Midnight', 'आधी रात', 'મધરાત');
+  String morningTime(int hours) => _pick('$hours AM', 'सुबह $hours बजे', 'સવારે $hours વાગ્યે');
+  String errorMessage(Object error) => _pick(
+        'Something went wrong: $error',
+        'कुछ गड़बड़ हुई। $error',
+        'કંઈક ખોટું થયું. $error',
+      );
+
+  // Backup and restore
+  String get replaceEverything => _pick('Replace everything?', 'सब कुछ बदलें?', 'બધું બદલવું છે?');
+  String restoreWarning(
+    int habitCount,
+    int loggedDays,
+    int notes,
+    int challengeCount,
+    int protections,
+  ) => _pick(
+        'This backup contains $habitCount habits, $loggedDays logged days, $notes notes, $challengeCount challenges '
+        'and $protections time-off entries.\n\nIt will replace your habits, history, notes, challenges and '
+        'time off and clear active timers. This cannot be undone.',
+        'इस बैकअप में $habitCount आदतें, $loggedDays दर्ज दिन, $notes नोट, $challengeCount चुनौतियाँ और छुट्टी की '
+        '$protections प्रविष्टियाँ हैं।\n\nयह आपकी आदतों, इतिहास, नोट, चुनौतियों और छुट्टियों की जगह लेगा '
+        'और सक्रिय टाइमर हटा देगा। इसे वापस नहीं लिया जा सकता।',
+        'આ બૅકઅપમાં $habitCount આદતો, $loggedDays નોંધેલા દિવસો, $notes નોંધો, $challengeCount પડકારો અને રજાની $protections '
+        'નોંધો છે.\n\nતે તમારી આદતો, ઇતિહાસ, નોંધો, પડકારો અને રજાઓની જગ્યા લેશે અને ચાલુ ટાઇમર '
+        'હટાવશે. આ ફેરફાર પાછો લઈ શકાશે નહીં.',
+      );
+  String get replace => _pick('Replace', 'बदलें', 'બદલો');
+  String restored(int habitCount, int loggedDays) => _pick(
+        'Restored $habitCount habits and $loggedDays logged days.',
+        '$habitCount आदतें और $loggedDays दिनों का रिकॉर्ड वापस मिला।',
+        '$habitCount આદતો અને $loggedDays દિવસનો રેકૉર્ડ પાછો મળ્યો.',
+      );
+  String missingHabits(String names) => _pick(
+        ' Not found in Ember: $names.',
+        ' Ember में ये नहीं मिले। $names।',
+        ' Emberમાં આ મળ્યાં નથી. $names.',
+      );
+  String imported(int loggedDays, int habitCount, int skipped, String missing) => _pick(
+        'Added $loggedDays days across $habitCount habits, skipped $skipped rows.$missing',
+        '$habitCount आदतों में $loggedDays दिन जोड़े। $skipped पंक्तियाँ छोड़ीं।$missing',
+        '$habitCount આદતોમાં $loggedDays દિવસ ઉમેર્યા. $skipped પંક્તિઓ છોડી.$missing',
+      );
+  String get backUpRestore => _pick('Back up & restore', 'बैकअप और बहाली', 'બૅકઅપ અને પુનઃસ્થાપન');
+  String get backupInfo => _pick(
+        'Everything in Ember stays on this phone. A backup file lets you move to a new phone or '
+        'recover after a reset. Save it somewhere safe, such as Google Drive.',
+        'Ember का सारा डेटा इसी फ़ोन पर रहता है। नए फ़ोन पर जाने या रीसेट के बाद डेटा वापस पाने के '
+        'लिए बैकअप को Google Drive जैसी सुरक्षित जगह रखें।',
+        'Emberનો બધો ડેટા આ ફોનમાં રહે છે. નવા ફોનમાં ખસેડવા કે રીસેટ પછી ડેટા પાછો મેળવવા બૅકઅપ '
+        'Google Drive જેવી સુરક્ષિત જગ્યાએ રાખો.',
+      );
+  String get backUpNow => _pick('Back up now', 'अभी बैकअप लें', 'હમણાં બૅકઅપ લો');
+  String get backupContents => _pick(
+        'Habits, goals, history and notes as one file',
+        'आदतें, लक्ष्य, इतिहास और नोट एक फ़ाइल में',
+        'આદતો, લક્ષ્યો, ઇતિહાસ અને નોંધો એક ફાઇલમાં',
+      );
+  String get restoreFromABackup => _pick('Restore from a backup', 'बैकअप से वापस लाएँ', 'બૅકઅપમાંથી પાછું મેળવો');
+  String get restoreHint => _pick(
+        'Replaces everything in Ember with a backup file',
+        'Ember का सारा डेटा बैकअप के डेटा से बदलता है',
+        'Emberનો બધો ડેટા બૅકઅપના ડેટાથી બદલે છે',
+      );
+  String get exportHistoryAsCsv => _pick('Export history as CSV', 'इतिहास CSV में सहेजें', 'ઇતિહાસ CSVમાં સાચવો');
+  String get exportCsvHint => _pick(
+        'One row per logged day, for spreadsheets',
+        'स्प्रेडशीट में हर दर्ज दिन की अलग पंक्ति',
+        'સ્પ્રેડશીટમાં દરેક નોંધેલા દિવસની અલગ પંક્તિ',
+      );
+  String get importHistoryFromCsv => _pick(
+        'Import history from CSV',
+        'CSV से इतिहास जोड़ें',
+        'CSVમાંથી ઇતિહાસ ઉમેરો',
+      );
+  String get importCsvHint => _pick(
+        'Adds logged days for habits you already have. Nothing is lowered or removed',
+        'मौजूदा आदतों में दर्ज दिन जोड़ता है। कुछ भी घटता या मिटता नहीं है।',
+        'હાલની આદતોમાં નોંધેલા દિવસો ઉમેરે છે. કશું ઓછું થતું કે ભૂંસાતું નથી.',
+      );
+  String get privacyAutomation => _pick('Privacy & automation', 'निजता और ऑटोमेशन', 'ગોપનીયતા અને ઑટોમેશન');
+  String get privacyHint => _pick(
+        'App lock, Tasker actions and the quick settings tile',
+        'ऐप लॉक, Tasker के काम और क्विक सेटिंग टाइल',
+        'ઍપ લૉક, Taskerની ક્રિયાઓ અને ક્વિક સેટિંગ ટાઇલ',
+      );
+  String logTimeFor(String habitName) => _pick('Log time · $habitName', 'समय दर्ज करें · $habitName', 'સમય નોંધો · $habitName');
+  String get minutesCompleted => _pick('Minutes completed', 'पूरे किए गए मिनट', 'પૂરી કરેલી મિનિટ');
+  String get min => _pick('min', 'मिनट', 'મિનિટ');
+  String get clearLoggedTime => _pick('Clear logged time', 'दर्ज समय मिटाएँ', 'નોંધેલો સમય ભૂંસો');
+  String get amountToAdd => _pick('Amount to add', 'कितनी मात्रा जोड़ें', 'કેટલું ઉમેરવું છે');
+  String get add => _pick('Add', 'जोड़ें', 'ઉમેરો');
+
+  // Dashboard
+  String get all => _pick('All', 'सभी', 'બધી');
+  String get toDo => _pick('To do', 'बाकी', 'બાકી');
+  String get offDay => _pick('Off day', 'विराम', 'વિરામ');
+  String get uncategorized => _pick('Uncategorized', 'बिना श्रेणी', 'શ્રેણી વગર');
+  String get allCategories => _pick('All categories', 'सभी श्रेणियाँ', 'બધી શ્રેણીઓ');
+  String get clearCategoryFilter => _pick(
+        'Clear category filter',
+        'श्रेणी फ़िल्टर हटाएँ',
+        'શ્રેણીનું ફિલ્ટર દૂર કરો',
+      );
+  String get groupRings => _pick('Group rings', 'घेरों को समूह में दिखाएँ', 'વર્તુળો જૂથમાં બતાવો');
+  String get noHabitsMatchTheseFilters => _pick(
+        'No habits match these filters',
+        'इन फ़िल्टर से कोई आदत नहीं मिली',
+        'આ ફિલ્ટરથી કોઈ આદત મળી નથી',
+      );
+  String get clearFilters => _pick('Clear filters', 'फ़िल्टर हटाएँ', 'ફિલ્ટર દૂર કરો');
+
+  // Habit details
+  String get current => _pick('Current', 'अभी', 'હાલ');
+  String get best => _pick('Best', 'सर्वश्रेष्ठ', 'શ્રેષ્ઠ');
+  String get completion => _pick('Completion', 'प्रगति', 'પ્રગતિ');
+  String get openLink => _pick('Open link', 'लिंक खोलें', 'લિંક ખોલો');
+  String get couldNotOpenThatLink => _pick('Could not open that link.', 'लिंक नहीं खुला।', 'લિંક ખૂલી નથી.');
+  String get timer => _pick('Timer', 'टाइमर', 'ટાઇમર');
+  String get timerHint => _pick(
+        'Time it live, with a notification',
+        'सूचना के साथ समय मापें',
+        'સૂચના સાથે સમય માપો',
+      );
+  String get logAnAmount => _pick('Log an amount', 'मात्रा दर्ज करें', 'માત્રા નોંધો');
+  String addAmountFor(String unit, String date) => _pick(
+        'Add any amount$unit for $date',
+        '$date के लिए मात्रा जोड़ें$unit',
+        '$date માટે માત્રા ઉમેરો$unit',
+      );
+  String get statsHistory => _pick('Stats & history', 'आँकड़े और इतिहास', 'આંકડા અને ઇતિહાસ');
+  String get historyHint => _pick(
+        'Calendar, streaks and charts',
+        'कैलेंडर, सिलसिले और चार्ट',
+        'કૅલેન્ડર, સળંગ ક્રમ અને ચાર્ટ',
+      );
+  String get dayNote => _pick('Day note', 'दिन का नोट', 'દિવસની નોંધ');
+  String noteFor(String date) => _pick(
+        'Add a note for $date',
+        '$date के लिए नोट जोड़ें',
+        '$date માટે નોંધ ઉમેરો',
+      );
+  String get dailyNote => _pick('Daily note', 'रोज़ का नोट', 'રોજની નોંધ');
+  String get howDidThisDayGo => _pick('How did this day go?', 'आज का दिन कैसा रहा?', 'આજનો દિવસ કેવો રહ્યો?');
+  String get pauseHint => _pick(
+        'Temporarily exclude it from your daily list',
+        'कुछ समय के लिए रोज़ की सूची से हटाएँ',
+        'થોડા સમય માટે રોજની યાદીમાંથી દૂર કરો',
+      );
+  String get archive => _pick('Archive', 'संग्रह में रखें', 'સંગ્રહમાં મૂકો');
+  String get archiveHint => _pick(
+        'Hide it but keep its history',
+        'इतिहास रखकर आदत छिपाएँ',
+        'ઇતિહાસ રાખીને આદત છુપાવો',
+      );
+  String get delete => _pick('Delete', 'मिटाएँ', 'કાઢી નાખો');
+  String get deleteHint => _pick(
+        'Remove it and its history permanently',
+        'आदत और उसका इतिहास हमेशा के लिए मिटाएँ',
+        'આદત અને તેનો ઇતિહાસ કાયમ માટે કાઢી નાખો',
+      );
+  String get deleteHabit => _pick('Delete habit?', 'आदत मिटाएँ?', 'આદત કાઢી નાખવી છે?');
+  String deleteWarning(String habitName) => _pick(
+        '"$habitName" and its whole history will be removed. This cannot be undone.',
+        '“$habitName” और उसका पूरा इतिहास मिट जाएगा। इसे वापस नहीं लिया जा सकता।',
+        '“$habitName” અને તેનો બધો ઇતિહાસ ભૂંસાઈ જશે. આ ફેરફાર પાછો લઈ શકાશે નહીં.',
+      );
+  String get reviewDayHint => _pick(
+        'Choose a day to review or log',
+        'देखने या दर्ज करने के लिए दिन चुनें',
+        'જોવા કે નોંધવા માટે દિવસ પસંદ કરો',
+      );
+  String get updatedFromHealthConnect => _pick(
+        'Updated from Health Connect',
+        'Health Connect से अपडेट हुआ',
+        'Health Connectમાંથી અપડેટ થયું',
+      );
+  String get nothingNewInHealthConnect => _pick(
+        'Nothing new in Health Connect',
+        'Health Connect में कोई नई जानकारी नहीं',
+        'Health Connectમાં નવી માહિતી નથી',
+      );
+  String markedIncomplete(String habitName) => _pick(
+        '$habitName marked incomplete',
+        '$habitName को अधूरा चिह्नित किया',
+        '$habitName અધૂરું ચિહ્નિત કર્યું',
+      );
+  String habitLogged(String habitName) => _pick('$habitName logged', '$habitName दर्ज किया', '$habitName નોંધ્યું');
+  String timeCleared(String habitName) => _pick('$habitName time cleared', '$habitName का समय मिटाया', '$habitName નો સમય ભૂંસ્યો');
+  String minutesLogged(String habitName, int minuteCount) => _pick(
+        '$habitName: $minuteCount min logged',
+        '$habitName के लिए $minuteCount मिनट दर्ज किए',
+        '$habitName માટે $minuteCount મિનિટ નોંધી',
+      );
+  String get undo => _pick('Undo', 'वापस लें', 'પાછું લો');
+  String datedNote(String date) => _pick('Note · $date', 'नोट · $date', 'નોંધ · $date');
+  String get whatHappenedToday => _pick('What happened today?', 'आज क्या हुआ?', 'આજે શું થયું?');
+  String get vacationActive => _pick('Vacation active', 'छुट्टी जारी है', 'રજા ચાલુ છે');
+  String through(String date) => _pick('Through $date', '$date तक', '$date સુધી');
+  String get milestones => _pick('Milestones', 'उपलब्धियाँ', 'સિદ્ધિઓ');
+  String get habitLibrary => _pick('Habit library', 'आदतों का संग्रह', 'આદતોનો સંગ્રહ');
+  String get pastDayEditYourHistory => _pick(
+        'Past day · edit your history',
+        'पिछला दिन · रिकॉर्ड बदलें',
+        'અગાઉનો દિવસ · નોંધ બદલો',
+      );
+  String get today => _pick('Today', 'आज', 'આજે');
+  String get insights => _pick('Insights', 'विश्लेषण', 'વિશ્લેષણ');
+  String get allNotes => _pick('All notes', 'सभी नोट', 'બધી નોંધો');
+  String dueSummary(int finished, int total) => _pick(
+        '$finished of $total due habits done',
+        'तय $total में से $finished आदतें पूरी',
+        'નક્કી કરેલી $total માંથી $finished આદતો પૂરી',
+      );
+  String get dueHabitsCompleted => _pick('Due habits completed', 'तय आदतें पूरी हुईं', 'નક્કી કરેલી આદતો પૂરી થઈ');
+  String get noHabitsDueOnThisDay => _pick(
+        'No habits due on this day',
+        'इस दिन कोई आदत तय नहीं है',
+        'આ દિવસે કોઈ આદત નક્કી નથી',
+      );
+  String get allSparksLit => _pick('All sparks lit', 'सभी लक्ष्य पूरे!', 'બધાં લક્ષ્યો પૂરાં!');
+  String get allDueComplete => _pick(
+        'Every habit due on this day is complete.',
+        'इस दिन की हर तय आदत पूरी हुई।',
+        'આ દિવસની દરેક નક્કી કરેલી આદત પૂરી થઈ.',
+      );
+  String get upNext => _pick('UP NEXT', 'अब आगे', 'હવે આગળ');
+  String remaining(int count) => _pick('$count remaining', '$count बाकी', '$count બાકી');
+  String get completed => _pick('Completed', 'पूरा हुआ', 'પૂરું થયું');
+  String get streakProtected => _pick('Streak protected', 'सिलसिला सुरक्षित है', 'સળંગ ક્રમ સુરક્ષિત છે');
+  String get readyWhenYouAre => _pick('Ready when you are', 'जब चाहें शुरू करें', 'ઇચ્છો ત્યારે શરૂ કરો');
+  String get undoCompletion => _pick('Undo completion', 'पूरा होने का निशान हटाएँ', 'પૂર્ણની નિશાની દૂર કરો');
+  String get markComplete => _pick('Mark complete', 'पूरा चिह्नित करें', 'પૂર્ણ ચિહ્નિત કરો');
+  String get noHabitsOnThisDay => _pick('No habits on this day', 'इस दिन कोई आदत नहीं है', 'આ દિવસે કોઈ આદત નથી');
+  String get lightYourFirstEmber => _pick(
+        'Light your first ember',
+        'अपनी पहली आदत शुरू करें',
+        'તમારી પહેલી આદત શરૂ કરો',
+      );
+  String get pastDayEmpty => _pick(
+        'Your habits start on a later day. Go back to today to log them.',
+        'आपकी आदतें बाद में शुरू होती हैं। दर्ज करने के लिए आज पर लौटें।',
+        'તમારી આદતો પછીથી શરૂ થાય છે. નોંધવા માટે આજના દિવસે પાછા ફરો.',
+      );
+  String get addFirstHabit => _pick(
+        'Add a habit and keep it burning every day.',
+        'एक आदत जोड़ें और रोज़ निभाएँ।',
+        'એક આદત ઉમેરો અને રોજ પાળો.',
+      );
+  String get backToToday => _pick('Back to today', 'आज पर लौटें', 'આજે પાછા ફરો');
+  String get addAHabit => _pick('Add a habit', 'आदत जोड़ें', 'આદત ઉમેરો');
+
+  // Habit library
+  String get reorder => _pick('Reorder', 'क्रम बदलें', 'ક્રમ બદલો');
+  String get paused => _pick('Paused', 'रुकी हुई', 'થોભાવેલી');
+  String get archived => _pick('Archived', 'संग्रहीत', 'સંગ્રહિત');
+  String get ended => _pick('Ended', 'समाप्त', 'સમાપ્ત');
+  String get dragToChangeDashboardOrder => _pick(
+        'Drag to change dashboard order',
+        'क्रम बदलने के लिए खींचें',
+        'ક્રમ બદલવા ખેંચો',
+      );
+  String habitsError(Object error) => _pick(
+        'Could not load habits: $error',
+        'आदतें लोड नहीं हुईं। $error',
+        'આદતો લોડ ન થઈ. $error',
+      );
+  String get noPausedHabits => _pick('No paused habits', 'कोई रुकी हुई आदत नहीं', 'થોભાવેલી કોઈ આદત નથી');
+  String get noArchivedHabits => _pick('No archived habits', 'संग्रह में कोई आदत नहीं', 'સંગ્રહમાં કોઈ આદત નથી');
+  String get restore => _pick('Restore', 'वापस लाएँ', 'પાછી લાવો');
+  String get noEndedHabits => _pick('No ended habits', 'कोई समाप्त आदत नहीं', 'કોઈ આદત સમાપ્ત થઈ નથી');
+  String endedOn(String date) => _pick('Ended $date', '$date को समाप्त', '$date ના રોજ સમાપ્ત');
+
+  // Challenges and time off
+  String get badges => _pick('Badges', 'बैज', 'બૅજ');
+  String get challenges => _pick('Challenges', 'चुनौतियाँ', 'પડકારો');
+  String get timeOff => _pick('Time off', 'छुट्टी', 'રજા');
+  String get couldNotLoadMilestones => _pick(
+        'Could not load milestones.',
+        'उपलब्धियाँ लोड नहीं हुईं।',
+        'સિદ્ધિઓ લોડ ન થઈ.',
+      );
+  String badgeCount(int finished, int total) => _pick(
+        '$finished of $total badges earned',
+        '$total में से $finished बैज मिले',
+        '$total માંથી $finished બૅજ મળ્યા',
+      );
+  String get badgeProgressHint => _pick(
+        'Badges reflect your saved history. Editing a log can change your progress.',
+        'बैज आपके सहेजे गए इतिहास पर आधारित हैं। प्रविष्टि बदलने से प्रगति बदल सकती है।',
+        'બૅજ તમારા સાચવેલા ઇતિહાસ પર આધારિત છે. નોંધ બદલવાથી પ્રગતિ બદલાઈ શકે છે.',
+      );
+  String get earned => _pick('Earned', 'अर्जित', 'મેળવ્યું');
+  String get challengeLengthPrompt => _pick(
+        'How many days do you want to meet your goal?',
+        'कितने दिन अपना लक्ष्य पूरा करना चाहते हैं?',
+        'કેટલા દિવસ તમારું લક્ષ્ય પૂરું કરવા માંગો છો?',
+      );
+  String daysValue(int dayCount) => _pick('$dayCount days', '$dayCount दिन', '$dayCount દિવસ');
+  String get challengeRules => _pick(
+        'Starts today. The days can be separate. A freeze never adds a win.',
+        'आज से शुरू। दिन लगातार होना ज़रूरी नहीं। सिलसिला सुरक्षित रखने से जीत नहीं जुड़ती।',
+        'આજથી શરૂ. દિવસો સળંગ હોવા જરૂરી નથી. ક્રમ સુરક્ષિત રાખવાથી જીત ઉમેરાતી નથી.',
+      );
+  String get startChallenge => _pick('Start challenge', 'चुनौती शुरू करें', 'પડકાર શરૂ કરો');
+  String get newChallenge => _pick('New challenge', 'नई चुनौती', 'નવો પડકાર');
+  String get challengeNeedsHabit => _pick(
+        'Add or resume a habit to start a challenge.',
+        'चुनौती के लिए आदत जोड़ें या फिर शुरू करें।',
+        'પડકાર માટે આદત ઉમેરો અથવા ફરી શરૂ કરો.',
+      );
+  String get challengeLimit => _pick(
+        'One challenge per habit. Start another the day after finishing.',
+        'हर आदत की एक चुनौती। पूरी होने के अगले दिन दूसरी शुरू करें।',
+        'દરેક આદત માટે એક પડકાર. પૂરો થાય તેના બીજા દિવસે નવો શરૂ કરો.',
+      );
+  String get challengeHint => _pick(
+        'Choose a habit and reach its goal on 3, 7, 14 or 30 days. There is no deadline.',
+        'एक आदत चुनें और 3, 7, 14 या 30 दिन उसका लक्ष्य पूरा करें। कोई समय सीमा नहीं है।',
+        'આદત પસંદ કરો અને 3, 7, 14 કે 30 દિવસ તેનું લક્ષ્ય પૂરું કરો. કોઈ સમયમર્યાદા નથી.',
+      );
+  String get cancelChallenge => _pick('Cancel challenge', 'चुनौती रद्द करें', 'પડકાર રદ કરો');
+  String get cancelChallengeTitle => _pick('Cancel challenge?', 'चुनौती रद्द करें?', 'પડકાર રદ કરવો છે?');
+  String get cancelChallengeInfo => _pick(
+        'Your habit, streak and logs will stay intact.',
+        'आदत, सिलसिला और प्रविष्टियाँ बनी रहेंगी।',
+        'આદત, સળંગ ક્રમ અને નોંધો જળવાશે.',
+      );
+  String completedOn(String date) => _pick('Completed $date', '$date को पूरी हुई', '$date ના રોજ પૂરું થયું');
+  String challengeProgress(int finished, int total) => _pick(
+        '$finished of $total days met',
+        '$total में से $finished दिन लक्ष्य पूरा',
+        '$total માંથી $finished દિવસ લક્ષ્ય પૂરું',
+      );
+  String startedOn(String date) => _pick('Started $date', '$date से शुरू', '$date થી શરૂ');
+  String get inactiveHabit => _pick(
+        'This habit is currently inactive.',
+        'यह आदत अभी सक्रिय नहीं है।',
+        'આ આદત હાલ સક્રિય નથી.',
+      );
+  String get goBack => _pick('Go back', 'वापस जाएँ', 'પાછા જાઓ');
+  String get saveFailed => _pick(
+        'Could not save this change. Try again.',
+        'बदलाव सहेजा नहीं गया। फिर कोशिश करें।',
+        'ફેરફાર સચવાયો નથી. ફરી પ્રયાસ કરો.',
+      );
+  String get vacationDates => _pick('Vacation dates', 'छुट्टी की तारीखें', 'રજાની તારીખો');
+  String get todayOnly => _pick('Today only', 'सिर्फ़ आज', 'ફક્ત આજે');
+  String get daysFromToday => _pick('7 days from today', 'आज से 7 दिन', 'આજથી 7 દિવસ');
+  String get chooseDates => _pick('Choose dates', 'तारीखें चुनें', 'તારીખો પસંદ કરો');
+  String get chooseVacationDates => _pick(
+        'Choose vacation dates',
+        'छुट्टी की तारीखें चुनें',
+        'રજાની તારીખો પસંદ કરો',
+      );
+  String get scheduleVacation => _pick('Schedule vacation?', 'छुट्टी तय करें?', 'રજા નક્કી કરવી છે?');
+  String vacationConfirmation(String start, String end) => _pick(
+        '$start – $end, including both dates. Habit reminders will resume automatically. Running '
+        'timers stay active.',
+        '$start से $end तक, दोनों दिन शामिल हैं। आदतों के रिमाइंडर अपने आप फिर शुरू होंगे। चालू '
+        'टाइमर चलते रहेंगे।',
+        '$start થી $end સુધી, બંને દિવસ સહિત. આદતોનાં રિમાઇન્ડર આપમેળે ફરી શરૂ થશે. ચાલુ ટાઇમર ચાલુ રહેશે.',
+      );
+  String freezeFor(String habitName) => _pick(
+        'Freeze a day for $habitName',
+        '$habitName का एक दिन सुरक्षित करें',
+        '$habitName માટે એક દિવસ સુરક્ષિત કરો',
+      );
+  String get yesterday => _pick('Yesterday', 'कल', 'ગઈકાલે');
+  String get chooseAnUnfinishedDay => _pick('Choose an unfinished day', 'अधूरा दिन चुनें', 'અધૂરો દિવસ પસંદ કરો');
+  String get chooseAnotherDate => _pick('Choose another date', 'दूसरी तारीख चुनें', 'બીજી તારીખ પસંદ કરો');
+  String get freezeEligibility => _pick(
+        'Only unfinished, unprotected days are available. You can remove a freeze later.',
+        'सिर्फ़ अधूरे और असुरक्षित दिन चुन सकते हैं। सुरक्षा बाद में हटा सकते हैं।',
+        'માત્ર અધૂરા અને અસુરક્ષિત દિવસો પસંદ કરી શકો છો. સુરક્ષા પછીથી દૂર કરી શકશો.',
+      );
+  String get vacationMode => _pick('Vacation mode', 'छुट्टी मोड', 'રજા મોડ');
+  String get vacationInfo => _pick(
+        'Protect all habits and silence habit reminders. You can still log progress.',
+        'सभी आदतों के सिलसिले सुरक्षित रखें और रिमाइंडर बंद करें। प्रगति फिर भी दर्ज कर सकते हैं।',
+        'બધી આદતોના સળંગ ક્રમ સુરક્ષિત રાખો અને રિમાઇન્ડર બંધ કરો. તમે પ્રગતિ નોંધવાનું ચાલુ રાખી શકો છો.',
+      );
+  String get planVacation => _pick('Plan vacation', 'छुट्टी तय करें', 'રજા નક્કી કરો');
+  String get endVacationToday => _pick('End vacation today?', 'छुट्टी आज खत्म करें?', 'રજા આજે પૂરી કરવી છે?');
+  String get cancelVacation => _pick('Cancel vacation?', 'छुट्टी रद्द करें?', 'રજા રદ કરવી છે?');
+  String get endVacationInfo => _pick(
+        'Earlier days stay protected. Your regular schedule will resume.',
+        'पिछले दिन सुरक्षित रहेंगे। आपका नियमित कार्यक्रम फिर शुरू होगा।',
+        'અગાઉના દિવસો સુરક્ષિત રહેશે. તમારું નિયમિત સમયપત્રક ફરી શરૂ થશે.',
+      );
+  String get confirm => _pick('Confirm', 'पुष्टि करें', 'ખાતરી કરો');
+  String get endVacation => _pick('End vacation', 'छुट्टी खत्म करें', 'રજા પૂરી કરો');
+  String get cancelVacationLabel => _pick('Cancel vacation', 'छुट्टी रद्द करें', 'રજા રદ કરો');
+  String get streakFreezes => _pick('Streak freezes', 'सिलसिले की सुरक्षा', 'સળંગ ક્રમની સુરક્ષા');
+  String get freezeInfo => _pick(
+        'Protect one day for one habit. A protected day can cover one missed goal without adding to '
+        'your streak.',
+        'एक आदत का एक दिन सुरक्षित रखें। लक्ष्य चूकने पर भी सिलसिला नहीं टूटेगा और उसमें कोई दिन नहीं जुड़ेगा।',
+        'એક આદત માટે એક દિવસ સુરક્ષિત રાખો. લક્ષ્ય ચૂકી જશો તો પણ સળંગ ક્રમ તૂટશે નહીં કે એમાં દિવસ '
+        'ઉમેરાશે નહીં.',
+      );
+  String get freezeNeedsHabit => _pick(
+        'Add or resume a habit to freeze a day.',
+        'दिन सुरक्षित रखने के लिए आदत जोड़ें या फिर शुरू करें।',
+        'દિવસ સુરક્ષિત રાખવા આદત ઉમેરો કે ફરી શરૂ કરો.',
+      );
+  String get freezeADay => _pick('Freeze a day', 'दिन सुरक्षित करें', 'દિવસ સુરક્ષિત કરો');
+  String get habit => _pick('Habit', 'आदत', 'આદત');
+  String get removeFreeze => _pick('Remove freeze', 'सुरक्षा हटाएँ', 'સુરક્ષા દૂર કરો');
+  String get removeFreezeLabel => _pick('Remove freeze?', 'सुरक्षा हटाएँ?', 'સુરક્ષા દૂર કરવી છે?');
+  String get removeFreezeInfo => _pick(
+        'The original log will determine your streak.',
+        'मूल प्रविष्टि के आधार पर सिलसिला गिना जाएगा।',
+        'મૂળ નોંધના આધારે સળંગ ક્રમ ગણાશે.',
+      );
+  String get remove => _pick('Remove', 'हटाएँ', 'દૂર કરો');
+
+  // Notes
+  String get searchNotes => _pick('Search notes', 'नोट खोजें', 'નોંધો શોધો');
+  String get emptyNotes => _pick(
+        'No notes yet. Add one from the note button on Home.',
+        'अभी कोई नोट नहीं है। होम पर नोट बटन से एक जोड़ें।',
+        'હજી કોઈ નોંધ નથી. હોમ પર નોંધના બટનથી ઉમેરો.',
+      );
+  String get noNoteMatchesThat => _pick('No note matches that.', 'ऐसा कोई नोट नहीं मिला।', 'આવી કોઈ નોંધ મળી નથી.');
+  String get unpin => _pick('Unpin', 'पिन हटाएँ', 'પિન દૂર કરો');
+  String get pinToTheTop => _pick('Pin to the top', 'ऊपर पिन करें', 'ઉપર પિન કરો');
+
+  // Privacy and automation
+  String get logActionHint => _pick(
+        'Adds one step to the habit (a tap)',
+        'आदत में एक कदम जोड़ता है (एक टैप)',
+        'આદતમાં એક પગલું ઉમેરે છે (એક ટૅપ)',
+      );
+  String get completeActionHint => _pick(
+        'Marks the habit done for today',
+        'आज की आदत को पूरा चिह्नित करता है',
+        'આજની આદત પૂર્ણ ચિહ્નિત કરે છે',
+      );
+  String get startActionHint => _pick(
+        'Starts the habit\'s timer',
+        'आदत का टाइमर शुरू करता है',
+        'આદતનું ટાઇમર શરૂ કરે છે',
+      );
+  String get stopActionHint => _pick(
+        'Stops the timer and saves the time',
+        'टाइमर रोककर समय सहेजता है',
+        'ટાઇમર રોકીને સમય સાચવે છે',
+      );
+  String get screenLockRequired => _pick(
+        'Set up a screen lock or fingerprint on your phone first, then try again.',
+        'पहले फ़ोन पर स्क्रीन लॉक या फ़िंगरप्रिंट सेट करें, फिर कोशिश करें।',
+        'પહેલાં ફોન પર સ્ક્રીન લૉક કે ફિંગરપ્રિન્ટ સેટ કરો, પછી ફરી પ્રયાસ કરો.',
+      );
+  String get turnOnTheEmberLock => _pick('Turn on the Ember lock', 'Ember लॉक चालू करें', 'Ember લૉક ચાલુ કરો');
+  String get turnOffTheEmberLock => _pick('Turn off the Ember lock', 'Ember लॉक बंद करें', 'Ember લૉક બંધ કરો');
+  String get appLock => _pick('App lock', 'ऐप लॉक', 'ઍપ લૉક');
+  String get askBeforeOpeningEmber => _pick(
+        'Ask before opening Ember',
+        'Ember खोलने से पहले पहचान जाँचें',
+        'Ember ખોલતાં પહેલાં ઓળખ તપાસો',
+      );
+  String get unlockHint => _pick(
+        'Uses your fingerprint, face or your phone\'s PIN, pattern or password.',
+        'फ़िंगरप्रिंट, चेहरे या फ़ोन के पिन, पैटर्न या पासवर्ड का इस्तेमाल करता है।',
+        'ફિંગરપ્રિન્ટ, ચહેરો અથવા ફોનનો પિન, પેટર્ન કે પાસવર્ડ વાપરે છે.',
+      );
+  String get quickSettingsTile => _pick('Quick settings tile', 'क्विक सेटिंग टाइल', 'ક્વિક સેટિંગ ટાઇલ');
+  String get tileInstructions => _pick(
+        'Swipe down twice, tap the pencil and drag "Ember" into your tiles. Tapping it logs your next '
+        'habit that is still to do, without opening the app.',
+        'दो बार नीचे स्वाइप करें, पेंसिल पर टैप करें और “Ember” को टाइलों में खींचें। उस पर टैप करने '
+        'से ऐप खोले बिना अगली बाकी आदत दर्ज होगी।',
+        'બે વાર નીચે સ્વાઇપ કરો, પેન્સિલ પર ટૅપ કરો અને “Ember”ને ટાઇલોમાં ખેંચો. એના પર ટૅપ કરવાથી '
+        'ઍપ ખોલ્યા વગર આગળની બાકી આદત નોંધાશે.',
+      );
+  String get automationAdvanced => _pick('Automation (advanced)', 'ऑटोमेशन (उन्नत)', 'ઑટોમેશન (અદ્યતન)');
+  String get automationHint => _pick(
+        'For apps like Tasker or MacroDroid',
+        'Tasker या MacroDroid जैसे ऐप के लिए',
+        'Tasker કે MacroDroid જેવી ઍપ માટે',
+      );
+  String get automationInstructions => _pick(
+        'You can ignore this unless you use an automation app. Those apps can tell Ember to log a '
+        'habit, for example when you reach the gym. Send a broadcast with one of the actions below '
+        'and a text extra named habit holding the habit\'s name. Tap an action to copy it.',
+        'ऑटोमेशन ऐप इस्तेमाल नहीं करते तो इसे छोड़ दें। ये ऐप जिम पहुँचने जैसे मौकों पर Ember में आदत '
+        'दर्ज कर सकते हैं। नीचे की एक क्रिया के साथ ब्रॉडकास्ट भेजें। habit नाम के टेक्स्ट एक्स्ट्रा '
+        'में आदत का नाम दें। क्रिया कॉपी करने के लिए उस पर टैप करें।',
+        'ઑટોમેશન ઍપ વાપરતા ન હો તો આ છોડી દો. આવી ઍપ તમે જિમ પહોંચો ત્યારે Emberમાં આદત નોંધી શકે છે. '
+        'નીચેની એક ક્રિયા સાથે બ્રૉડકાસ્ટ મોકલો. habit નામના ટેક્સ્ટ એક્સ્ટ્રામાં આદતનું નામ આપો. '
+        'ક્રિયા કૉપી કરવા તેના પર ટૅપ કરો.',
+      );
+  String get copied => _pick('Copied', 'कॉपी हुआ', 'કૉપી થયું');
+
+  // Statistics
+  String get activityHeatmap => _pick('Activity heatmap', 'गतिविधि का नक्शा', 'પ્રવૃત્તિનો નકશો');
+  String heatmapDates(String start, String end) => _pick(
+        '$start – $end · Tap a day for details',
+        '$start – $end · विवरण के लिए दिन पर टैप करें',
+        '$start – $end · વિગત માટે દિવસ પર ટૅપ કરો',
+      );
+  String get noGoal => _pick('No goal', 'कोई लक्ष्य नहीं', 'લક્ષ્ય નથી');
+  String get less => _pick('Less', 'कम', 'ઓછું');
+  String get more => _pick('More', 'ज़्यादा', 'વધુ');
+  String dailyProgress(int met, int partial) => _pick(
+        '$met goals met, $partial partial',
+        '$met लक्ष्य पूरे, $partial अधूरे',
+        '$met લક્ષ્યો પૂરાં, $partial અધૂરાં',
+      );
+  String get previousDay => _pick('Previous day', 'पिछला दिन', 'અગાઉનો દિવસ');
+  String get nextDay => _pick('Next day', 'अगला दिन', 'આગળનો દિવસ');
+  String get noGoalsOnThisDay => _pick('No goals on this day', 'इस दिन कोई लक्ष्य नहीं', 'આ દિવસે કોઈ લક્ષ્ય નથી');
+  String get goalMet => _pick('Goal met', 'लक्ष्य पूरा', 'લક્ષ્ય પૂરું');
+  String get over => _pick('Over', 'सीमा पार', 'મર્યાદા વટાવી');
+  String get stats => _pick('Stats', 'आँकड़े', 'આંકડા');
+  String get habitInsights => _pick('Habit insights', 'आदत का विश्लेषण', 'આદતનું વિશ્લેષણ');
+  String get currentStreak => _pick('Current streak', 'मौजूदा सिलसिला', 'હાલનો સળંગ ક્રમ');
+  String get bestStreak => _pick('Best streak', 'सबसे लंबा सिलसिला', 'સૌથી લાંબો ક્રમ');
+  String get totalDone => _pick('Total done', 'कुल बार पूरा', 'કુલ વાર પૂરું');
+  String doneCount(int count) => _pick('$count done', '$count पूरे', '$count પૂરાં');
+  String get dayLabel => _pick('1 day', '1 दिन', '1 દિવસ');
+  String chartSummary(String completedDays, int total, int average) => _pick(
+        '$completedDays done out of $total · average $average%',
+        '$total में से $completedDays पूरे · औसत $average%',
+        '$total માંથી $completedDays પૂરાં · સરેરાશ $average%',
+      );
+  String get progressPerDay => _pick('Progress per day', 'रोज़ की प्रगति', 'રોજની પ્રગતિ');
+  String yearSummary(String dayCount) => _pick(
+        '$dayCount done in the last 12 months',
+        'पिछले 12 महीनों में $dayCount पूरे',
+        'છેલ્લા 12 મહિનામાં $dayCount પૂરા',
+      );
+  String get daysDonePerMonth => _pick(
+        'Days done per month',
+        'हर महीने पूरे किए गए दिन',
+        'દર મહિને પૂરા કરેલા દિવસો',
+      );
+  String get weekLabel => _pick('Week', 'हफ़्ता', 'અઠવાડિયું');
+  String get monthLabel => _pick('Month', 'महीना', 'મહિનો');
+  String get yearLabel => _pick('Year', 'साल', 'વર્ષ');
+  String get chartInteractionHint => _pick(
+        'Touch or drag across the bars for details.',
+        'विवरण के लिए बार छुएँ या उँगली खिसकाएँ।',
+        'વિગત માટે પટ્ટીને સ્પર્શો કે આંગળી ફેરવો.',
+      );
+
+  // Insights
+  String get allHabits => _pick('All habits', 'सभी आदतें', 'બધી આદતો');
+  String get categories => _pick('Categories', 'श्रेणियाँ', 'શ્રેણીઓ');
+  String get habits => _pick('Habits', 'आदतें', 'આદતો');
+  String get howInsightsWork => _pick('How insights work', 'विश्लेषण कैसे होता है', 'વિશ્લેષણ કેવી રીતે થાય છે');
+  String get insightsHelp => _pick(
+        'A habit can meet its daily goal once per day. Partial logs add colour to the heatmap. '
+        'Staying within a limit counts, including days with no time used. The brightest shade marks '
+        'the most progress in the selected view.\n\nEach day uses the goal and schedule in effect '
+        'then. For flexible schedules, each day you log counts toward activity. Weekly and monthly '
+        'streaks still use their own quotas.\n\nThe view excludes paused and archived habits. Ended '
+        'habits count through their final day. A dash means there were no eligible goals for that '
+        'period.',
+        'आदत का दैनिक लक्ष्य दिन में एक बार पूरा होता है। अधूरी प्रगति भी नक्शे में रंग भरती है। सीमा '
+        'के अंदर रहना भी सफलता है, भले ही समय इस्तेमाल न किया हो। सबसे गहरा रंग सबसे ज़्यादा प्रगति '
+        'दिखाता है।\n\nहर दिन उसी समय का लक्ष्य और कार्यक्रम लागू होता है। लचीले कार्यक्रम में हर '
+        'दर्ज दिन गिना जाता है। साप्ताहिक और मासिक सिलसिले अपने तय लक्ष्य से गिने जाते हैं।\n\nरुकी '
+        'और संग्रहीत आदतें इसमें नहीं दिखतीं। समाप्त आदतें आखिरी दिन तक गिनी जाती हैं। डैश का मतलब है '
+        'कि उस अवधि में कोई लागू लक्ष्य नहीं था।',
+        'આદતનું દૈનિક લક્ષ્ય દિવસમાં એક વાર પૂરું થાય છે. અધૂરી પ્રગતિ પણ નકશામાં રંગ ઉમેરે છે. સમય '
+        'વાપર્યો ન હોય તો પણ મર્યાદામાં રહેવું સફળતા ગણાય છે. સૌથી ઘેરો રંગ સૌથી વધુ પ્રગતિ બતાવે '
+        'છે.\n\nદરેક દિવસે તે વખતનું લક્ષ્ય અને સમયપત્રક લાગુ પડે છે. લવચીક સમયપત્રકમાં દરેક નોંધેલો '
+        'દિવસ ગણાય છે. સાપ્તાહિક અને માસિક ક્રમ તેમનાં નક્કી કરેલાં લક્ષ્યો પ્રમાણે ગણાય '
+        'છે.\n\nથોભાવેલી અને સંગ્રહિત આદતો અહીં દેખાતી નથી. સમાપ્ત થયેલી આદતો છેલ્લા દિવસ સુધી ગણાય '
+        'છે. આડી લીટીનો અર્થ એ છે કે તે સમયમાં લાગુ પડતું લક્ષ્ય નહોતું.',
+      );
+  String get couldNotLoadHabitHistory => _pick(
+        'Could not load habit history.',
+        'आदत का इतिहास लोड नहीं हुआ।',
+        'આદતનો ઇતિહાસ લોડ ન થયો.',
+      );
+  String get emptyInsights => _pick(
+        'No habits in this period. Insights appear once a habit starts.',
+        'इस अवधि में कोई आदत नहीं। आदत शुरू होने पर विश्लेषण दिखेगा।',
+        'આ સમયગાળામાં કોઈ આદત નથી. આદત શરૂ થાય ત્યારે વિશ્લેષણ દેખાશે.',
+      );
+  String get showAllHabits => _pick('Show all habits', 'सभी आदतें दिखाएँ', 'બધી આદતો બતાવો');
+  String get noEarlierGoalsToCompare => _pick(
+        'No earlier goals to compare',
+        'तुलना के लिए पुराने लक्ष्य नहीं हैं',
+        'સરખામણી માટે અગાઉનાં લક્ષ્યો નથી',
+      );
+  String get noGoalsInTheLastDays => _pick(
+        'No goals in the last 7 days',
+        'पिछले 7 दिनों में कोई लक्ष्य नहीं',
+        'છેલ્લા 7 દિવસમાં કોઈ લક્ષ્ય નથી',
+      );
+  String get sameNumberOfGoalsMet => _pick(
+        'Same number of goals met',
+        'उतने ही लक्ष्य पूरे हुए',
+        'એટલાં જ લક્ષ્યો પૂરાં થયાં',
+      );
+  String get weeklyComparison => _pick('Weekly comparison', 'साप्ताहिक तुलना', 'સાપ્તાહિક સરખામણી');
+  String get weekComparison => _pick(
+        'Last 7 vs prior 7',
+        'पिछले 7 बनाम उससे पहले के 7 दिन',
+        'છેલ્લા 7 અને અગાઉના 7 દિવસ',
+      );
+  String get goalsMet => _pick('Goals met', 'पूरे लक्ष्य', 'પૂરાં લક્ષ્યો');
+  String get partialGoals => _pick('Partial goals', 'अधूरे लक्ष्य', 'અધૂરાં લક્ષ્યો');
+  String get daysWithProgress => _pick('Days with progress', 'प्रगति वाले दिन', 'પ્રગતિવાળા દિવસો');
+  String get timeLogged => _pick('Time logged', 'दर्ज समय', 'નોંધેલો સમય');
+  String get totalLogged => _pick('Total logged', 'कुल दर्ज', 'કુલ નોંધ્યું');
+  String totalWithUnit(String unit) => _pick('Total ($unit)', 'कुल ($unit)', 'કુલ ($unit)');
+  String get byHabit => _pick('By habit', 'आदत के अनुसार', 'આદત પ્રમાણે');
+  String get goalComparison => _pick(
+        'Days meeting the goal · Previous 7 → Latest 7',
+        'लक्ष्य पूरे होने के दिन · पिछले 7 → नए 7',
+        'લક્ષ્ય પૂરું થયેલા દિવસો · અગાઉના 7 → છેલ્લા 7',
+      );
+  String get lastDays => _pick('Last 7 days', 'पिछले 7 दिन', 'છેલ્લા 7 દિવસ');
+  String sessionOf(int current, int total) => _pick(
+        'Session $current of $total',
+        '$total में से सत्र $current',
+        '$total માંથી સત્ર $current',
+      );
+  String overLimit(String duration) => _pick(
+        'Over the limit by $duration',
+        'सीमा से $duration ज़्यादा',
+        'મર્યાદા કરતાં $duration વધુ',
+      );
+  String timeRemaining(String left, String total) => _pick(
+        '$left left of $total',
+        '$total में से $left बाकी',
+        '$total માંથી $left બાકી',
+      );
+  String overGoal(String duration) => _pick(
+        'Goal reached · +$duration over',
+        'लक्ष्य पूरा · $duration ज़्यादा',
+        'લક્ષ્ય પૂરું · $duration વધુ',
+      );
+  String get goalReached => _pick('Goal reached', 'लक्ष्य पूरा', 'લક્ષ્ય પૂરું');
+  String sessionProgress(String elapsed, String total) => _pick(
+        '$elapsed of $total',
+        '$total में से $elapsed',
+        '$total માંથી $elapsed',
+      );
+  String goalTime(String duration) => _pick('Goal $duration', 'लक्ष्य $duration', 'લક્ષ્ય $duration');
+  String timeLoggedAlready(String duration) => _pick(
+        '$duration already logged',
+        '$duration पहले से दर्ज',
+        '$duration પહેલેથી નોંધ્યું',
+      );
+
+  // Timers
+  String get start => _pick('Start', 'शुरू करें', 'શરૂ કરો');
+  String get saveAVeryLongSession => _pick(
+        'Save a very long session?',
+        'इतना लंबा सत्र सहेजें?',
+        'આટલું લાંબું સત્ર સાચવવું છે?',
+      );
+  String longSessionMessage(String duration) => _pick(
+        'This timer has run for $duration. Save all of it?',
+        'टाइमर $duration से चल रहा है। पूरा समय सहेजें?',
+        'ટાઇમર $duration થી ચાલી રહ્યું છે. બધો સમય સાચવવો છે?',
+      );
+  String timeSaved(String habitName, String duration) => _pick(
+        '$habitName: $duration saved',
+        '$habitName के लिए $duration सहेजा',
+        '$habitName માટે $duration સાચવ્યું',
+      );
+  String get nothingToSaveYet => _pick(
+        'Nothing to save yet',
+        'अभी सहेजने के लिए कुछ नहीं',
+        'હજી સાચવવા માટે કશું નથી',
+      );
+  String get saveTime => _pick('Save time', 'समय सहेजें', 'સમય સાચવો');
+  String get discard => _pick('Discard', 'छोड़ दें', 'છોડી દો');
+
+  // Widget cards
+  String get jan => _pick('Jan', 'जन॰', 'જાન્યુ');
+  String get feb => _pick('Feb', 'फ़र॰', 'ફેબ્રુ');
+  String get mar => _pick('Mar', 'मार्च', 'માર્ચ');
+  String get apr => _pick('Apr', 'अप्रैल', 'એપ્રિલ');
+  String get may => _pick('May', 'मई', 'મે');
+  String get jun => _pick('Jun', 'जून', 'જૂન');
+  String get jul => _pick('Jul', 'जुल॰', 'જુલાઈ');
+  String get aug => _pick('Aug', 'अग॰', 'ઑગ');
+  String get sep => _pick('Sep', 'सित॰', 'સપ્ટે');
+  String get oct => _pick('Oct', 'अक्तू॰', 'ઑક્ટો');
+  String get nov => _pick('Nov', 'नव॰', 'નવે');
+  String get dec => _pick('Dec', 'दिस॰', 'ડિસે');
+  String timeUsed(String duration) => _pick('$duration used', '$duration इस्तेमाल हुआ', '$duration વપરાયું');
+  String minutesProgress(int elapsed, int target) => _pick(
+        '$elapsed/$target min',
+        '$elapsed/$target मिनट',
+        '$elapsed/$target મિનિટ',
+      );
+  String get todayHeading => _pick('TODAY', 'आज', 'આજે');
+  String timeHabit(String habitName) => _pick('Time $habitName', '$habitName का समय मापें', '$habitName નો સમય માપો');
+  String logHabit(String habitName) => _pick('Log $habitName', '$habitName दर्ज करें', '$habitName નોંધો');
+  String startsOn(String date) => _pick('Starts $date', 'शुरुआत $date', 'શરૂઆત $date');
+}

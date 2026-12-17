@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/strings.dart';
 import '../core/day.dart';
 import '../core/goals.dart';
 import '../core/habit_category.dart';
@@ -81,7 +82,7 @@ class HabitView {
 
   /// "750 / 2000 ml" while a counted habit is partly done, otherwise null.
   String? get progressText {
-    if (habit.limitMode) return 'Used ${formatClock(countToday)} of ${formatClock(target)}';
+    if (habit.limitMode) return strings.usedOf(formatClock(countToday), formatClock(target));
     if (habit.taskType == HabitTaskType.timed.index || target <= 1 || countToday <= 0 || isDone) return null;
     final unit = habit.unitLabel.trim();
     return unit.isEmpty ? '$countToday / $target' : '$countToday / $target $unit';

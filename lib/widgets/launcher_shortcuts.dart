@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:quick_actions/quick_actions.dart';
 
+import '../l10n/strings.dart';
 import '../core/streak.dart';
 import '../data/providers.dart';
 
@@ -21,7 +22,7 @@ class LauncherShortcuts {
 
   /// Shortcut title for a habit: timed habits open their timer.
   static String titleFor(HabitView view) =>
-      view.habit.taskType == HabitTaskType.timed.index ? 'Time ${view.habit.name}' : 'Log ${view.habit.name}';
+      view.habit.taskType == HabitTaskType.timed.index ? strings.timeHabit(view.habit.name) : strings.logHabit(view.habit.name);
 
   /// Starts listening. [onShortcut] gets the habit id when one is tapped,
   /// including when it was the shortcut that launched the app.

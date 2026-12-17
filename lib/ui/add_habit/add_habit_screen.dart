@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../l10n/strings.dart';
 import '../../core/day.dart';
 import '../../core/habit_category.dart';
 import '../../core/habit_icons.dart';
@@ -71,7 +72,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   /// The last day the habit is scheduled; null means it never ends.
   DateTime? _endDate;
 
-  static const _stepNames = ['Basics', 'Goal', 'Schedule', 'Review'];
+  static List<String> get _stepNames => [strings.basics, strings.goal, strings.schedule, strings.review];
 
   @override
   void initState() {
@@ -187,9 +188,9 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
     final logs = ref.read(completionsProvider).valueOrNull ?? const <Completion>[];
     final samples = ReminderData.group(logs, now)[widget.habit?.id]?.checkIns ?? const <String, int>{};
     final minute = smartReminderMinute(samples, currentDay(now));
-    if (minute == null) return 'Using your chosen time until 3 days show a pattern.';
+    if (minute == null) return strings.learningReminder;
     final time = TimeOfDay(hour: minute ~/ 60, minute: minute % 60);
-    return 'Smart reminder at ${time.format(context)} today';
+    return strings.smartTime(time.format(context));
   }
 
   String get _extraValue => _reminderEnabled ? formatExtraReminders(_extraTimes) : '';
@@ -200,7 +201,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       sessionSeconds: _sessionValue,
     );
     final minutes = plan.sessionSeconds ~/ 60;
-    return '${plan.count} sessions of $minutes min. You get an alert as each one ends.';
+    return strings.sessionsSummary(plan.count, minutes);
   }
 
   Future<void> _addExtraTime() async {
@@ -225,7 +226,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
     final granted = await ref.read(healthSourceProvider).requestPermission(metric);
     if (!mounted || granted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Ember can\'t read Health Connect yet. Install or open Health Connect and allow access, then edit this habit again.')),
+      SnackBar(content: Text(strings.healthUnavailable)),
     );
   }
 
@@ -249,7 +250,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       initialDate: _startDate,
       firstDate: DateTime(now.year - 10),
       lastDate: DateTime(now.year + 1, now.month, now.day),
-      helpText: 'Habit start date',
+      helpText: strings.habitStartDate,
     );
     if (picked == null) return;
     setState(() {
@@ -268,7 +269,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       initialDate: end.isBefore(_startDate) ? _startDate : end,
       firstDate: _startDate,
       lastDate: DateTime(_startDate.year + 5, _startDate.month, _startDate.day),
-      helpText: 'Habit end date',
+      helpText: strings.habitEndDate,
     );
     if (picked != null) setState(() => _endDate = startOfDay(picked));
   }
@@ -293,11 +294,11 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   /// Moves on from the current step once what it asks for is filled in.
   void _next() {
     if (_stepIndex == 0 && _name.text.trim().isEmpty) {
-      _say('Give your habit a name.');
+      _say(strings.giveYourHabitAName);
       return;
     }
     if (_stepIndex == 2 && !_weekdaysOk) {
-      _say('Pick at least one day.');
+      _say(strings.pickAtLeastOneDay);
       return;
     }
     _goTo(_stepIndex + 1);
@@ -315,22 +316,22 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   /// The goal in a few words, for the preview card.
   String _goalText() {
     String minutes(int m) {
-      if (m < 60) return '$m min';
-      return m % 60 == 0 ? '${m ~/ 60} hr' : '${m ~/ 60} hr ${m % 60} min';
+      if (m < 60) return strings.minutesValue(m);
+      return m % 60 == 0 ? strings.hoursValue(m ~/ 60) : strings.hoursMinutes(m ~/ 60, m % 60);
     }
 
-    if (_health != HealthMetric.none) return 'Health: ${_health.label}';
+    if (_health != HealthMetric.none) return strings.healthSource(_health.label);
     switch (_taskType) {
       case HabitTaskType.timed:
         final m = _positive(_duration, 30, 1440);
-        return _limit ? 'Under ${minutes(m)}' : minutes(m);
+        return _limit ? strings.underLimit(minutes(m)) : minutes(m);
       case HabitTaskType.negative:
-        return 'Avoid it';
+        return strings.avoidIt;
       case HabitTaskType.normal:
         final t = _positive(_target, 1, _targetMax);
         final unit = _unit.text.trim();
         if (unit.isNotEmpty) return '$t $unit';
-        return t == 1 ? 'Once' : '$t times';
+        return t == 1 ? strings.once : strings.timesValue(t);
     }
   }
 
@@ -338,10 +339,10 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         if (_category.text.trim().isNotEmpty) (Icons.folder_outlined, categoryLabel(_category.text)),
         (Icons.flag_rounded, _goalText()),
         (Icons.repeat_rounded, _scheduleValue.describe()),
-        if (dayKey(_startDate) != currentDayKey()) (Icons.event_rounded, 'Starts ${DateFormat('d MMM').format(_startDate)}'),
-        if (_endDate != null) (Icons.event_busy_rounded, 'Ends ${DateFormat('d MMM').format(_endDate!)}'),
+        if (dayKey(_startDate) != currentDayKey()) (Icons.event_rounded, strings.startsOn(DateFormat('d MMM').format(_startDate))),
+        if (_endDate != null) (Icons.event_busy_rounded, strings.endsOn(DateFormat('d MMM').format(_endDate!))),
         if (_reminderEnabled) (Icons.notifications_active_rounded,
-            _smartValue ? 'Smart · ${_reminderTime.format(context)} fallback' : _reminderTime.format(context)),
+            _smartValue ? strings.smartFallback(_reminderTime.format(context)) : _reminderTime.format(context)),
       ];
 
   Future<bool?> _confirm({required String title, required String message, required String action}) {
@@ -351,7 +352,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         title: Text(title),
         content: Text(message),
         actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(strings.cancel)),
           FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(action)),
         ],
       ),
@@ -362,29 +363,29 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
     final name = _name.text.trim();
     if (name.isEmpty) {
       _goTo(0);
-      _say('Give your habit a name.');
+      _say(strings.giveYourHabitAName);
       return;
     }
     if (!_weekdaysOk) {
       _goTo(2);
-      _say('Pick at least one day.');
+      _say(strings.pickAtLeastOneDay);
       return;
     }
     if (_endDate != null && _endDate!.isBefore(_startDate)) {
       _goTo(2);
-      _say('The end date must be on or after the start date.');
+      _say(strings.invalidEndDate);
       return;
     }
     if (_linkValue == null) {
       _goTo(3);
-      _say('That link does not look right. Try a web address like example.com.');
+      _say(strings.invalidLink);
       return;
     }
     if (_reminderEnabled) {
       final granted = await HabitNotificationService.instance.requestPermission();
       if (!granted && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Allow notifications in Android settings to receive habit reminders.')),
+          SnackBar(content: Text(strings.notificationsDenied)),
         );
       }
     }
@@ -397,9 +398,9 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
     if (old != null) {
       if (dayKey(_startDate) != dayKey(old.createdAt)) {
         final ok = await _confirm(
-          title: 'Change the start date?',
-          message: 'Days before the new start date stop counting towards this habit, and days since an earlier start count as missed. Nothing you logged is deleted.',
-          action: 'Change it',
+          title: strings.confirmStartChange,
+          message: strings.startChangeInfo,
+          action: strings.confirmChange,
         );
         if (ok != true || !mounted) return;
       }
@@ -415,12 +416,12 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         final choice = await showDialog<_GoalChange>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: const Text('Apply the new goal from when?'),
-            content: const Text('Past days can keep the goal they had, so your streak and history stay as they were, or everything can be judged against the new goal.'),
+            title: Text(strings.goalChangeTitle),
+            content: Text(strings.goalChangeInfo),
             actions: [
-              TextButton(onPressed: () => Navigator.of(dialogContext).pop(_GoalChange.cancel), child: const Text('Cancel')),
-              TextButton(onPressed: () => Navigator.of(dialogContext).pop(_GoalChange.allDays), child: const Text('All past days')),
-              FilledButton(onPressed: () => Navigator.of(dialogContext).pop(_GoalChange.fromToday), child: const Text('From today')),
+              TextButton(onPressed: () => Navigator.of(dialogContext).pop(_GoalChange.cancel), child: Text(strings.cancel)),
+              TextButton(onPressed: () => Navigator.of(dialogContext).pop(_GoalChange.allDays), child: Text(strings.allPastDays)),
+              FilledButton(onPressed: () => Navigator.of(dialogContext).pop(_GoalChange.fromToday), child: Text(strings.fromToday)),
             ],
           ),
         );
@@ -524,30 +525,30 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
     }
   }
 
-  static const _stepTitles = [
-    'Name your habit',
-    'Set the goal',
-    'Choose a schedule',
-    'Review and create',
+  static List<String> get _stepTitles => [
+    strings.nameHabit,
+    strings.setTheGoal,
+    strings.chooseASchedule,
+    strings.reviewAndCreate,
   ];
-  static const _stepHints = [
-    'Pick something small and clear. You can change anything later.',
-    'What counts as done?',
-    'When does it repeat, and when should Ember remind you?',
-    'Check how it looks, then create it.',
+  static List<String> get _stepHints => [
+    strings.nameHint,
+    strings.goalHint,
+    strings.scheduleHint,
+    strings.reviewHint,
   ];
 
   static const _durationPresets = [5, 10, 15, 20, 30, 45, 60, 90];
 
-  static const _scheduleChoices = <(ScheduleType, String, String)>[
-    (ScheduleType.daily, 'Every day', 'Once a day, every day.'),
-    (ScheduleType.weekdays, 'Specific days', 'Pick the weekdays it happens.'),
-    (ScheduleType.timesPerWeek, 'Times per week', 'Any days you like, a set number each week.'),
-    (ScheduleType.everyNDays, 'Every few days', 'A repeating gap, like every 3 days.'),
-    (ScheduleType.weekly, 'Weekly goal', 'A number of completions each week.'),
-    (ScheduleType.fortnightly, 'Fortnightly goal', 'A number of completions every two weeks.'),
-    (ScheduleType.monthly, 'Monthly goal', 'A number of completions each month.'),
-    (ScheduleType.yearly, 'Yearly goal', 'A number of completions each year.'),
+  static List<(ScheduleType, String, String)> get _scheduleChoices => [
+    (ScheduleType.daily, strings.everyDay, strings.onceADayEveryDay),
+    (ScheduleType.weekdays, strings.specificDays, strings.weekdayHint),
+    (ScheduleType.timesPerWeek, strings.weeklyCount, strings.flexibleWeekHint),
+    (ScheduleType.everyNDays, strings.everyFewDays, strings.intervalHint),
+    (ScheduleType.weekly, strings.weeklyGoal, strings.weeklyGoalHint),
+    (ScheduleType.fortnightly, strings.fortnightlyGoal, strings.fortnightlyGoalHint),
+    (ScheduleType.monthly, strings.monthlyGoal, strings.monthlyGoalHint),
+    (ScheduleType.yearly, strings.yearlyGoal, strings.yearlyGoalHint),
   ];
 
   @override
@@ -562,7 +563,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(editing ? 'Edit habit' : 'New habit'),
+          title: Text(editing ? strings.editHabit : strings.newHabit),
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(46),
             child: _StepTabs(labels: _stepNames, current: _stepIndex, color: _color, onTap: _goTo),
@@ -589,9 +590,9 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                   OutlinedButton(
                     key: const Key('step-back'),
                     onPressed: () => _goTo(_stepIndex - 1),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-                      child: Text('Back'),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+                      child: Text(strings.back),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -602,7 +603,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                     onPressed: _saving ? null : (editing || last ? _save : _next),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      child: Text(editing ? 'Save changes' : (last ? 'Create habit' : 'Continue')),
+                      child: Text(editing ? strings.saveChanges : (last ? strings.createHabit : strings.continueLabel)),
                     ),
                   ),
                 ),
@@ -635,9 +636,10 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   List<Widget> _basicsStep(BuildContext context) {
     final editing = widget.habit != null;
     final habits = ref.watch(allHabitsProvider).valueOrNull;
+    final templates = habitTemplates;
     final categories = categoryNames([
       if (habits != null) for (final h in habits) h.category,
-      'Health', 'Learning', 'Work', 'Personal',
+      strings.health, strings.learning, strings.work, strings.personal,
     ]).values.toList();
     return [
       const SizedBox(height: 16),
@@ -647,7 +649,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         maxLength: 60,
         textCapitalization: TextCapitalization.sentences,
         onChanged: (_) => setState(() {}),
-        decoration: const InputDecoration(labelText: 'Habit name'),
+        decoration: InputDecoration(labelText: strings.habitName),
       ),
       const SizedBox(height: 4),
       _HabitPreview(
@@ -658,15 +660,15 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         chips: const [],
       ),
       if (!editing) ...[
-        const _Label('Quick start'),
+        _Label(strings.quickStart),
         SizedBox(
           height: 44,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            itemCount: habitTemplates.length,
+            itemCount: templates.length,
             separatorBuilder: (_, __) => const SizedBox(width: 8),
             itemBuilder: (context, i) {
-              final t = habitTemplates[i];
+              final t = templates[i];
               return ActionChip(
                 key: Key('template-${t.id}'),
                 avatar: Icon(habitIconFor(t.iconKey), size: 18, color: t.color),
@@ -685,14 +687,14 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         maxLength: 32,
         onChanged: (_) => setState(() {}),
         decoration: InputDecoration(
-          labelText: 'Category (optional)',
-          hintText: 'Choose below or type a new category',
+          labelText: strings.categoryOptional,
+          hintText: strings.categoryHint,
           prefixIcon: const Icon(Icons.folder_outlined),
           counterText: '',
           suffixIcon: _category.text.isEmpty
               ? null
               : IconButton(
-                  tooltip: 'Clear category',
+                  tooltip: strings.clearCategory,
                   icon: const Icon(Icons.close_rounded),
                   onPressed: () => setState(_category.clear),
                 ),
@@ -715,9 +717,9 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
           },
         ),
       ),
-      const _Label('Icon'),
+      _Label(strings.icon),
       IconPicker(selected: _icon, color: _color, onChanged: (key) => setState(() => _icon = key)),
-      const _Label('Colour'),
+      _Label(strings.colour),
       Wrap(
         spacing: 12,
         runSpacing: 12,
@@ -748,23 +750,23 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
 
   // ---- Step 2: goal ---------------------------------------------------------
 
-  static const _typeChoices = <(HabitTaskType, IconData, String, String)>[
-    (HabitTaskType.normal, Icons.check_circle_outline_rounded, 'Do it', 'Tick it off, or count it: 8 glasses, 20 pages.'),
-    (HabitTaskType.negative, Icons.block_rounded, 'Avoid it', 'Something to stay away from, like sugar or scrolling.'),
-    (HabitTaskType.timed, Icons.timer_outlined, 'Timed', 'Track time with a timer. Set a goal or a limit.'),
+  static List<(HabitTaskType, IconData, String, String)> get _typeChoices => [
+    (HabitTaskType.normal, Icons.check_circle_outline_rounded, strings.doIt, strings.positiveHabitHint),
+    (HabitTaskType.negative, Icons.block_rounded, strings.avoidIt, strings.negativeHabitHint),
+    (HabitTaskType.timed, Icons.timer_outlined, strings.timed, strings.timedHabitHint),
   ];
 
   static String _presetLabel(int minutes) =>
-      minutes >= 60 && minutes % 60 == 0 ? '${minutes ~/ 60} hr' : '$minutes min';
+      minutes >= 60 && minutes % 60 == 0 ? strings.hoursValue(minutes ~/ 60) : strings.minutesValue(minutes);
 
   List<Widget> _goalStep(BuildContext context) {
     final muted = Theme.of(context).textTheme.bodySmall?.copyWith(color: EmberColors.textMuted);
     final fromHealth = _health != HealthMetric.none;
     final targetTitle = _taskType == HabitTaskType.timed
-        ? (!fromHealth ? (_limit ? 'Daily time limit' : 'Daily time target') : _health.goalLabel)
-        : (!fromHealth ? 'Daily completion target' : _health.goalLabel);
+        ? (!fromHealth ? (_limit ? strings.dailyTimeLimit : strings.dailyTimeTarget) : _health.goalLabel)
+        : (!fromHealth ? strings.dailyCompletionTarget : _health.goalLabel);
     return [
-      const _Section(1, 'Type'),
+      _Section(1, strings.type),
       for (final (type, icon, title, subtitle) in _typeChoices)
         _ChoiceCard(
           key: Key('type-${type.name}'),
@@ -777,12 +779,12 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
           enabled: !fromHealth,
           onTap: () => setState(() => _taskType = type),
         ),
-      if (fromHealth) Text('The type is set by the Health Connect source below.', style: muted),
+      if (fromHealth) Text(strings.healthTypeHint, style: muted),
       if (_taskType == HabitTaskType.negative)
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Apply the 2-day rule'),
-          subtitle: const Text('One missed scheduled period is allowed; two in a row break the streak.'),
+          title: Text(strings.applyTheDayRule),
+          subtitle: Text(strings.twoDayExplanation),
           value: _twoDayRule,
           onChanged: (v) => setState(() => _twoDayRule = v),
         ),
@@ -807,27 +809,27 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
           controller: _duration,
           keyboardType: TextInputType.number,
           onChanged: (_) => setState(() {}),
-          decoration: const InputDecoration(suffixText: 'minutes'),
+          decoration: InputDecoration(suffixText: strings.minutes),
         ),
         if (!fromHealth)
           SwitchListTile(
             key: const Key('limit-switch'),
             contentPadding: EdgeInsets.zero,
-            title: const Text('Keep under this time'),
-            subtitle: const Text('A limit, like 30 minutes of social media. The day stays done until the timer passes it.'),
+            title: Text(strings.keepUnderThisTime),
+            subtitle: Text(strings.limitExplanation),
             value: _limit,
             onChanged: (v) => setState(() => _limit = v),
           ),
         if (!fromHealth && !_limit) ...[
-          const _Label('Split into sessions (optional)'),
+          _Label(strings.sessionOption),
           TextField(
             key: const Key('session-field'),
             controller: _session,
             keyboardType: TextInputType.number,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              suffixText: 'minutes each',
-              hintText: 'e.g. 25 for focus rounds',
+            decoration: InputDecoration(
+              suffixText: strings.minutesEach,
+              hintText: strings.sessionLengthHint,
             ),
           ),
           if (_sessionValue > 0)
@@ -846,15 +848,15 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
           ),
         ),
         if (!fromHealth && _taskType != HabitTaskType.negative) ...[
-          const _Label('Counted in (optional)'),
+          _Label(strings.countedInOptional),
           TextField(
             key: const Key('unit-field'),
             controller: _unit,
             maxLength: 12,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(hintText: 'ml, pages, doses...', counterText: ''),
+            decoration: InputDecoration(hintText: strings.mlPagesDoses, counterText: ''),
           ),
-          const _Label('Each tap adds'),
+          _Label(strings.eachTapAdds),
           TextField(
             key: const Key('step-field'),
             controller: _step,
@@ -865,8 +867,8 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
             SwitchListTile(
               key: const Key('health-write-switch'),
               contentPadding: EdgeInsets.zero,
-              title: const Text('Save to Health Connect'),
-              subtitle: const Text('Adds each drink you log to Health Connect as water'),
+              title: Text(strings.saveToHealthConnect),
+              subtitle: Text(strings.waterSyncHint),
               value: _writeHealth,
               onChanged: (on) async {
                 final messenger = ScaffoldMessenger.of(context);
@@ -874,14 +876,14 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                 if (on && !await healthWriter.requestWaterPermission() && mounted) {
                   setState(() => _writeHealth = false);
                   messenger.showSnackBar(
-                    const SnackBar(content: Text('Health Connect did not allow writing water.')),
+                    SnackBar(content: Text(strings.waterSyncDenied)),
                   );
                 }
               },
             ),
         ],
       ],
-      const _Section(3, 'Fill in automatically', optional: true),
+      _Section(3, strings.fillInAutomatically, optional: true),
       DropdownButtonFormField<HealthMetric>(
         key: const Key('health-metric'),
         isExpanded: true,
@@ -891,7 +893,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
             DropdownMenuItem(
               value: m,
               child: Text(
-                m == HealthMetric.none ? 'No, I will log it myself' : 'From Health Connect: ${m.label}',
+                m == HealthMetric.none ? strings.noIWillLogItMyself : strings.fromHealth(m.label),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -902,7 +904,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text(
-            'Ember reads this from Health Connect when you open the app. Tapping the habit refreshes it.',
+            strings.healthHint,
             style: muted,
           ),
         ),
@@ -934,7 +936,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         );
       case ScheduleType.timesPerWeek:
         return _NumberSetting(
-          label: 'Completions per week',
+          label: strings.completionsPerWeek,
           value: _timesPerWeek,
           min: 1,
           max: 7,
@@ -942,7 +944,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         );
       case ScheduleType.everyNDays:
         return _NumberSetting(
-          label: 'Repeat every N days',
+          label: strings.repeatEveryNDays,
           value: _intervalDays,
           min: 1,
           max: 365,
@@ -953,7 +955,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       case ScheduleType.monthly:
       case ScheduleType.yearly:
         return _NumberSetting(
-          label: 'Goal completions in this period',
+          label: strings.periodGoal,
           value: _periodTarget,
           min: 1,
           max: 366,
@@ -965,7 +967,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   List<Widget> _scheduleStep(BuildContext context) {
     final end = _endDate;
     return [
-      const _Section(1, 'Repeat'),
+      _Section(1, strings.repeat),
       for (final (type, title, subtitle) in _scheduleChoices) ...[
         _ChoiceCard(
           key: Key('schedule-${type.name}'),
@@ -983,20 +985,20 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
           child: _schedule == type ? _scheduleDetail(type) : const SizedBox(width: double.infinity),
         ),
       ],
-      const _Section(2, 'Dates'),
+      _Section(2, strings.dates),
       ListTile(
         key: const Key('start-date'),
         contentPadding: EdgeInsets.zero,
         leading: const Icon(Icons.event_rounded),
         title: Text(DateFormat('EEEE, d MMM yyyy').format(_startDate)),
-        subtitle: const Text('Starts on. Pick an earlier day to log past days.'),
+        subtitle: Text(strings.startDateHint),
         onTap: _pickStartDate,
       ),
       SwitchListTile(
         key: const Key('end-date-switch'),
         contentPadding: EdgeInsets.zero,
-        title: const Text('Set an end date'),
-        subtitle: const Text('For a challenge or a short sprint. Your history stays after it ends.'),
+        title: Text(strings.setAnEndDate),
+        subtitle: Text(strings.endDateHint),
         value: end != null,
         onChanged: (on) => setState(() => _endDate = on ? addDays(_startDate, 29) : null),
       ),
@@ -1006,21 +1008,21 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.event_busy_rounded),
           title: Text(DateFormat('EEEE, d MMM yyyy').format(end)),
-          subtitle: Text('Ends on. ${_lengthText(end)}'),
+          subtitle: Text(strings.endDateSummary(_lengthText(end))),
           onTap: _pickEndDate,
         ),
-      const _Section(3, 'Reminders'),
+      _Section(3, strings.reminders),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
-        title: const Text('Daily reminder'),
-        subtitle: const Text('On scheduled days. Snooze for 10 or 30 minutes from the notification.'),
+        title: Text(strings.dailyReminder),
+        subtitle: Text(strings.reminderHint),
         value: _reminderEnabled,
         onChanged: (value) => setState(() => _reminderEnabled = value),
       ),
       if (_reminderEnabled) ...[
         ListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text(_smartValue ? 'Fallback time' : 'Reminder time'),
+          title: Text(_smartValue ? strings.fallbackTime : strings.reminderTime),
           subtitle: Text(_reminderTime.format(context)),
           trailing: const Icon(Icons.access_time_rounded),
           onTap: () => _pickReminderTime(nudge: false),
@@ -1029,9 +1031,8 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
           SwitchListTile(
             key: const Key('smart-reminders'),
             contentPadding: EdgeInsets.zero,
-            title: const Text('Smart reminders'),
-            subtitle: const Text('Save the first check-in time each day on this phone. '
-                'Use the last 28 days to remind you 15 minutes before your usual time.'),
+            title: Text(strings.smartReminders),
+            subtitle: Text(strings.smartReminderHint),
             value: _smartReminders,
             onChanged: (value) => setState(() => _smartReminders = value),
           ),
@@ -1063,7 +1064,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                 ActionChip(
                   key: const Key('add-extra-time'),
                   avatar: const Icon(Icons.add_alarm_rounded, size: 18),
-                  label: Text(_extraTimes.isEmpty ? 'Add another time (other doses)' : 'Add another time'),
+                  label: Text(_extraTimes.isEmpty ? strings.addDoseReminder : strings.addAnotherTime),
                   onPressed: _addExtraTime,
                 ),
             ],
@@ -1071,15 +1072,15 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Partial-progress nudge'),
-          subtitle: const Text('Send a second reminder later in the day'),
+          title: Text(strings.partialProgressNudge),
+          subtitle: Text(strings.nudgeHint),
           value: _partialNudgeEnabled,
           onChanged: (value) => setState(() => _partialNudgeEnabled = value),
         ),
         if (_partialNudgeEnabled)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Nudge time'),
+            title: Text(strings.nudgeTime),
             subtitle: Text(_partialNudgeTime.format(context)),
             trailing: const Icon(Icons.access_time_rounded),
             onTap: () => _pickReminderTime(nudge: true),
@@ -1090,7 +1091,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
 
   String _lengthText(DateTime end) {
     final days = daysBetween(_startDate, end) + 1;
-    return days == 1 ? '1 day in total.' : '$days days in total.';
+    return days == 1 ? strings.dayInTotal : strings.daysTotal(days);
   }
 
   static IconData _scheduleIcon(ScheduleType type) {
@@ -1123,15 +1124,15 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         color: _color,
         chips: _summaryChips(context),
       ),
-      const _Label('Link (optional)'),
+      _Label(strings.linkOptional),
       TextField(
         key: const Key('link-field'),
         controller: _link,
         keyboardType: TextInputType.url,
-        decoration: const InputDecoration(
-          hintText: 'example.com or an app link',
-          helperText: 'Adds an "Open link" button to the habit, for a website or an app.',
-          prefixIcon: Icon(Icons.link_rounded),
+        decoration: InputDecoration(
+          hintText: strings.linkExample,
+          helperText: strings.linkHint,
+          prefixIcon: const Icon(Icons.link_rounded),
         ),
       ),
     ];
@@ -1242,10 +1243,10 @@ class _Section extends StatelessWidget {
           Expanded(
             child: Text(
               title.toUpperCase(),
-              style: textTheme.labelMedium?.copyWith(color: EmberColors.textMuted, letterSpacing: 1.3),
+              style: textTheme.labelMedium?.copyWith(color: EmberColors.textMuted, letterSpacing: strings == AppLanguage.en ? 1.3 : 0),
             ),
           ),
-          if (optional) Text('Optional', style: textTheme.labelSmall?.copyWith(color: EmberColors.textMuted)),
+          if (optional) Text(strings.optional, style: textTheme.labelSmall?.copyWith(color: EmberColors.textMuted)),
         ],
       ),
     );
@@ -1366,7 +1367,7 @@ class _HabitPreview extends StatelessWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
-                  name.isEmpty ? 'Your habit' : name,
+                  name.isEmpty ? strings.yourHabit : name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.titleLarge?.copyWith(color: on, fontWeight: FontWeight.w700),
@@ -1419,7 +1420,7 @@ class _Label extends StatelessWidget {
           value.toUpperCase(),
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 color: EmberColors.textMuted,
-                letterSpacing: 1.3,
+                letterSpacing: strings == AppLanguage.en ? 1.3 : 0,
               ),
         ),
       );

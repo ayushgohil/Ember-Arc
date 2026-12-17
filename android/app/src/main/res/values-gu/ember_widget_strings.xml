@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ember_widget_streak">તમે કેટલા દિવસ સતત આદત પાળી તે મોટા અંકોમાં જુઓ.</string>
+    <string name="ember_widget_ring">એક આદતની પ્રગતિનું વર્તુળ. નોંધવા માટે ટૅપ કરો.</string>
+    <string name="ember_widget_week">એક આદતનો સાપ્તાહિક બાર ચાર્ટ, સોમવારથી રવિવાર સુધી.</string>
+    <string name="ember_widget_trend">છેલ્લા 30 દિવસમાં એક આદતની પ્રગતિનો રેખાચિત્ર.</string>
+    <string name="ember_widget_month">આ મહિનાના પૂરા થયેલા, છૂટેલા, આજના અને આવનારા દિવસો બિંદુઓમાં જુઓ.</string>
+    <string name="ember_widget_grid">આદતોની પ્રગતિ નાનાં વર્તુળોમાં. બાકી રહેલાં કામ પહેલાં.</string>
+    <string name="ember_widget_list">આજની આદતોની યાદી. નોંધવા માટે આદત પર ટૅપ કરો.</string>
+    <string name="ember_label_today">Ember: આજે</string>
+    <string name="ember_label_streak">Ember: સળંગ દિવસો</string>
+    <string name="ember_label_ring">Ember: વર્તુળ</string>
+    <string name="ember_label_week">Ember: અઠવાડિયું</string>
+    <string name="ember_label_trend">Ember: વલણ</string>
+    <string name="ember_label_month">Ember: મહિનો</string>
+    <string name="ember_label_habits">Ember: આદતો</string>
+    <string name="ember_all_done">Ember: બધું પૂરું</string>
+    <string name="ember_tap_log">નોંધવા માટે ટૅપ કરો</string>
+    <string name="ember_nothing">નોંધવાનું કંઈ બાકી નથી</string>
+    <string name="ember_logged">%1$s નોંધ્યું</string>
+    <string name="ember_done">પૂરું</string>
+    <string name="ember_add_first">પહેલાં Ember ખોલીને આદત ઉમેરો, પછી આ વિજેટ ફરી ઉમેરો.</string>
+    <string name="ember_ok">બરાબર</string>
+    <string name="ember_habit">કઈ આદત?</string>
+    <string name="ember_dark">ઘેરો</string>
+    <string name="ember_glass">કાચ</string>
+    <string name="ember_color">આદતનો રંગ</string>
+    <string name="ember_look">કેવો દેખાવ જોઈએ?</string>
+    <string name="ember_start">શરૂ કરવા માટે Ember ખોલો</string>
+</resources>
