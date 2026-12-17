@@ -25,7 +25,7 @@ Future<void> refreshEmberReminders() async {
   try {
     final db = AppDatabase();
     try {
-      await HabitNotificationService.instance.renewReminders(await db.activeHabitsNow());
+      await HabitNotificationService.instance.renewReminders(await db.activeHabitsNow(), await db.protectionsNow());
     } finally {
       await db.close();
     }

@@ -20,7 +20,7 @@ class HomeScreenWidget {
   static WidgetSummary summaryFor(List<HabitView> views, DateTime day) {
     return buildWidgetSummary([
       for (final v in views)
-        if (v.schedule.isDue(day))
+        if (v.isDueOn(day))
           WidgetHabit(
             name: v.habit.name,
             done: v.isDone,

@@ -17,6 +17,7 @@ import 'up_next_fold.dart';
 import '../common/text_dialogs.dart';
 import '../backup/backup_screen.dart';
 import '../library/habit_library_screen.dart';
+import '../milestones/milestones_screen.dart';
 import '../stats/insights_screen.dart';
 import '../timer/running_timers_banner.dart';
 import 'dashboard.dart';
@@ -110,7 +111,7 @@ class HomeScreen extends ConsumerWidget {
   }
 
   bool _allDueDone(List<HabitView> views, DateTime day) {
-    final due = views.where((view) => view.schedule.isDue(day)).toList();
+    final due = views.where((view) => view.isDueOn(day)).toList();
     return due.isNotEmpty && due.every((view) => view.isDone);
   }
 
@@ -118,6 +119,9 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final viewsAsync = ref.watch(habitViewsProvider);
     final selectedDay = ref.watch(todayProvider);
+    final activeVacation = ref.watch(protectionsProvider).valueOrNull?.where((p) =>
+        p.habitId == null && p.startsOn.compareTo(currentDayKey()) <= 0 &&
+        p.endsOn.compareTo(currentDayKey()) >= 0).firstOrNull;
     final filter = ref.watch(dashboardFilterProvider);
     final grouped = ref.watch(groupRingsProvider) ?? true;
     ref.listen<AsyncValue<List<HabitView>>>(habitViewsProvider, (previous, next) {
@@ -148,6 +152,18 @@ class HomeScreen extends ConsumerWidget {
                 onBackup: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BackupScreen())),
               ),
             ),
+            if (activeVacation != null && selectedDay == currentDay())
+              SliverToBoxAdapter(
+                child: ListTile(
+                  leading: Icon(Icons.beach_access_rounded, color: EmberColors.glow),
+                  title: const Text('Vacation active'),
+                  subtitle: Text('Through ${DateFormat.yMMMd().format(DateTime.parse(activeVacation.endsOn))}'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const MilestonesScreen(initialTab: 2),
+                  )),
+                ),
+              ),
             const SliverToBoxAdapter(child: RunningTimersBanner()),
             ...viewsAsync.when<List<Widget>>(
               data: (views) {
@@ -286,11 +302,14 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final total = views?.where((v) => v.schedule.isDue(day)).length ?? 0;
-    final done = views?.where((v) => v.schedule.isDue(day) && v.isDone).length ?? 0;
+    final total = views?.where((v) => v.isDueOn(day)).length ?? 0;
+    final done = views?.where((v) => v.isDueOn(day) && v.isDone).length ?? 0;
     final isToday = dayKey(day) == currentDayKey();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 18),
+      padding: EdgeInsets.fromLTRB(
+        MediaQuery.sizeOf(context).width < 380 ? 10 : 20, 20,
+        MediaQuery.sizeOf(context).width < 380 ? 10 : 20, 18,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -304,6 +323,13 @@ class _Header extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text('EMBER', style: textTheme.labelLarge?.copyWith(color: EmberColors.ember, letterSpacing: 3, fontWeight: FontWeight.w700)),
                 ),
+              ),
+              IconButton(
+                tooltip: 'Milestones',
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const MilestonesScreen(),
+                )),
+                icon: Icon(Icons.emoji_events_outlined, color: EmberColors.glow),
               ),
               IconButton(
                 tooltip: 'Daily note',
@@ -465,10 +491,10 @@ class _UpNextState extends ConsumerState<_UpNext> {
     // The person's saved choice wins; otherwise long lists start folded.
     final open = ref.watch(upNextFoldProvider) ?? views.length <= upNextAutoCollapseAbove;
     final ordered = [
-      ...views.where((v) => v.schedule.isDue(day) && !v.isDone),
-      ...views.where((v) => !v.schedule.isDue(day) || v.isDone),
+      ...views.where((v) => v.isDueOn(day) && !v.isDone),
+      ...views.where((v) => !v.isDueOn(day) || v.isDone),
     ];
-    final pending = ordered.where((v) => v.schedule.isDue(day) && !v.isDone).length;
+    final pending = ordered.where((v) => v.isDueOn(day) && !v.isDone).length;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 22),
       child: Column(
@@ -535,8 +561,8 @@ class _UpNextState extends ConsumerState<_UpNext> {
                 moved.insert(newIndex, item);
                 // Only reorder inside the dragged habit's own group, so the
                 // pending-first display order never leaks into the saved order.
-                final itemIsPending = item.schedule.isDue(day) && !item.isDone;
-                bool isPending(HabitView v) => v.schedule.isDue(day) && !v.isDone;
+                final itemIsPending = item.isDueOn(day) && !item.isDone;
+                bool isPending(HabitView v) => v.isDueOn(day) && !v.isDone;
                 // Preserve the slots of hidden categories, statuses and dates.
                 final active = ref.read(habitsProvider).valueOrNull;
                 if (active == null) return;
@@ -555,7 +581,7 @@ class _UpNextState extends ConsumerState<_UpNext> {
               itemBuilder: (context, index) {
                 final view = ordered[index];
                 final done = view.isDone;
-                final due = view.schedule.isDue(day);
+                final due = view.isDueOn(day);
                 return ListTile(
                   key: ValueKey(view.habit.id),
                   leading: CircleAvatar(
@@ -564,7 +590,8 @@ class _UpNextState extends ConsumerState<_UpNext> {
                     child: Icon(done ? Icons.check_rounded : habitIconFor(view.habit.iconKey), size: 18, color: Color(view.habit.colorValue)),
                   ),
                   title: Text(view.habit.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  subtitle: Text(done ? 'Completed' : due ? (view.progressText ?? 'Ready when you are') : view.schedule.describe(),
+                  subtitle: Text(done ? 'Completed' : view.isProtected ? 'Streak protected'
+                      : due ? (view.progressText ?? 'Ready when you are') : view.schedule.describe(),
                       style: TextStyle(color: done ? EmberColors.glow : EmberColors.textMuted, fontSize: 12)),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,

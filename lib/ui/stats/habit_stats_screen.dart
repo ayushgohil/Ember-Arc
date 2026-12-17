@@ -254,6 +254,7 @@ class _CalendarCard extends StatelessWidget {
                               today: today,
                               start: start,
                               limit: history.habit.limitMode,
+                              protected: history.protectedDays.contains(dayKey(day)),
                             ),
                             isToday: day == currentDay(),
                             color: color,
@@ -295,6 +296,9 @@ class _DayCell extends StatelessWidget {
       case DayState.partial:
         fill = color.withValues(alpha: .35);
         text = EmberColors.text;
+      case DayState.protected:
+        fill = EmberColors.glow.withValues(alpha: .12);
+        text = EmberColors.glow;
       case DayState.missed:
         fill = EmberColors.surfaceHigh;
         text = EmberColors.text;
@@ -318,7 +322,15 @@ class _DayCell extends StatelessWidget {
               shape: BoxShape.circle,
               border: isToday ? Border.all(color: color, width: 2) : null,
             ),
-            child: Text('${day.day}', style: TextStyle(color: text, fontWeight: state == DayState.done ? FontWeight.w700 : FontWeight.w500)),
+            child: state == DayState.protected
+                ? Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.ac_unit_rounded, size: 12, color: text, semanticLabel: 'Streak protected'),
+                      Text('${day.day}', style: TextStyle(color: text, fontSize: 11)),
+                    ],
+                  )
+                : Text('${day.day}', style: TextStyle(color: text, fontWeight: state == DayState.done ? FontWeight.w700 : FontWeight.w500)),
           ),
         ),
       ),

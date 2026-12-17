@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/day.dart';
 import '../core/goals.dart';
 import '../core/habit_category.dart';
+import '../core/protected_days.dart';
 import '../core/streak.dart';
 import '../health/health_writer.dart';
 import '../core/timer.dart';
@@ -16,6 +17,7 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   ref.onDispose(db.close);
   return db;
 });
+final reminderRefreshProvider = Provider((ref) => ReminderRefreshQueue());
 final todayProvider = StateProvider<DateTime>((ref) => currentDay());
 
 /// Minutes after midnight when a new day begins. Changing it moves "today".
@@ -41,6 +43,16 @@ final goalsProvider = StreamProvider<List<HabitGoal>>((ref) => ref.watch(databas
 final timersProvider = StreamProvider<List<ActiveTimer>>((ref) => ref.watch(databaseProvider).watchTimers());
 final completionsProvider =StreamProvider<List<Completion>>((ref) => ref.watch(databaseProvider).watchAllCompletions());
 
+final protectionsProvider = StreamProvider<List<DayProtection>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return db.select(db.dayProtections).watch();
+});
+
+final challengesProvider = StreamProvider<List<HabitChallenge>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return db.select(db.habitChallenges).watch();
+});
+
 class HabitView {
   const HabitView({
     required this.history,
@@ -48,6 +60,7 @@ class HabitView {
     required this.schedule,
     required this.target,
     this.atRisk = false,
+    this.isProtected = false,
   });
   final HabitHistory history;
   Habit get habit => history.habit;
@@ -61,7 +74,9 @@ class HabitView {
 
   /// Not doing this today would end its streak (only set when viewing today).
   final bool atRisk;
-  bool get isDone => meetsGoal(countToday, target, limit: habit.limitMode);
+  final bool isProtected;
+  bool isDueOn(DateTime day) => !history.protectedDays.contains(dayKey(day)) && schedule.isDue(day);
+  bool get isDone => !(isProtected && countToday == 0) && meetsGoal(countToday, target, limit: habit.limitMode);
 
   /// "750 / 2000 ml" while a counted habit is partly done, otherwise null.
   String? get progressText {
@@ -122,14 +137,16 @@ AsyncValue<List<HabitView>> _viewsFor(
   AsyncValue<List<Habit>> h,
   AsyncValue<List<Completion>> c,
   AsyncValue<List<HabitGoal>> g,
+  AsyncValue<List<DayProtection>> p,
   DateTime day,
 ) {
-  final error = h.error ?? c.error ?? g.error;
+  final error = h.error ?? c.error ?? g.error ?? p.error;
   if (error != null) return AsyncValue.error(error, StackTrace.current);
   final habits = h.valueOrNull;
   final completions = c.valueOrNull;
   final goals = g.valueOrNull;
-  if (habits == null || completions == null || goals == null) return const AsyncValue.loading();
+  final protections = p.valueOrNull;
+  if (habits == null || completions == null || goals == null || protections == null) return const AsyncValue.loading();
   final byHabit = <int, Map<String, int>>{};
   for (final item in completions) {
     (byHabit[item.habitId] ??= {})[item.day] = item.amount;
@@ -145,7 +162,7 @@ AsyncValue<List<HabitView>> _viewsFor(
       if (hasStartedBy(habit.createdAt, day) && !hasEndedBefore(habit.endDate, day))
         _view(
           habit, timelineFor(habit, goalsByHabit[habit.id] ?? const []),
-          byHabit[habit.id] ?? const {}, day, key,
+          byHabit[habit.id] ?? const {}, day, key, protectionFor(protections, habit.id),
         ),
   ]);
 }
@@ -161,7 +178,8 @@ Future<List<HabitView>> loadViewsOn(AppDatabase db, DateTime day) async {
     final completions = await (db.select(db.completions)..where((c) => c.habitId.isIn(ids))).get();
     final goals = await (db.select(db.habitGoals)..where((g) => g.habitId.isIn(ids))).get();
     return _viewsFor(
-      AsyncValue.data(habits), AsyncValue.data(completions), AsyncValue.data(goals), day,
+      AsyncValue.data(habits), AsyncValue.data(completions), AsyncValue.data(goals),
+      AsyncValue.data(await db.protectionsNow()), day,
     ).requireValue;
   });
 }
@@ -174,6 +192,7 @@ final habitViewsProvider = Provider<AsyncValue<List<HabitView>>>((ref) {
     ref.watch(habitsProvider),
     ref.watch(completionsProvider),
     ref.watch(goalsProvider),
+    ref.watch(protectionsProvider),
     selected,
   );
 });
@@ -186,19 +205,22 @@ final liveTodayViewsProvider = Provider<AsyncValue<List<HabitView>>>((ref) {
     ref.watch(habitsProvider),
     ref.watch(completionsProvider),
     ref.watch(goalsProvider),
+    ref.watch(protectionsProvider),
     currentDay(),
   );
 });
 
-HabitView _view(Habit habit, GoalTimeline timeline, Map<String, int> amounts, DateTime day, String key) {
+HabitView _view(Habit habit, GoalTimeline timeline, Map<String, int> amounts, DateTime day, String key, ProtectedDays protectedDays) {
   final isToday = key == currentDayKey();
-  final history = buildHistory(habit, timeline, amounts, day);
+  final history = buildHistory(habit, timeline, amounts, day, protectedDays: protectedDays);
   return HabitView(
+    isProtected: protectedDays.contains(key),
     atRisk: isToday &&
         !habit.limitMode &&
         streakAtRisk(
           schedule: timeline.latest.schedule,
           doneDays: history.doneDays,
+          protectedDays: protectedDays,
           createdAt: habit.createdAt,
           today: day,
           taskType: HabitTaskType.values[habit.taskType],
@@ -219,7 +241,9 @@ class HabitHistory {
     required this.stats,
     required this.timeline,
     required this.doneDays,
+    this.protectedDays = const ProtectedDays(),
   });
+  final ProtectedDays protectedDays;
   final Habit habit;
   final Map<String, int> amounts;
   final HabitStats stats;
@@ -236,15 +260,21 @@ class HabitHistory {
   int get totalDone => doneDays.length;
 }
 
-HabitHistory buildHistory(Habit habit, GoalTimeline timeline, Map<String, int> amounts, DateTime today) {
+HabitHistory buildHistory(Habit habit, GoalTimeline timeline, Map<String, int> amounts, DateTime today,
+    {ProtectedDays protectedDays = const ProtectedDays()}) {
   final through = _throughDay(habit, today);
   final done = habit.limitMode
       ? timeline.underLimitDays(amounts, habit.createdAt, through)
       : timeline.doneDays(amounts);
+  if (habit.limitMode && !protectedDays.isEmpty) {
+    done.removeWhere((key) => (amounts[key] ?? 0) == 0 && protectedDays.contains(key));
+  }
   return HabitHistory(
+    protectedDays: protectedDays,
     habit: habit,
     amounts: amounts,
     stats: calculateHabitStats(
+      protectedDays: protectedDays,
       schedule: timeline.latest.schedule,
       doneDays: done,
       createdAt: habit.createdAt,
@@ -267,13 +297,15 @@ final habitHistoryProvider = Provider.family<HabitHistory?, int>((ref, id) {
   final habits = ref.watch(allHabitsProvider).valueOrNull;
   final completions = ref.watch(completionsProvider).valueOrNull;
   final goals = ref.watch(goalsProvider).valueOrNull;
-  if (habits == null || completions == null || goals == null) return null;
+  final protections = ref.watch(protectionsProvider).valueOrNull;
+  if (habits == null || completions == null || goals == null || protections == null) return null;
   final matches = habits.where((h) => h.id == id);
   if (matches.isEmpty) return null;
   final amounts = <String, int>{
     for (final c in completions) if (c.habitId == id) c.day: c.amount,
   };
-  return buildHistory(matches.first, timelineFor(matches.first, goals), amounts, today);
+  return buildHistory(matches.first, timelineFor(matches.first, goals), amounts, today,
+      protectedDays: protectionFor(protections, id));
 });
 
 class HabitActions {
@@ -383,7 +415,7 @@ class HabitActions {
     if (habit == null) {
       await HabitNotificationService.instance.cancelHabit(id);
     } else {
-      await HabitNotificationService.instance.syncHabit(habit);
+      await HabitNotificationService.instance.syncHabit(habit, protections: await _db.protectionsNow());
     }
   }
 

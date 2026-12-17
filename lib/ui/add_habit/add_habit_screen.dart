@@ -480,7 +480,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
     final savedHabit = await (db.select(db.habits)
           ..where((row) => row.id.equals(savedHabitId)))
         .getSingle();
-    await HabitNotificationService.instance.syncHabit(savedHabit);
+    await HabitNotificationService.instance.syncHabit(savedHabit, protections: await db.protectionsNow());
     if (_health != HealthMetric.none) {
       // Fill in today from Health Connect right away; never blocks saving.
       ref.read(healthSyncProvider).syncNow();

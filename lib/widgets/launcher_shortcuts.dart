@@ -42,7 +42,7 @@ class LauncherShortcuts {
     try {
       final todo = [
         for (final v in views)
-          if (v.schedule.isDue(day) && !v.isDone) v,
+          if (v.isDueOn(day) && !v.isDone) v,
       ].take(maxShortcuts).toList();
       final key = todo.map((v) => '${v.habit.id}:${titleFor(v)}').join('|');
       if (key == _lastSent) return;

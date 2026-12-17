@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../core/day.dart';
+import '../core/protected_days.dart';
 import '../core/timer.dart';
 
 part 'database.g.dart';
@@ -153,14 +154,45 @@ class HabitGoals extends Table {
       ];
 }
 
-@DriftDatabase(tables: [Habits, Completions, DayNotes, ActiveTimers, HabitGoals])
+/// A null habit is an app-wide vacation. An individual freeze spans one day.
+class DayProtections extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get habitId => integer().nullable().references(Habits, #id, onDelete: KeyAction.cascade)();
+  TextColumn get startsOn => text()();
+  TextColumn get endsOn => text()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [{habitId, startsOn}];
+}
+
+/// The goal is a number of distinct successful days, without a deadline.
+class HabitChallenges extends Table {
+  IntColumn get habitId => integer().references(Habits, #id, onDelete: KeyAction.cascade)();
+  TextColumn get startsOn => text()();
+  IntColumn get targetDays => integer()();
+
+  @override
+  Set<Column> get primaryKey => {habitId, startsOn};
+}
+
+ProtectedDays protectionFor(List<DayProtection> rows, int habitId) => rows.isEmpty
+    ? const ProtectedDays()
+    : ProtectedDays(
+        freezes: {for (final row in rows) if (row.habitId == habitId) row.startsOn},
+        vacations: [
+          for (final row in rows)
+            if (row.habitId == null) (first: row.startsOn, last: row.endsOn),
+        ],
+      );
+
+@DriftDatabase(tables: [Habits, Completions, DayNotes, ActiveTimers, HabitGoals, DayProtections, HabitChallenges])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -199,6 +231,10 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 10) {
             await m.addColumn(habits, habits.sessionSeconds);
+          }
+          if (from < 15) {
+            await m.createTable(dayProtections);
+            await m.createTable(habitChallenges);
           }
           if (from < 14) {
             await m.addColumn(habits, habits.category);
@@ -282,8 +318,12 @@ class AppDatabase extends _$AppDatabase {
     required List<Completion> completionRows,
     required List<DayNote> noteRows,
     required List<HabitGoal> goalRows,
+    List<DayProtection> protectionRows = const [],
+    List<HabitChallenge> challengeRows = const [],
   }) {
     return transaction(() async {
+      await delete(dayProtections).go();
+      await delete(habitChallenges).go();
       await delete(activeTimers).go();
       await delete(habitGoals).go();
       await delete(completions).go();
@@ -294,6 +334,8 @@ class AppDatabase extends _$AppDatabase {
         b.insertAll(completions, completionRows);
         b.insertAll(dayNotes, noteRows);
         b.insertAll(habitGoals, goalRows);
+        b.insertAll(dayProtections, protectionRows);
+        b.insertAll(habitChallenges, challengeRows);
       });
       final withGoals = {for (final g in goalRows) g.habitId};
       for (final habit in habitRows) {
@@ -303,6 +345,58 @@ class AppDatabase extends _$AppDatabase {
       }
     });
   }
+
+  Future<List<DayProtection>> protectionsNow() => select(dayProtections).get();
+
+  Future<void> freezeDay(int habitId, DateTime day) async {
+    final key = dayKey(day);
+    await into(dayProtections).insert(
+      DayProtectionsCompanion.insert(habitId: Value(habitId), startsOn: key, endsOn: key),
+      mode: InsertMode.insertOrIgnore,
+    );
+  }
+
+  Future<void> removeFreeze(int habitId, String day) =>
+      (delete(dayProtections)..where((p) => p.habitId.equals(habitId) & p.startsOn.equals(day))).go();
+
+  /// One ongoing or upcoming vacation. Past days remain protected indefinitely.
+  Future<void> scheduleVacation(DateTime first, DateTime last) => transaction(() async {
+    final today = currentDayKey();
+    if (dayKey(first).compareTo(today) < 0 || dayKey(first).compareTo(dayKey(last)) > 0) {
+      throw ArgumentError('Choose a current or future date range.');
+    }
+    final existing = await (select(dayProtections)
+          ..where((p) => p.habitId.isNull() & p.endsOn.isBiggerOrEqualValue(today)))
+        .get();
+    if (existing.isNotEmpty) throw StateError('A vacation is already planned.');
+    await into(dayProtections).insert(
+      DayProtectionsCompanion.insert(startsOn: dayKey(first), endsOn: dayKey(last)),
+    );
+  });
+
+  Future<void> endVacation(DayProtection vacation) async {
+    if (vacation.habitId != null) throw ArgumentError('Expected a vacation.');
+    final day = currentDay();
+    final key = dayKey(day);
+    if (vacation.endsOn.compareTo(key) < 0) return;
+    if (vacation.startsOn.compareTo(key) >= 0) {
+      await (delete(dayProtections)..where((p) => p.id.equals(vacation.id) & p.habitId.isNull())).go();
+    } else {
+      await (update(dayProtections)..where((p) => p.id.equals(vacation.id) & p.habitId.isNull()))
+          .write(DayProtectionsCompanion(endsOn: Value(dayKey(addDays(day, -1)))));
+    }
+  }
+
+  Future<void> startChallenge(int habitId, int targetDays) async {
+    if (targetDays < 1) throw ArgumentError.value(targetDays);
+    await into(habitChallenges).insert(HabitChallengesCompanion.insert(
+      habitId: habitId, startsOn: currentDayKey(), targetDays: targetDays,
+    ));
+  }
+
+  Future<void> cancelChallenge(HabitChallenge challenge) =>
+      (delete(habitChallenges)..where((c) =>
+          c.habitId.equals(challenge.habitId) & c.startsOn.equals(challenge.startsOn))).go();
 
   /// Habits that are filled in from a health app and still in use.
   Future<List<Habit>> healthLinkedHabits() =>

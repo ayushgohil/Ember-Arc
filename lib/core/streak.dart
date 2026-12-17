@@ -1,4 +1,5 @@
 import 'day.dart';
+import 'protected_days.dart';
 
 enum ScheduleType {
   daily,
@@ -196,6 +197,32 @@ bool _periodComplete(Schedule schedule, _Period period, Set<String> doneDays) {
   return count >= schedule.target;
 }
 
+/// Leave a protected, unfinished period out of both the streak and the
+/// completion denominator. Real completions always take priority. For quota
+/// schedules each protected date can cover at most one missing day.
+List<_Period> _scoredPeriods(Schedule schedule, DateTime start, DateTime end,
+    Set<String> doneDays, ProtectedDays protectedDays) {
+  final periods = _periods(schedule, start, end);
+  if (protectedDays.isEmpty) return periods;
+  periods.removeWhere((period) {
+    var met = 0;
+    var excused = 0;
+    final first = period.start.isBefore(start) ? start : period.start;
+    final last = period.end.isAfter(end) ? end : period.end;
+    for (var day = first; !day.isAfter(last); day = addDays(day, 1)) {
+      if (schedule.type != ScheduleType.everyNDays && !schedule.isDue(day)) continue;
+      final key = dayKey(day);
+      if (doneDays.contains(key)) {
+        met++;
+      } else if (protectedDays.contains(key)) {
+        excused++;
+      }
+    }
+    return met < schedule.target && met + excused >= schedule.target;
+  });
+  return periods;
+}
+
 /// How much of a period was achieved, from 0 to 1. Each day counts for the
 /// share of its target reached, so a half-finished day is half a day.
 double _periodCredit(Schedule schedule, _Period period, Map<String, double> dayProgress) {
@@ -220,11 +247,12 @@ HabitStats calculateHabitStats({
   required DateTime today,
   HabitTaskType taskType = HabitTaskType.normal,
   bool twoDayRule = false,
+  ProtectedDays protectedDays = const ProtectedDays(),
   Map<String, double>? dayProgress,
 }) {
   final start = startOfDay(createdAt);
   final end = startOfDay(today);
-  final periods = _periods(schedule, start, end);
+  final periods = _scoredPeriods(schedule, start, end, doneDays, protectedDays);
   final completed = periods.map((p) => _periodComplete(schedule, p, doneDays)).toList();
   final total = periods.length;
   final count = completed.where((v) => v).length;
@@ -305,6 +333,7 @@ Streak computeStreak({
   DateTime? createdAt,
   HabitTaskType taskType = HabitTaskType.normal,
   bool twoDayRule = false,
+  ProtectedDays protectedDays = const ProtectedDays(),
 }) {
   final stats = calculateHabitStats(
     schedule: schedule,
@@ -313,6 +342,7 @@ Streak computeStreak({
     today: today,
     taskType: taskType,
     twoDayRule: twoDayRule,
+    protectedDays: protectedDays,
   );
   return stats.currentStreak;
 }
@@ -330,9 +360,11 @@ bool streakAtRisk({
   required DateTime today,
   HabitTaskType taskType = HabitTaskType.normal,
   bool twoDayRule = false,
+  ProtectedDays protectedDays = const ProtectedDays(),
 }) {
   final end = startOfDay(today);
-  final periods = _periods(schedule, startOfDay(createdAt), end);
+  if (protectedDays.contains(dayKey(end))) return false;
+  final periods = _scoredPeriods(schedule, startOfDay(createdAt), end, doneDays, protectedDays);
   if (periods.isEmpty) return false;
   final period = periods.last;
   // Not scheduled today (for example a weekday habit on its day off).
@@ -344,8 +376,12 @@ bool streakAtRisk({
   var daysAfterToday = 0;
   for (var day = period.start; !day.isAfter(period.end); day = addDays(day, 1)) {
     if (!(flexible || schedule.isDue(day))) continue;
-    if (doneDays.contains(dayKey(day))) done++;
-    if (day.isAfter(end)) daysAfterToday++;
+    if (day.isAfter(end)) {
+      daysAfterToday++;
+    } else if (doneDays.contains(dayKey(day)) ||
+        (!day.isBefore(startOfDay(createdAt)) && protectedDays.contains(dayKey(day)))) {
+      done++;
+    }
   }
   if (schedule.target - done <= daysAfterToday) return false;
 
@@ -363,6 +399,7 @@ bool streakAtRisk({
     today: today,
     taskType: taskType,
     twoDayRule: twoDayRule,
+    protectedDays: protectedDays,
   );
   return stats.currentStreak.length > 0;
 }

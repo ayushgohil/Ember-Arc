@@ -93,6 +93,8 @@ void main() {
     ));
     await before.setCompletion(habitId: id, day: dayKey(day), amount: 1);
     // Recreate the previous schema and reopen through the production migrator.
+    await before.customStatement('DROP TABLE habit_challenges');
+    await before.customStatement('DROP TABLE day_protections');
     await before.customStatement('ALTER TABLE habits DROP COLUMN category');
     await before.customStatement('PRAGMA user_version = 13');
     await before.close();
