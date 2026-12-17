@@ -18,7 +18,7 @@ See the [screenshot capture plan](docs/screenshots/README.md) and [store listing
 
 ## Why Ember
 
-- **Yours alone.** No account, no ads, no analytics and no server. Your habit data is stored on your phone, and Ember's own manifest does not ask for internet access. See the [privacy policy](PRIVACY.md) for details about exports, Health Connect and device backups.
+- **Yours alone.** No account, no ads, no app usage telemetry and no server. Your habit data is stored on your phone, and Ember's own manifest does not ask for internet access. See the [privacy policy](PRIVACY.md) for details about exports, Health Connect and device backups.
 - **Built around streaks.** Rings, flexible schedules, streaks that warn you before they break, and a stats screen that shows how you are really doing.
 - **Lives on your home screen.** Seven widgets, a Quick Settings tile and launcher shortcuts let you log a habit without opening the app.
 - **Open and changeable.** Ember is free software under the GPL-3.0. Read it, change it, and help make it better.

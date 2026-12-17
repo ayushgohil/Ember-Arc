@@ -25,7 +25,7 @@ Build habits at your own pace with Ember. Tap a progress ring to log a habit, fo
 - Optionally link steps, exercise, sleep or water to Health Connect.
 - Export and restore your habit history and protect access with Android app lock.
 
-Ember stores your information on your device. There is no required account, advertising or analytics. It is open-source software under GPL-3.0.
+Ember stores your information on your device. There is no required account, advertising or app usage telemetry. It is open-source software under GPL-3.0.
 
 ## Hindi
 
@@ -50,7 +50,7 @@ Ember के साथ अपनी गति से आदतें बना�
 - चाहें तो Health Connect से कदम, व्यायाम, नींद या पानी जोड़ें।
 - आदतों का इतिहास निर्यात या वापस लाएँ और Android ऐप लॉक से पहुँच सुरक्षित रखें।
 
-Ember आपकी जानकारी आपके डिवाइस पर रखता है। खाते की ज़रूरत नहीं है और इसमें विज्ञापन या एनालिटिक्स नहीं हैं। यह GPL-3.0 के तहत ओपन सोर्स सॉफ़्टवेयर है।
+Ember आपकी जानकारी आपके डिवाइस पर रखता है। खाते की ज़रूरत नहीं है और इसमें विज्ञापन या ऐप के उपयोग की निगरानी नहीं है। यह GPL-3.0 के तहत ओपन सोर्स सॉफ़्टवेयर है।
 
 ## Gujarati
 
@@ -75,7 +75,7 @@ Ember સાથે તમારી ગતિએ આદતો બનાવો. �
 - વૈકલ્પિક રીતે Health Connect સાથે પગલાં, કસરત, ઊંઘ કે પાણી જોડો.
 - આદતોનો ઇતિહાસ એક્સપોર્ટ કરો કે પાછો મેળવો અને Android એપ લૉકથી ઍક્સેસ સુરક્ષિત રાખો.
 
-Ember માહિતી તમારા ઉપકરણ પર રાખે છે. ખાતાની જરૂર નથી અને તેમાં જાહેરાતો કે એનાલિટિક્સ નથી. આ GPL-3.0 હેઠળનું ઓપન સોર્સ સૉફ્ટવેર છે.
+Ember માહિતી તમારા ઉપકરણ પર રાખે છે. ખાતાની જરૂર નથી અને તેમાં જાહેરાતો કે એપ વપરાશની દેખરેખ નથી. આ GPL-3.0 હેઠળનું ઓપન સોર્સ સૉફ્ટવેર છે.
 
 Have native speakers review both localized listings before publication.
 

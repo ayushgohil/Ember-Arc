@@ -148,6 +148,22 @@ void main() {
     expect(report.months[DateTime(2026, 12)]!.total, 4);
   });
 
+  test('a completely unscored range is unavailable and never shown as a zero score', () {
+    final noData = habit(start: nextMonday);
+    final report = AnalyticsReport(range: week, habits: [noData], today: nextMonday);
+    expect(report.summary().current.total, 0);
+    expect(report.summary().current.percent, isNull);
+    expect(report.summary().changePoints, isNull);
+    expect(report.months, isEmpty);
+    expect(report.bestWeekdays(report.weekdays), isEmpty);
+    expect(suggestionFor(report.summary()), InsightSuggestion.moreHistory);
+  });
+
+  test('an ended quota window is not marked missed if the habit ended halfway through', () {
+    final input = habit(schedule: const Schedule(type: ScheduleType.weekly), end: addDays(monday, 2));
+    expect(scorePeriods(input, week, nextMonday), isEmpty);
+  });
+
   test('database adapter preserves historical archived/paused/ended data and normalized categories', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);

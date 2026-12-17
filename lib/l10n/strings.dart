@@ -1577,9 +1577,9 @@ enum AppLanguage {
         'ગોપનીયતા નીતિ',
       );
   String get policyIntro => _pick(
-        'Ember does not require an account and has no advertising, analytics or Ember-operated server.',
-        'Ember के लिए खाता ज़रूरी नहीं है। इसमें विज्ञापन, एनालिटिक्स या Ember का सर्वर नहीं है।',
-        'Ember માટે ખાતાની જરૂર નથી. તેમાં જાહેરાત, એનાલિટિક્સ કે Emberનું સર્વર નથી.',
+        'Ember does not require an account and has no advertising, app usage telemetry or Ember-operated server.',
+        'Ember के लिए खाता ज़रूरी नहीं है। इसमें विज्ञापन, ऐप के उपयोग की निगरानी या Ember का सर्वर नहीं है।',
+        'Ember માટે ખાતાની જરૂર નથી. તેમાં જાહેરાત, એપ વપરાશની દેખરેખ કે Emberનું સર્વર નથી.',
       );
   String get policyLocalTitle => _pick(
         'Local data',
@@ -1671,14 +1671,14 @@ enum AppLanguage {
 
   // Advanced local analytics
   String get weeklyOverview => _pick(
-        'Weekly overview',
-        'साप्ताहिक सारांश',
-        'સાપ્તાહિક સારાંશ',
+        'Overview',
+        'सारांश',
+        'સારાંશ',
       );
   String get advancedAnalytics => _pick(
         'Analytics',
-        'विस्तृत विश्लेषण',
-        'વિગતવાર વિશ્લેષણ',
+        'विश्लेषण',
+        'વિશ્લેષણ',
       );
   String get analysisRange => _pick(
         'Date range',
