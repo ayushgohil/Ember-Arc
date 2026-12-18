@@ -10,6 +10,7 @@ import '../../core/timer.dart';
 import '../../data/database.dart';
 import '../../data/insights.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_motion.dart';
 import 'activity_heatmap.dart';
 import 'analytics_view.dart';
 
@@ -44,6 +45,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     ];
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: EmberMotion.sheetStyle(context),
       useSafeArea: true,
       showDragHandle: true,
       backgroundColor: EmberColors.surfaceHigh,

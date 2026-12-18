@@ -12,7 +12,9 @@ import 'core/streak.dart';
 import 'health/health_sync.dart';
 import 'security/app_lock.dart';
 import 'theme/ember_theme.dart';
+import 'theme/interaction_controller.dart';
 import 'theme/theme_controller.dart';
+import 'ui/common/ember_motion.dart';
 import 'ui/welcome/welcome_screen.dart';
 import 'ui/timer/timer_screen.dart';
 import 'widgets/home_screen_widget.dart';
@@ -198,6 +200,7 @@ class _EmberAppState extends ConsumerState<EmberApp>
   @override
   Widget build(BuildContext context) {
     final palette = ref.watch(activePaletteProvider);
+    final interaction = ref.watch(interactionPreferencesProvider);
     EmberColors.use(palette);
     return MaterialApp(
       navigatorKey: _navigatorKey,
@@ -208,7 +211,14 @@ class _EmberAppState extends ConsumerState<EmberApp>
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       debugShowCheckedModeBanner: false,
       theme: emberTheme(palette),
-      builder: (context, child) => LockGate(child: child ?? const SizedBox.shrink()),
+      themeAnimationDuration: interaction.reduceMotion
+          ? Duration.zero
+          : EmberMotion.duration(context, EmberMotion.standard),
+      themeAnimationCurve: EmberMotion.curve,
+      builder: (context, child) => EmberInteractionScope(
+        preferences: interaction,
+        child: LockGate(child: child ?? const SizedBox.shrink()),
+      ),
       home: const WelcomeGate(),
     );
   }

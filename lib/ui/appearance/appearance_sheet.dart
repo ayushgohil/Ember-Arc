@@ -4,13 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/providers.dart';
 import '../../l10n/strings.dart';
 import '../../theme/ember_theme.dart';
+import '../../theme/interaction_controller.dart';
 import '../../theme/theme_controller.dart';
+import '../common/ember_motion.dart';
 import '../about/about_screen.dart';
 import 'language_choices.dart';
 
 Future<void> showAppearanceSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: EmberMotion.sheetStyle(context),
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => const _AppearanceSheet(),
@@ -25,6 +28,7 @@ class _AppearanceSheet extends ConsumerWidget {
     final selected = ref.watch(themeIdProvider);
     final auto = ref.watch(autoThemeProvider);
     final active = ref.watch(activePaletteProvider);
+    final interaction = ref.watch(interactionPreferencesProvider);
     bool isSelected(EmberPalette p) =>
         auto.enabled ? (p.dark ? p.id == auto.darkId : p.id == auto.lightId) : p.id == selected;
     void choose(EmberPalette p) {
@@ -63,6 +67,24 @@ class _AppearanceSheet extends ConsumerWidget {
             Text(strings.lookAndDay, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 16),
             const LanguageChoices(),
+            const SizedBox(height: 16),
+            Text(strings.motionAndFeedback, style: Theme.of(context).textTheme.titleMedium),
+            SwitchListTile(
+              key: const Key('reduce-motion-switch'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(strings.reduceMotion),
+              subtitle: Text(strings.reduceMotionHint),
+              value: interaction.reduceMotion,
+              onChanged: ref.read(interactionPreferencesProvider.notifier).setReduceMotion,
+            ),
+            SwitchListTile(
+              key: const Key('haptic-feedback-switch'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(strings.hapticFeedback),
+              subtitle: Text(strings.hapticFeedbackHint),
+              value: interaction.hapticsEnabled,
+              onChanged: ref.read(interactionPreferencesProvider.notifier).setHapticsEnabled,
+            ),
             const SizedBox(height: 16),
             Text(strings.themeHint, style: TextStyle(color: EmberColors.textMuted)),
             SwitchListTile(

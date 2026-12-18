@@ -7,6 +7,7 @@ import '../../core/habit_icons.dart';
 import '../../core/streak.dart';
 import '../../data/providers.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_motion.dart';
 import '../add_habit/add_habit_screen.dart';
 import '../common/open_link.dart';
 import '../common/text_dialogs.dart';
@@ -18,6 +19,7 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
   final habit = view.habit;
   return showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: EmberMotion.sheetStyle(context),
     backgroundColor: EmberColors.surfaceHigh,
     showDragHandle: true,
     // Without this the sheet is capped at 9/16 of the screen height and the

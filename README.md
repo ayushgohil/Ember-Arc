@@ -116,6 +116,7 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 
 **Look and feel**
 - 32 colour themes, light, dark and follow-the-phone modes, and almost 300 habit icons
+- Consistent interaction animations with reduced-motion and haptic feedback controls in Look and day; Android’s reduced-motion setting is always respected
 
 **Your data**
 - Optional Health Connect: read steps, workouts and sleep to complete habits, and write water you log
