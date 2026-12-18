@@ -25,6 +25,7 @@ import '../timer/running_timers_banner.dart';
 import 'dashboard.dart';
 import 'dashboard_controls.dart';
 import 'habit_details_sheet.dart';
+import 'habit_log_feedback.dart';
 import 'habit_tile.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -63,8 +64,13 @@ class HomeScreen extends ConsumerWidget {
       return;
     }
     final previousAmount = view.countToday;
+    // Capture the visible day's due set before logging, not after a stream
+    // refresh or navigation to another date.
+    final before = ref.read(habitViewsProvider).valueOrNull;
+    final int nextAmount;
     final String message;
     if (view.habit.taskType != HabitTaskType.timed.index) {
+      nextAmount = view.amountAfterTap;
       await actions.tap(view, day);
       final step = view.habit.stepSize;
       final unit = view.habit.unitLabel.trim();
@@ -81,10 +87,12 @@ class HomeScreen extends ConsumerWidget {
       );
       if (minutes == null || !context.mounted) return;
       if (minutes == clearLoggedTime) {
-        await actions.setTimedProgress(view, day, 0);
+        nextAmount = 0;
+        await actions.setTimedProgress(view, day, nextAmount);
         message = strings.timeCleared(view.habit.name);
       } else {
-        await actions.setTimedProgress(view, day, previousAmount + minutes * 60);
+        nextAmount = previousAmount + minutes * 60;
+        await actions.setTimedProgress(view, day, nextAmount);
         message = strings.minutesLogged(view.habit.name, minutes);
       }
     }
@@ -93,10 +101,22 @@ class HomeScreen extends ConsumerWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        action: SnackBarAction(label: strings.undo, onPressed: () => actions.setAmount(view, day, previousAmount)),
+        action: SnackBarAction(
+          label: strings.undo,
+          onPressed: () async {
+            await actions.setAmount(view, day, previousAmount);
+            if (context.mounted) EmberHaptics.selection(context);
+          },
+        ),
       ),
     );
-    EmberHaptics.selection(context);
+    playHabitLogFeedback(
+      context,
+      view: view,
+      savedAmount: nextAmount,
+      day: day,
+      before: before,
+    );
   }
 
   Future<void> _editDayNote(BuildContext context, WidgetRef ref, DateTime day) async {
@@ -126,13 +146,6 @@ class HomeScreen extends ConsumerWidget {
         p.endsOn.compareTo(currentDayKey()) >= 0).firstOrNull;
     final filter = ref.watch(dashboardFilterProvider);
     final grouped = ref.watch(groupRingsProvider) ?? true;
-    ref.listen<AsyncValue<List<HabitView>>>(habitViewsProvider, (previous, next) {
-      final before = previous?.valueOrNull;
-      final after = next.valueOrNull;
-      if (before != null && after != null && !_allDueDone(before, selectedDay) && _allDueDone(after, selectedDay)) {
-        EmberHaptics.celebration(context);
-      }
-    });
 
     return Scaffold(
       floatingActionButton: FloatingActionButton(tooltip: strings.addAHabit, onPressed: () => _openAddHabit(context), child: const Icon(Icons.add_rounded)),
@@ -249,13 +262,16 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 for (final view in list)
                   SizedBox(
-                    key: ValueKey(view.habit.id),
+                    // A different viewed day, target or limit mode is a
+                    // fresh visual state, not a goal completion transition.
+                    key: ValueKey((view.habit.id, dayKey(day), view.target, view.habit.limitMode)),
                     width: tileWidth,
                     child: HabitTile(
                       name: view.habit.name,
                       icon: habitIconFor(view.habit.iconKey),
                       color: Color(view.habit.colorValue),
                       progress: view.progress,
+                      celebrateCompletion: !view.habit.limitMode,
                       streakLabel: view.streak.shortLabel,
                       streakActive: view.streak.length > 0,
                       atRisk: view.atRisk && !view.isDone,

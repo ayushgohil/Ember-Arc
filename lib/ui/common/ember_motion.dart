@@ -11,6 +11,7 @@ abstract final class EmberMotion {
   static const standard = Duration(milliseconds: 220);
   static const emphasis = Duration(milliseconds: 320);
   static const progress = Duration(milliseconds: 420);
+  static const habitCompletion = Duration(milliseconds: 640);
 
   // Keep the existing one-shot habit-created artwork on its own timeline.
   static const creationCelebration = Duration(milliseconds: 2200);

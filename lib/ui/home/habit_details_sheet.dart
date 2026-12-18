@@ -13,6 +13,7 @@ import '../common/open_link.dart';
 import '../common/text_dialogs.dart';
 import '../stats/habit_stats_screen.dart';
 import '../timer/timer_screen.dart';
+import 'habit_log_feedback.dart';
 
 Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView view, DateTime day) {
   final actions = ref.read(habitActionsProvider);
@@ -103,7 +104,20 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
                 subtitle: Text(strings.addAmountFor(habit.unitLabel.trim().isEmpty ? '' : ' (${habit.unitLabel.trim()})', DateFormat('d MMM').format(day))),
                 onTap: () async {
                   final amount = await showAmountDialog(sheetContext, habitName: habit.name, unit: habit.unitLabel.trim());
-                  if (amount != null) await actions.setAmount(view, day, view.countToday + amount);
+                  if (amount != null && sheetContext.mounted) {
+                    final before = ref.read(habitViewsProvider).valueOrNull;
+                    final nextAmount = view.countToday + amount;
+                    await actions.setAmount(view, day, nextAmount);
+                    if (sheetContext.mounted) {
+                      playHabitLogFeedback(
+                        sheetContext,
+                        view: view,
+                        savedAmount: nextAmount,
+                        day: day,
+                        before: before,
+                      );
+                    }
+                  }
                   if (sheetContext.mounted) Navigator.of(sheetContext).pop();
                 },
               ),
