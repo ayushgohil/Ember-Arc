@@ -137,6 +137,9 @@ class _HabitRingState extends State<_HabitRing> with SingleTickerProviderStateMi
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reduced = EmberMotion.reduced(context);
+    // valuesOf is newer than the app’s minimum Flutter SDK (3.27).
+    // Keep using the compatible API until that minimum is raised.
+    // ignore: deprecated_member_use
     _tickerEnabled = TickerMode.of(context);
     // A motion preference change or a hidden route must not leave a partial
     // mark or queue a burst to be replayed when the route becomes visible.
