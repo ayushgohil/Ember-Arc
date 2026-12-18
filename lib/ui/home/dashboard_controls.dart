@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_motion.dart';
 import 'dashboard.dart';
 import 'up_next_fold.dart';
 
@@ -110,6 +111,7 @@ class DashboardControls extends ConsumerWidget {
     final options = <String?>[null, ...dashboard.categories.values];
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: EmberMotion.sheetStyle(context),
       useSafeArea: true,
       showDragHandle: true,
       backgroundColor: EmberColors.surfaceHigh,

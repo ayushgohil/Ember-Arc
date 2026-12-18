@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/ember_theme.dart';
 import '../../l10n/strings.dart';
+import '../common/ember_motion.dart';
+import '../common/ember_pressable.dart';
 import 'ring_painter.dart';
 
 /// One habit on the home grid: a progress ring around its icon, the name
@@ -38,7 +40,6 @@ class HabitTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Semantics(
       button: true,
       label: name,
@@ -47,9 +48,8 @@ class HabitTile extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: EmberPressable(
         excludeFromSemantics: true,
-        behavior: HitTestBehavior.opaque,
         onTap: onTap,
         onLongPress: onLongPress,
         child: Column(
@@ -58,9 +58,10 @@ class HabitTile extends StatelessWidget {
             AspectRatio(
               aspectRatio: 1,
               child: TweenAnimationBuilder<double>(
-                tween: Tween<double>(begin: 0, end: progress),
-                duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 450),
-                curve: Curves.easeOutCubic,
+                // Start at the real saved value, then animate only changes.
+                tween: Tween<double>(end: progress),
+                duration: EmberMotion.duration(context, EmberMotion.progress),
+                curve: EmberMotion.curve,
                 builder: (context, value, child) => CustomPaint(
                   painter: RingPainter(
                     progress: value,
@@ -72,7 +73,8 @@ class HabitTile extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(11),
                   child: AnimatedContainer(
-                    duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
+                    duration: EmberMotion.duration(context, EmberMotion.emphasis),
+                    curve: EmberMotion.curve,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: _done ? color : EmberColors.surface,

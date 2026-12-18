@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
 import '../../core/habit_icons.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_motion.dart';
 
 /// Shown once after a habit is created: a check mark that draws itself, a
 /// burst of confetti and a short message. It plays for about two seconds and
@@ -38,24 +38,23 @@ class HabitCreatedScreen extends StatefulWidget {
 
 class _HabitCreatedScreenState extends State<HabitCreatedScreen> with SingleTickerProviderStateMixin {
   late final AnimationController _controller =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 2200));
+      AnimationController(vsync: this, duration: EmberMotion.creationCelebration);
   bool _started = false;
-
-  @override
-  void initState() {
-    super.initState();
-    HapticFeedback.mediumImpact();
-  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_started) return;
-    _started = true;
-    if (MediaQuery.disableAnimationsOf(context)) {
+    final reduced = EmberMotion.reduced(context);
+    if (!_started) {
+      _started = true;
+      EmberHaptics.confirmation(context);
+      if (!reduced) _controller.forward();
+    }
+    // If Android requests reduced motion while the celebration is playing,
+    // finish immediately and never replay the animation when it is toggled back.
+    if (reduced) {
+      _controller.stop();
       _controller.value = 1;
-    } else {
-      _controller.forward();
     }
   }
 
@@ -176,7 +175,7 @@ class _Rise extends StatelessWidget {
       animation: controller,
       child: child,
       builder: (context, child) {
-        final t = Curves.easeOutCubic.transform(((controller.value - from) / .25).clamp(0.0, 1.0));
+        final t = EmberMotion.curve.transform(((controller.value - from) / .25).clamp(0.0, 1.0));
         return Opacity(
           opacity: t,
           child: Transform.translate(offset: Offset(0, (1 - t) * 14), child: child),
@@ -220,7 +219,7 @@ class _CelebrationPainter extends CustomPainter {
         final spin = random.nextDouble() * math.pi * 2;
         final w = 4 + random.nextDouble() * 4;
         final colour = palette[i % palette.length];
-        final travel = Curves.easeOutCubic.transform(burst);
+        final travel = EmberMotion.curve.transform(burst);
         final fall = burst * burst * 46;
         final position = centre +
             Offset(math.cos(angle) * (radius + speed * travel), math.sin(angle) * (radius + speed * travel) + fall);
@@ -237,7 +236,7 @@ class _CelebrationPainter extends CustomPainter {
     }
 
     // The disc pops in with a small overshoot.
-    final pop = Curves.elasticOut.transform((progress / .35).clamp(0.0, 1.0));
+    final pop = EmberMotion.celebrationCurve.transform((progress / .35).clamp(0.0, 1.0));
     canvas.drawCircle(centre, radius * pop, Paint()..color = color);
     canvas.drawCircle(
       centre,
@@ -249,7 +248,7 @@ class _CelebrationPainter extends CustomPainter {
     );
 
     // The check mark draws itself.
-    final draw = Curves.easeInOut.transform(((progress - .2) / .3).clamp(0.0, 1.0));
+    final draw = EmberMotion.balancedCurve.transform(((progress - .2) / .3).clamp(0.0, 1.0));
     if (draw > 0) {
       final path = Path()
         ..moveTo(centre.dx - 22, centre.dy + 2)

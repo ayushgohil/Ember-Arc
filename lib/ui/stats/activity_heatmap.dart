@@ -9,6 +9,7 @@ import '../../core/streak.dart';
 import '../../core/timer.dart';
 import '../../data/database.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_motion.dart';
 
 String goalLabel(DailyGoal? goal, Habit habit) {
   if (goal == null) return '—';
@@ -141,6 +142,7 @@ class ActivityHeatmap extends StatelessWidget {
         key: Key('heat-${dayKey(day.date)}'),
         onTap: () => showModalBottomSheet<void>(
           context: context,
+          sheetAnimationStyle: EmberMotion.sheetStyle(context),
           useSafeArea: true,
           showDragHandle: true,
           backgroundColor: EmberColors.surfaceHigh,

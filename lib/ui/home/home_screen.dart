@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -16,6 +15,7 @@ import '../appearance/appearance_sheet.dart';
 import '../notes/notes_screen.dart';
 import 'up_next_fold.dart';
 import '../common/text_dialogs.dart';
+import '../common/ember_motion.dart';
 import '../common/loading_state.dart';
 import '../backup/backup_screen.dart';
 import '../library/habit_library_screen.dart';
@@ -96,7 +96,7 @@ class HomeScreen extends ConsumerWidget {
         action: SnackBarAction(label: strings.undo, onPressed: () => actions.setAmount(view, day, previousAmount)),
       ),
     );
-    HapticFeedback.selectionClick();
+    EmberHaptics.selection(context);
   }
 
   Future<void> _editDayNote(BuildContext context, WidgetRef ref, DateTime day) async {
@@ -130,7 +130,7 @@ class HomeScreen extends ConsumerWidget {
       final before = previous?.valueOrNull;
       final after = next.valueOrNull;
       if (before != null && after != null && !_allDueDone(before, selectedDay) && _allDueDone(after, selectedDay)) {
-        HapticFeedback.heavyImpact();
+        EmberHaptics.celebration(context);
       }
     });
 
@@ -261,7 +261,7 @@ class HomeScreen extends ConsumerWidget {
                       atRisk: view.atRisk && !view.isDone,
                       onTap: () => _handleHabitTap(context, ref, view, day),
                       onLongPress: () {
-                        HapticFeedback.mediumImpact();
+                        EmberHaptics.confirmation(context);
                         showHabitDetails(context, ref, view, day);
                       },
                     ),
@@ -421,8 +421,8 @@ class _Header extends StatelessWidget {
             const SizedBox(height: 8),
             TweenAnimationBuilder<double>(
               tween: Tween<double>(end: done / total),
-              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 320),
-              curve: Curves.easeOutCubic,
+              duration: EmberMotion.duration(context, EmberMotion.emphasis),
+              curve: EmberMotion.curve,
               builder: (_, value, __) => LinearProgressIndicator(
                 key: const Key('day-progress'),
                 value: value,
@@ -448,13 +448,14 @@ class _GoldState extends StatelessWidget {
   final bool visible;
   @override
   Widget build(BuildContext context) => AnimatedSize(
-    duration: const Duration(milliseconds: 350),
-    curve: Curves.easeOutCubic,
+    duration: EmberMotion.duration(context, EmberMotion.emphasis),
+    curve: EmberMotion.curve,
     child: visible
         ? Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 500),
+              duration: EmberMotion.duration(context, EmberMotion.progress),
+              curve: EmberMotion.curve,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
@@ -531,7 +532,8 @@ class _UpNextState extends ConsumerState<_UpNext> {
                   const SizedBox(width: 4),
                   AnimatedRotation(
                     turns: open ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 200),
+                    duration: EmberMotion.duration(context, EmberMotion.standard),
+                    curve: EmberMotion.curve,
                     child: Icon(Icons.expand_more_rounded, color: EmberColors.textMuted),
                   ),
                 ],
@@ -540,7 +542,8 @@ class _UpNextState extends ConsumerState<_UpNext> {
           ),
           const SizedBox(height: 2),
           AnimatedSize(
-            duration: const Duration(milliseconds: 220),
+            duration: EmberMotion.duration(context, EmberMotion.standard),
+            curve: EmberMotion.curve,
             alignment: Alignment.topCenter,
             child: open ? _list(context, ordered, views, day, onTap, onDetails, onReorder) : const SizedBox(width: double.infinity),
           ),
@@ -593,7 +596,7 @@ class _UpNextState extends ConsumerState<_UpNext> {
                     },
                   ),
                 );
-                HapticFeedback.selectionClick();
+                EmberHaptics.selection(context);
               },
               itemBuilder: (context, index) {
                 final view = ordered[index];

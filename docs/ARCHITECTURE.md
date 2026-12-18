@@ -64,6 +64,14 @@ Schema 14 adds a category label to each habit. Older rows and JSON backups defau
 
 `lib/ui/home/dashboard.dart` derives the visible habits from the selected day. The status counts reflect the selected category. Off days are separate from scheduled habits. The daily progress bar and completion celebration use every due habit on that date. Changing dates resets the filters. Only the grouping and Up Next display preferences persist between launches.
 
+## Motion and interaction
+
+Use `EmberMotion` in `lib/ui/common/ember_motion.dart` for app-controlled animation durations and curves rather than per-widget constants. Press feedback is 110 ms, quick transitions 160 ms, standard transitions 220 ms, emphasis 320 ms and progress 420 ms. The existing habit-created celebration retains its one-shot timeline. For habit rings, start at the stored progress and animate only subsequent changes; Flutter's implicit animations can retarget from the currently displayed value.
+
+`EmberInteractionScope` sits above the navigator and merges the user's Reduce motion choice with Android's accessibility preference. App-controlled decorative transitions use zero duration for reduced motion, and bottom sheets use the no-animation style. Native page routes and functional progress indicators retain their framework behavior. `EmberPressable` provides visual press feedback without changing the outer gesture target or replacing existing accessibility actions. Use `EmberHaptics` for explicit app haptics so they honor the user’s preference independently of motion.
+
+`lib/theme/interaction_controller.dart` stores both choices in SharedPreferences and loads them at startup. These are device-local UI preferences, not habit data, and do not change the backup schema.
+
 ## Insights
 
 Home opens Insights through the selected Ember Arc day and carries over the category. The status filter stays on Home. An individual report opened from Stats ends on the earlier of the habit's end date and the current Ember Arc day.

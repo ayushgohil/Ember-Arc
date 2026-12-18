@@ -754,6 +754,19 @@ enum AppLanguage {
 
   // Appearance
   String get lookAndDay => _pick('Look and day', 'रूप और दिन', 'દેખાવ અને દિવસ');
+  String get motionAndFeedback => _pick('Motion and feedback', 'एनिमेशन और स्पर्श प्रतिक्रिया', 'એનિમેશન અને સ્પર્શ પ્રતિસાદ');
+  String get reduceMotion => _pick('Reduce motion', 'एनिमेशन कम करें', 'એનિમેશન ઘટાડો');
+  String get reduceMotionHint => _pick(
+        'Skip decorative app animations. Always respects the phone’s accessibility setting.',
+        'सजावटी ऐप एनिमेशन बंद करें। फ़ोन की सुलभता सेटिंग का हमेशा पालन होता है।',
+        'એપનાં સજાવટી એનિમેશન બંધ કરો. ફોનની સુલભતા સેટિંગનું હંમેશાં પાલન થાય છે.',
+      );
+  String get hapticFeedback => _pick('Haptic feedback', 'स्पर्श कंपन', 'સ્પર્શ કંપન');
+  String get hapticFeedbackHint => _pick(
+        'Vibrate for habit actions and celebrations.',
+        'आदत की कार्रवाइयों और उपलब्धियों पर कंपन।',
+        'આદતની ક્રિયાઓ અને સિદ્ધિઓ પર કંપન.',
+      );
   String get themeHint => _pick(
         'Pick a look. It applies right away.',
         'रूप चुनें। यह तुरंत लागू होगा।',

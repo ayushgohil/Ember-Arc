@@ -11,6 +11,7 @@ import '../../data/database.dart';
 import '../../data/providers.dart';
 import '../../l10n/strings.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_motion.dart';
 import '../common/loading_state.dart';
 
 typedef SelectAnalyticsScope = void Function({int? habitId, String? category});
@@ -92,6 +93,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> with AutomaticKee
     if (habits.any((h) => categoryKey(h.category).isEmpty)) categories[''] = '';
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: EmberMotion.sheetStyle(context),
       useSafeArea: true,
       showDragHandle: true,
       builder: (sheet) {

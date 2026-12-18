@@ -19,6 +19,7 @@ import '../../health/health_sync.dart';
 import '../../notifications/habit_notification_service.dart';
 import '../../theme/ember_theme.dart';
 import '../../core/habit_templates.dart';
+import '../common/ember_motion.dart';
 import 'habit_created_screen.dart';
 import 'icon_picker.dart';
 
@@ -570,8 +571,8 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
           ),
         ),
         body: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 240),
-          switchInCurve: Curves.easeOutCubic,
+          duration: EmberMotion.duration(context, EmberMotion.standard),
+          switchInCurve: EmberMotion.curve,
           transitionBuilder: (child, animation) => FadeTransition(
             opacity: animation,
             child: SlideTransition(
@@ -730,7 +731,8 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
               customBorder: const CircleBorder(),
               onTap: () => setState(() => _color = habitPalette[i]),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
+                duration: EmberMotion.duration(context, EmberMotion.quick),
+                curve: EmberMotion.curve,
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
@@ -979,8 +981,8 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
           onTap: () => setState(() => _schedule = type),
         ),
         AnimatedSize(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
+          duration: EmberMotion.duration(context, EmberMotion.standard),
+          curve: EmberMotion.curve,
           alignment: Alignment.topCenter,
           child: _schedule == type ? _scheduleDetail(type) : const SizedBox(width: double.infinity),
         ),
@@ -1196,8 +1198,8 @@ class _StepTabs extends StatelessWidget {
                         ),
                       ),
                       AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
-                        curve: Curves.easeOut,
+                        duration: EmberMotion.duration(context, EmberMotion.standard),
+                        curve: EmberMotion.curve,
                         height: 3,
                         decoration: BoxDecoration(
                           color: i == current ? color : (i < current ? color.withValues(alpha: .4) : Colors.transparent),
@@ -1282,7 +1284,8 @@ class _ChoiceCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
+          duration: EmberMotion.duration(context, EmberMotion.quick),
+          curve: EmberMotion.curve,
           decoration: BoxDecoration(
             color: EmberColors.surface,
             borderRadius: BorderRadius.circular(16),
@@ -1341,8 +1344,8 @@ class _HabitPreview extends StatelessWidget {
     final on = dark ? Colors.white : const Color(0xFF1B1B1B);
     final textTheme = Theme.of(context).textTheme;
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOut,
+      duration: EmberMotion.duration(context, EmberMotion.standard),
+      curve: EmberMotion.curve,
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(

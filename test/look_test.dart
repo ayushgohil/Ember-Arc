@@ -5,6 +5,7 @@ import 'package:ember/app.dart';
 import 'package:ember/data/database.dart';
 import 'package:ember/data/providers.dart';
 import 'package:ember/theme/ember_theme.dart';
+import 'package:ember/ui/common/ember_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -99,6 +100,37 @@ void main() {
     expect(prefs.getBool('theme_auto'), isTrue);
     expect(prefs.getString('theme_dark'), 'ocean'); // the look that was in use became the dark one
     expect(prefs.getString('theme_light'), 'blush');
+    await stop(tester, db);
+  });
+
+  testWidgets('motion and haptic choices apply live in the appearance sheet', (tester) async {
+    final db = await start(tester, {});
+    await tester.tap(find.byKey(const Key('appearance-button')));
+    await settle(tester);
+
+    final motion = find.byKey(const Key('reduce-motion-switch'));
+    final haptics = find.byKey(const Key('haptic-feedback-switch'));
+    await tester.ensureVisible(motion);
+    expect(tester.widget<SwitchListTile>(motion).value, isFalse);
+    await tester.tap(motion);
+    await settle(tester);
+    // The open sheet survives the scope rebuild, with the setting already applied.
+    expect(tester.widget<SwitchListTile>(motion).value, isTrue);
+    expect(EmberMotion.reduced(tester.element(motion)), isTrue);
+
+    await tester.ensureVisible(haptics);
+    expect(tester.widget<SwitchListTile>(haptics).value, isTrue);
+    await tester.tap(haptics);
+    await settle(tester);
+    expect(tester.widget<SwitchListTile>(haptics).value, isFalse);
+    expect(EmberHaptics.enabled(tester.element(haptics)), isFalse);
+
+    final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
+    expect(prefs.getBool('reduce_motion'), isTrue);
+    expect(prefs.getBool('haptic_feedback'), isFalse);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.byKey(const Key('appearance-button')), findsOneWidget);
     await stop(tester, db);
   });
 }

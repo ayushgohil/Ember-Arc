@@ -11,6 +11,7 @@ import '../../data/database.dart';
 import '../../data/milestones.dart';
 import '../../data/providers.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_motion.dart';
 
 part 'time_off.dart';
 
@@ -259,6 +260,7 @@ class _Card extends StatelessWidget {
 
 Future<Habit?> _pickHabit(BuildContext context, List<Habit> habits) => showModalBottomSheet<Habit>(
       context: context,
+      sheetAnimationStyle: EmberMotion.sheetStyle(context),
       useSafeArea: true,
       showDragHandle: true,
       builder: (sheet) => SafeArea(
