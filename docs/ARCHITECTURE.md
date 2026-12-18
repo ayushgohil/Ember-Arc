@@ -64,6 +64,8 @@ Schema 14 adds a category label to each habit. Older rows and JSON backups defau
 
 `lib/ui/home/dashboard.dart` derives the visible habits from the selected day. The status counts reflect the selected category. Off days are separate from scheduled habits. The daily progress bar and completion celebration use every due habit on that date. Changing dates resets the filters. Only the grouping and Up Next display preferences persist between launches.
 
+`HomeDayOverview` displays saved due counts and percentage independently of filters, with a shared progress tween keyed by date and reduced-motion state. A day without due habits has an explicit no-goals state instead of a misleading completion percentage. Home cards keep the existing keyed completion ring and both accessible actions; they add localized saved-status labels and a display-only contrast adjustment for habit colors on the active surface. Grid columns adapt to available width and text scale, and the header and category controls stack at compact widths. No new settings or persisted data are needed.
+
 ## Motion and interaction
 
 Use `EmberMotion` in `lib/ui/common/ember_motion.dart` for app-controlled animation durations and curves rather than per-widget constants. Press feedback is 110 ms, quick transitions 160 ms, standard transitions 220 ms, emphasis 320 ms and progress 420 ms. The existing habit-created celebration retains its one-shot timeline. For habit rings, start at the stored progress and animate only subsequent changes; Flutter's implicit animations can retarget from the currently displayed value.
