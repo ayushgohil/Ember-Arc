@@ -80,6 +80,9 @@ class HabitView {
   bool isDueOn(DateTime day) => !history.protectedDays.contains(dayKey(day)) && schedule.isDue(day);
   bool get isDone => !(isProtected && countToday == 0) && meetsGoal(countToday, target, limit: habit.limitMode);
 
+  /// The amount that a regular ring tap will save (including undoing a goal).
+  int get amountAfterTap => isDone ? 0 : countToday + habit.stepSize;
+
   /// "750 / 2000 ml" while a counted habit is partly done, otherwise null.
   String? get progressText {
     if (habit.limitMode) return strings.usedOf(formatClock(countToday), formatClock(target));
@@ -324,7 +327,7 @@ class HabitActions {
   Future<void> setDayAmount(int habitId, DateTime day, int amount) =>
       _db.setCompletion(habitId: habitId, day: dayKey(day), amount: amount);
   Future<void> tap(HabitView view, DateTime day) =>
-      setAmount(view, day, view.isDone ? 0 : view.countToday + view.habit.stepSize);
+      setAmount(view, day, view.amountAfterTap);
   Future<void> setTimedProgress(HabitView view, DateTime day, int seconds) =>
       setAmount(view, day, seconds);
   Future<String?> loadNote(DateTime day) =>

@@ -72,6 +72,12 @@ Use `EmberMotion` in `lib/ui/common/ember_motion.dart` for app-controlled animat
 
 `lib/theme/interaction_controller.dart` stores both choices in SharedPreferences and loads them at startup. These are device-local UI preferences, not habit data, and do not change the backup schema.
 
+### Habit completion feedback
+
+The ring progress tween remains independent of a 640 ms one-shot completion timeline. `HabitCheckPainter` draws a rounded check and `HabitCompletionHaloPainter` paints a bounded translucent ring; both repaint directly from the controller and stop at rest. The inner symbol crossfades, and undo cancels the pulse while the ring retargets from its current value. A grid tile is keyed by habit, viewed day, target and goal mode, so restored progress and changes to dates or goals do not replay a completion. Limit-based habits show their saved status but do not celebrate crossing back under a limit. Reduced motion shows the final check without the pulse.
+
+Home's explicit successful logging actions select one haptic: selection for partial progress or corrections, confirmation for a newly completed positive goal, and celebration in place of confirmation for the last due goal. Passive updates and browsing dates no longer cause a daily vibration. The daily completion banner remains independent of this feedback; all haptics respect the local preference.
+
 ## Insights
 
 Home opens Insights through the selected Ember Arc day and carries over the category. The status filter stays on Home. An individual report opened from Stats ends on the earlier of the habit's end date and the current Ember Arc day.
