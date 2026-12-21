@@ -92,7 +92,7 @@ void main() {
         createdAt: Value(today), endDate: Value(today),
       ));
     });
-    await tester.tap(find.byTooltip('Habit library'));
+    await tester.tap(find.byKey(const Key('main-nav-habits')));
     await settle(tester);
     expect(find.text('December reading'), findsNothing);
     expect(find.text('Still active'), findsOneWidget);
@@ -130,7 +130,7 @@ void main() {
     expect(find.text('Light your first ember'), findsOneWidget);
 
     // Bring it back from the habit library.
-    await tester.tap(find.byTooltip('Habit library'));
+    await tester.tap(find.byKey(const Key('main-nav-habits')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Paused'));
     await tester.pumpAndSettle();
@@ -139,7 +139,7 @@ void main() {
     await settle(tester);
     expect(find.text('No paused habits'), findsOneWidget);
 
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await settle(tester);
     expect(find.text('DSA learning'), findsWidgets);
 
@@ -218,14 +218,14 @@ void main() {
     await settle(tester);
     expect(find.text('Light your first ember'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Habit library'));
+    await tester.tap(find.byKey(const Key('main-nav-habits')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Archived'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Restore'));
     await settle(tester);
     expect(find.text('No archived habits'), findsOneWidget);
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await settle(tester);
     expect(find.text('DSA learning'), findsWidgets);
 

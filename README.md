@@ -74,7 +74,7 @@ Original 1080 × 2400 PNGs: [Dashboard](docs/screenshots/demo/home.png) · [Week
 
 **Languages**
 
-Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) under **Look and day → Language**. Ember Arc follows your phone by default and falls back to English. Your saved habit names, notes, units and categories stay as you entered them.
+Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) under **Settings → Look and day → Language**. Ember Arc follows your phone by default and falls back to English. Your saved habit names, notes, units and categories stay as you entered them.
 
 **Tracking**
 - Tap a ring to log a habit or long-press for details, editing, pausing, archiving and deleting
@@ -92,7 +92,7 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 - Snooze a notification for 10 or 30 minutes without opening Ember Arc. A snooze stays within your habit day. Android may delay delivery.
 
 **Milestones**
-- Tap the trophy on Home for six badges earned from your habit history.
+- Open the trophy in **Progress** for six badges earned from your habit history.
 - Start a 3, 7, 14 or 30-day challenge. Successful days can be separate.
 - Freeze an unfinished day for one habit or plan a vacation for all habits. Protected dates silence habit reminders. Real logs still count and you can return early.
 
@@ -102,7 +102,7 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 - A session that crosses midnight is credited to each day it ran on
 
 **Streaks and stats**
-- Open Insights beside the Home date or from a habit’s stats to explore 12 weeks of activity. Tap a day for amounts and targets, or compare the latest seven days with the previous seven.
+- Open **Progress** for the current day, or Insights beside the Home date or from a habit’s stats to explore 12 weeks of activity. Tap a day for amounts and targets, or compare the latest seven days with the previous seven.
 - Switch between all habits, a category and a single habit. Insights run on your phone.
 - Open **Insights → Analytics** for 7, 30, 90, 365-day or custom ranges (up to 3,660 days), consistency scores, trends against the previous range, strongest weekdays, monthly summaries, and local suggestions. Scores use whole, closed schedule periods, including flexible quotas; today and incomplete boundary periods are excluded.
 - Current and best streak, completion rate and total done for every habit and schedule
@@ -118,7 +118,7 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 - 32 colour themes, light, dark and follow-the-phone modes, and almost 300 habit icons
 - Welcoming first-run guide with language choice, a practice check-in and editable starter habits; skip or restore at any time
 - Unified visual design across light and dark looks: readable text and controls, consistent cards, spacing, buttons and helpful empty states
-- Consistent interaction animations, smooth page transitions and shared habit icons, with reduced-motion and haptic feedback controls in Look and day; Android’s reduced-motion setting is always respected
+- Consistent interaction animations, smooth page transitions and shared habit icons, with reduced-motion and haptic feedback controls in Settings → Look and day; Android’s reduced-motion setting is always respected
 - Completing the last due goal today reveals the All sparks lit card with a short brand-mark celebration and a confirmation in the existing Undo message. Saved or historical completions remain quiet.
 - A drawn checkmark and brief, habit-coloured glow when a positive goal is reached, with distinct progress and completion feedback
 
@@ -147,7 +147,7 @@ F-Droid and IzzyOnDroid listings are planned.
 
 ## Getting started
 
-On a fresh install, choose a language and create your first habit, restore a backup, or skip to Home. Open **Look and day → About Ember Arc** to see the installed version, licenses, source code and privacy policy.
+On a fresh install, choose a language and create your first habit, restore a backup, or skip to Today. Use the bottom navigation to move between Today, Habits, Progress and Settings. Open **Settings → About Ember Arc** to see the installed version, licenses, source code and privacy policy.
 
 ## Privacy
 

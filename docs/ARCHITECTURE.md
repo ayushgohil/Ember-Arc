@@ -76,6 +76,12 @@ Completion and goal history are indexed once per stream emission and shared by H
 
 To check on a phone, scroll a dashboard with many habits, log and undo in a lower row, and revisit a date. Try TalkBack actions, an external keyboard, maximum system text size, light and dark palettes, and reduced motion. For numerical performance measurements, use a profile build on a physical device and compare frame timings for the same dataset; widget tests cover lazy construction and history reuse rather than claiming frame-rate or battery savings.
 
+### Primary navigation
+
+`MainNavigationShell` replaces the post-welcome Home route with four primary destinations: Today, Habits, Progress and Settings. The root Scaffold owns the navigation bar and add-habit action (available on Today and Habits), so feedback and the action sit above the bar. The selected destination is session-local: new launches start on Today. Each tab is created only on its first visit and retains its widget state, independent primary scroll controller and page storage. Inactive tabs have disabled tickers, focus and Hero flights; only the selected tab is onstage. The incoming content fade and navigation animation respect Reduce motion.
+
+Habit management reuses the library and editor, and Progress reuses the overview/analytics tabs with the trophy shortcut to milestones. Progress tracks the real current day; Today's contextual Insights shortcut still opens a separate report for the selected date and category. Settings links to the existing appearance, backup, privacy/automation and about flows. Secondary routes, modal sheets, launcher shortcut timers, onboarding and the app lock continue to use the root navigator. Android Back pops a secondary route first, returns from a primary tab to Today, and from Today allows the platform to leave the app. No data or preferences are migrated.
+
 ## Visual design system
 
 `lib/theme/ember_design.dart` defines a shared 4/8/12/16/20/24/32 logical-pixel spacing scale, 12/16/20/28 dp control, field, card and sheet corners, and the platform-font text hierarchy. `emberTheme` applies these to Material buttons, cards, inputs, app bars, sheets, dialogs, list tiles and feedback. Surfaces use low elevation and a subtle edge rather than stacked shadows; the FAB retains modest elevation.

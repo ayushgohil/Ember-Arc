@@ -87,6 +87,8 @@ void main() {
   testWidgets('turning it on keeps the current look and a light pick is saved for daytime', (tester) async {
     final db = await start(tester, {'theme_id': 'ocean'});
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    await tester.tap(find.byKey(const Key('main-nav-settings')));
+    await settle(tester);
     await tester.tap(find.byKey(const Key('appearance-button')));
     await settle(tester);
     await tester.ensureVisible(find.byKey(const Key('auto-theme-switch')));
@@ -105,6 +107,8 @@ void main() {
 
   testWidgets('motion and haptic choices apply live in the appearance sheet', (tester) async {
     final db = await start(tester, {});
+    await tester.tap(find.byKey(const Key('main-nav-settings')));
+    await settle(tester);
     await tester.tap(find.byKey(const Key('appearance-button')));
     await settle(tester);
 

@@ -61,6 +61,8 @@ void main() {
     final db = await startApp(tester, withHabit: true);
     final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
     final appearance = find.byKey(const Key('appearance-button'));
+    await tester.tap(find.byKey(const Key('main-nav-settings')));
+    await settle(tester);
     await tester.tap(appearance);
     await settle(tester);
 
@@ -82,9 +84,14 @@ void main() {
     expect(find.text('ભાષા'), findsOneWidget);
     Navigator.of(tester.element(find.byKey(const Key('language-gu')))).pop();
     await settle(tester);
+    expect(find.text(AppLanguage.gu.navigationSettings), findsWidgets);
+    await tester.tap(find.byKey(const Key('main-nav-today')));
+    await settle(tester);
     expect(find.text('DSA learning'), findsWidgets);
-    expect(find.byTooltip('આદતોનો સંગ્રહ'), findsOneWidget);
+    expect(find.text(AppLanguage.gu.habits), findsOneWidget);
 
+    await tester.tap(find.byKey(const Key('main-nav-settings')));
+    await settle(tester);
     await tester.tap(appearance);
     await settle(tester);
     await select('en');

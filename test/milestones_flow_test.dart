@@ -41,6 +41,7 @@ void main() {
   testWidgets('start and cancel a challenge without changing the habit log', timeout: timeout, (tester) async {
     final db = await startApp(tester, withHabit: true);
     await tap(tester, find.text('DSA learning').last);
+    await tap(tester, find.byKey(const Key('main-nav-progress')));
     await tap(tester, find.byTooltip('Milestones'));
     expect(find.text('1 of 6 badges earned'), findsOneWidget);
     await tap(tester, find.text('Challenges'));
@@ -58,6 +59,7 @@ void main() {
 
   testWidgets('freeze today, verify the dashboard and remove the freeze', timeout: timeout, (tester) async {
     final db = await startApp(tester, withHabit: true);
+    await tap(tester, find.byKey(const Key('main-nav-progress')));
     await tap(tester, find.byTooltip('Milestones'));
     await tap(tester, find.text('Time off'));
     await tap(tester, find.text('Freeze a day'));
@@ -67,8 +69,10 @@ void main() {
     expect(freezes.single.startsOn, currentDayKey());
     await tester.pageBack();
     await settle(tester);
+    await tap(tester, find.byKey(const Key('main-nav-today')));
     expect(find.text('No habits due on this day'), findsOneWidget);
     expect(find.text('All sparks lit'), findsNothing);
+    await tap(tester, find.byKey(const Key('main-nav-progress')));
     await tap(tester, find.byTooltip('Milestones'));
     await tap(tester, find.text('Time off'));
     await tap(tester, find.byTooltip('Remove freeze'));
@@ -79,6 +83,7 @@ void main() {
 
   testWidgets('schedule vacation and return early from the Home banner', timeout: timeout, (tester) async {
     final db = await startApp(tester, withHabit: true);
+    await tap(tester, find.byKey(const Key('main-nav-progress')));
     await tap(tester, find.byTooltip('Milestones'));
     await tap(tester, find.text('Time off'));
     await tap(tester, find.text('Plan vacation'));
@@ -87,6 +92,7 @@ void main() {
     expect(find.text('Vacation active'), findsOneWidget);
     await tester.pageBack();
     await settle(tester);
+    await tap(tester, find.byKey(const Key('main-nav-today')));
     await tap(tester, find.text('Vacation active'));
     await tap(tester, find.text('End vacation'));
     await tap(tester, find.text('Confirm'));

@@ -56,6 +56,8 @@ void main() {
     ));
     await settle(tester);
 
+    await tester.tap(find.byKey(const Key('main-nav-settings')));
+    await settle(tester);
     await tester.tap(find.byKey(const Key('appearance-button')));
     await settle(tester);
     await tester.ensureVisible(find.byKey(const Key('day-start-3')));
