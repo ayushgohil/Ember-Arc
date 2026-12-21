@@ -240,17 +240,24 @@ void main() {
       await stop(tester, db);
     });
 
-    Future<void> openPrivacy(WidgetTester tester) async {
-      await tester.tap(find.byIcon(Icons.cloud_upload_outlined));
+    Future<void> openPrivacy(WidgetTester tester, {bool fromBackup = false}) async {
+      await tester.tap(find.byKey(const Key('main-nav-settings')));
       await settle(tester);
-      await tester.ensureVisible(find.byKey(const Key('privacy-open')));
-      await tester.tap(find.byKey(const Key('privacy-open')));
+      if (fromBackup) {
+        await tester.tap(find.byKey(const Key('settings-backup')));
+        await settle(tester);
+        await tester.ensureVisible(find.byKey(const Key('privacy-open')));
+        await tester.tap(find.byKey(const Key('privacy-open')));
+      } else {
+        await tester.ensureVisible(find.byKey(const Key('settings-privacy')));
+        await tester.tap(find.byKey(const Key('settings-privacy')));
+      }
       await settle(tester);
     }
 
     testWidgets('the lock is turned on from Privacy & automation after the phone confirms', (tester) async {
       final db = await start(tester);
-      await openPrivacy(tester);
+      await openPrivacy(tester, fromBackup: true);
       await tester.tap(find.byKey(const Key('app-lock-switch')));
       await settle(tester);
       expect(auth.reasons, ['Turn on the Ember Arc lock']);

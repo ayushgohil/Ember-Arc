@@ -6,6 +6,7 @@ import 'package:ember/core/streak.dart';
 import 'package:ember/data/database.dart';
 import 'package:ember/data/providers.dart';
 import 'package:ember/ui/welcome/welcome_state.dart';
+import 'package:ember/ui/home/habit_tile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -72,7 +73,12 @@ Future<void> shutDown(WidgetTester tester, AppDatabase db) async {
 
 /// Opens the long-press menu of the habit in the grid.
 Future<void> openMenu(WidgetTester tester) async {
-  await tester.longPress(find.text('DSA learning').last);
+  final card = find.byWidgetPredicate(
+    (widget) => widget is HabitTile && widget.name == 'DSA learning',
+  );
+  await tester.ensureVisible(card);
+  await tester.pumpAndSettle();
+  await tester.longPress(card);
   await tester.pumpAndSettle();
 }
 
