@@ -291,7 +291,7 @@ ThemeData emberTheme([EmberPalette? palette]) {
     onInverseSurface: p.background,
     inversePrimary: emberReadableForeground(p.accent, [roles.foreground]),
   );
-  final buttonShape = const RoundedRectangleBorder(borderRadius: EmberRadius.controlBorder);
+  const buttonShape = RoundedRectangleBorder(borderRadius: EmberRadius.controlBorder);
   final cardShape = RoundedRectangleBorder(
     borderRadius: EmberRadius.cardBorder,
     side: BorderSide(color: roles.divider),
