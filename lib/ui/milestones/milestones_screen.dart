@@ -14,6 +14,8 @@ import '../../theme/ember_theme.dart';
 import '../common/ember_surface.dart';
 import '../../theme/ember_design.dart';
 import '../common/ember_motion.dart';
+import '../share/progress_card_data.dart';
+import '../share/progress_card_screen.dart';
 
 part 'time_off.dart';
 
@@ -102,6 +104,8 @@ class _Badges extends StatelessWidget {
                     children: [
                       Text(badge.name, style: text.titleMedium),
                       Text(badge.description, style: text.bodySmall?.copyWith(color: EmberColors.textMuted)),
+                      if (badge.unlocked)
+                        Text(strings.earned, style: text.labelSmall?.copyWith(color: EmberColors.glow)),
                       if (!badge.unlocked) ...[
                         const SizedBox(height: 8),
                         _Progress(badge.count, badge.target),
@@ -111,7 +115,12 @@ class _Badges extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 if (badge.unlocked)
-                  Icon(Icons.check_circle_rounded, semanticLabel: strings.earned, color: EmberColors.glow)
+                  IconButton(
+                    key: Key('share-badge-$index'),
+                    tooltip: strings.shareCardTitle,
+                    icon: const Icon(Icons.share_outlined),
+                    onPressed: () => openProgressCard(context, ProgressCardData.badge(badge)!),
+                  )
                 else
                   Text('${badge.count}/${badge.target}', style: text.labelMedium),
               ],
@@ -198,6 +207,13 @@ class _Challenges extends StatelessWidget {
                         color: EmberColors.glow),
                     const SizedBox(width: 10),
                     Expanded(child: Text(result.habit.name, style: text.titleMedium)),
+                    if (result.complete)
+                      IconButton(
+                        key: Key('share-challenge-${result.habit.id}-${result.challenge.startsOn}'),
+                        tooltip: strings.shareCardTitle,
+                        icon: const Icon(Icons.share_outlined),
+                        onPressed: () => openProgressCard(context, ProgressCardData.challenge(result)!),
+                      ),
                     if (!result.complete)
                       IconButton(
                         tooltip: strings.cancelChallenge,

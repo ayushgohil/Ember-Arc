@@ -5,15 +5,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../core/habit_icons.dart';
 import '../../core/insights.dart';
+import '../../core/review.dart';
 import '../../core/streak.dart';
 import '../../core/timer.dart';
 import '../../data/database.dart';
 import '../../data/insights.dart';
 import '../../theme/ember_theme.dart';
 import '../common/ember_surface.dart';
+import '../recovery/recovery_screen.dart';
 import '../../theme/ember_design.dart';
 import '../common/ember_motion.dart';
 import '../milestones/milestones_screen.dart';
+import '../review/review_screen.dart';
 import 'activity_heatmap.dart';
 import 'analytics_view.dart';
 import 'insight_progress.dart';
@@ -88,20 +91,50 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     );
   }
 
+  void _showHelp() => showDialog<void>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      scrollable: true,
+      title: Text(strings.howInsightsWork),
+      content: Text('${strings.insightsHelp}\n\n${strings.analysisHelp}'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialog), child: Text(strings.close)),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(insightsProvider(widget.through));
+    final compact = MediaQuery.sizeOf(context).width < 380 ||
+        MediaQuery.textScalerOf(context).scale(14) > 18;
+    final useMenu = compact && widget.mainTab;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          bottom: TabBar(tabs: [
+          bottom: TabBar(isScrollable: compact || strings != AppLanguage.en, tabs: [
             Tab(text: strings.weeklyOverview),
             Tab(key: const Key('analytics-tab'), text: strings.advancedAnalytics),
           ]),
           automaticallyImplyLeading: !widget.mainTab,
           title: Text(widget.mainTab ? strings.navigationProgress : strings.insights),
           actions: [
+            IconButton(
+              key: const Key('progress-review'),
+              tooltip: strings.reviewTitle,
+              icon: const Icon(Icons.fact_check_outlined),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => ReviewScreen(initialDay: widget.through, initialMode: ReviewMode.weekly),
+              )),
+            ),
+            if (widget.mainTab && !useMenu)
+              IconButton(
+                key: const Key('progress-recovery'),
+                tooltip: strings.recoveryTitle,
+                icon: const Icon(Icons.restart_alt_rounded),
+                onPressed: () => openRecoveryScreen(context),
+              ),
             if (widget.mainTab)
               IconButton(
                 key: const Key('progress-milestones'),
@@ -111,23 +144,35 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   builder: (_) => const MilestonesScreen(),
                 )),
               ),
-            IconButton(
-              tooltip: strings.howInsightsWork,
-              icon: const Icon(Icons.info_outline_rounded),
-              onPressed: () => showDialog<void>(
-                context: context,
-                builder: (dialog) => AlertDialog(
-                  scrollable: true,
-                  title: Text(strings.howInsightsWork),
-                  content: Text(
-                    '${strings.insightsHelp}\n\n${strings.analysisHelp}',
+            if (useMenu)
+              PopupMenuButton<bool>(
+                key: const Key('progress-more'),
+                tooltip: strings.more,
+                onSelected: (recovery) {
+                  if (recovery) {
+                    openRecoveryScreen(context);
+                  } else {
+                    _showHelp();
+                  }
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: true,
+                    key: const Key('progress-recovery-menu'),
+                    child: Text(strings.recoveryTitle),
                   ),
-                  actions: [
-                    TextButton(onPressed: () => Navigator.pop(dialog), child: Text(strings.close)),
-                  ],
-                ),
+                  PopupMenuItem(
+                    value: false,
+                    child: Text(strings.howInsightsWork),
+                  ),
+                ],
+              )
+            else
+              IconButton(
+                tooltip: strings.howInsightsWork,
+                icon: const Icon(Icons.info_outline_rounded),
+                onPressed: _showHelp,
               ),
-            ),
           ],
         ),
         body: SafeArea(

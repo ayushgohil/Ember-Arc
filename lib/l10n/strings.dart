@@ -710,6 +710,129 @@ enum AppLanguage {
         'પડકાર કે ટૂંકા લક્ષ્ય માટે. તમારો ઇતિહાસ જળવાશે.',
       );
   String endDateSummary(String dayCount) => _pick('Ends on. $dayCount', 'आखिरी दिन। $dayCount', 'છેલ્લો દિવસ. $dayCount');
+  // Smart habit recovery
+  String get recoveryTitle => _pick('Habit recovery', 'आदत फिर शुरू करें', 'આદત ફરી શરૂ કરો');
+  String get recoveryFreshStart => _pick('A fresh start', 'एक नई शुरुआत', 'એક નવી શરૂઆત');
+  String get recoveryEncouragement => _pick(
+    'An unfinished goal does not erase earlier progress. Choose a habit and take one realistic next step.',
+    'अधूरा लक्ष्य पिछली प्रगति को नहीं मिटाता। एक आदत चुनें और एक व्यावहारिक अगला कदम लें।',
+    'અધૂરું લક્ષ્ય અગાઉની પ્રગતિને ભૂંસતું નથી. એક આદત પસંદ કરો અને શક્ય હોય તેવું એક આગળનું પગલું ભરો.',
+  );
+  String recoveryReadyCount(int count) => _pick(
+    '$count ${count == 1 ? 'habit ready' : 'habits ready'} for a fresh start',
+    '$count आदतें नई शुरुआत के लिए तैयार हैं',
+    '$count આદતો નવી શરૂઆત માટે તૈયાર છે',
+  );
+  String get recoveryHideToday => _pick('Hide recovery prompt today', 'आज यह सुझाव छिपाएँ', 'આજે આ સૂચન છુપાવો');
+  String get recoveryReady => _pick('Ready to restart', 'फिर शुरू करने के लिए तैयार', 'ફરી શરૂ કરવા તૈયાર');
+  String get recoveryRestarted => _pick('Back in motion today', 'आज फिर शुरुआत हुई', 'આજે ફરી શરૂઆત થઈ');
+  String recoveryLastUnfinished(String date) => _pick(
+    'Last unfinished goal period ended $date',
+    'पिछली अधूरी लक्ष्य अवधि $date को समाप्त हुई',
+    'છેલ્લો અધૂરો લક્ષ્ય સમયગાળો $date ના રોજ પૂરો થયો',
+  );
+  String recoveryUnfinishedPeriods(int count) => _pick(
+    '$count recent consecutive unfinished ${count == 1 ? 'goal period' : 'goal periods'}',
+    'हाल की लगातार $count अधूरी लक्ष्य अवधियाँ',
+    'તાજેતરના સતત $count અધૂરા લક્ષ્ય સમયગાળા',
+  );
+  String recoveryPreviousWins(int count) => _pick(
+    '$count recent completed ${count == 1 ? 'goal period still counts' : 'goal periods still count'}',
+    'हाल की $count पूरी लक्ष्य अवधियाँ अब भी गिनी जाती हैं',
+    'તાજેતરના $count પૂરા થયેલા લક્ષ્ય સમયગાળા હજુ ગણાય છે',
+  );
+  String get recoveryNextStep => _pick(
+    'Start with a manageable step and record only what you actually do.',
+    'एक आसान कदम से शुरू करें और केवल वही दर्ज करें जो आप वास्तव में करते हैं।',
+    'શક્ય હોય એવા પગલાથી શરૂઆત કરો અને ખરેખર જે કરો તે જ નોંધો.',
+  );
+  String get recoveryLoggedToday => _pick(
+    'You have recorded real progress today. That is a fresh start, even if the goal is not complete yet.',
+    'आज आपने वास्तविक प्रगति दर्ज की है। यह नई शुरुआत है, भले ही लक्ष्य अभी पूरा न हुआ हो।',
+    'આજે તમે ખરેખર પ્રગતિ નોંધાવી છે. લક્ષ્ય હજુ પૂરું ન થયું હોય તો પણ આ નવી શરૂઆત છે.',
+  );
+  String get recoveryOpenHabit => _pick('Open check-in', 'प्रविष्टि खोलें', 'નોંધ ખોલો');
+  String get recoveryViewProgress => _pick('View progress', 'प्रगति देखें', 'પ્રગતિ જુઓ');
+  String get recoveryReviewGoal => _pick('Review goal', 'लक्ष्य की समीक्षा करें', 'લક્ષ્યની સમીક્ષા કરો');
+  String get recoveryAdjustHint => _pick(
+    'If you change your goal, choose From today to keep earlier goals as they were.',
+    'लक्ष्य बदलने पर पुराने लक्ष्यों को वैसे ही रखने के लिए आज से चुनें।',
+    'લક્ષ્ય બદલો તો અગાઉના લક્ષ્યો યથાવત્ રાખવા આજથી પસંદ કરો.',
+  );
+  String get recoveryEmptyTitle => _pick('No restart suggestions today', 'आज फिर शुरू करने का कोई सुझाव नहीं', 'આજે ફરી શરૂ કરવાનું કોઈ સૂચન નથી');
+  String get recoveryEmptyHint => _pick(
+    'Keep following your own schedule. Come back here whenever you want to review a fresh start.',
+    'अपने तय कार्यक्रम का पालन करते रहें। जब नई शुरुआत की समीक्षा करनी हो, यहाँ लौटें।',
+    'તમારા પોતાના સમયપત્રક પ્રમાણે ચાલતા રહો. નવી શરૂઆતની સમીક્ષા કરવી હોય ત્યારે અહીં પાછા આવો.',
+  );
+  String get recoveryNeedBreak => _pick('Need a break?', 'विराम चाहिए?', 'વિરામ જોઈએ છે?');
+  String get recoveryBreakHint => _pick(
+    'You can plan time off using your existing time-off controls. Nothing is changed automatically.',
+    'मौजूदा छुट्टी नियंत्रण से विराम की योजना बना सकते हैं। कुछ भी अपने आप नहीं बदलता।',
+    'હાલના રજાના નિયંત્રણથી વિરામનું આયોજન કરી શકો છો. કંઈ પણ આપમેળે બદલાતું નથી.',
+  );
+  String get recoveryRulesHint => _pick(
+    'Suggestions use finished goal periods from the last 28 habit days, exclude protected and off days under the goal rules, and skip inactive, Health Connect and limit habits. They never change logs, streaks or goals.',
+    'सुझाव पिछले 28 आदत दिनों की समाप्त लक्ष्य अवधियों पर आधारित हैं। लक्ष्य नियमों के अनुसार सुरक्षित और विराम के दिन, निष्क्रिय आदतें, Health Connect और सीमा वाली आदतें शामिल नहीं होतीं। रिकॉर्ड, सिलसिले या लक्ष्य कभी अपने आप नहीं बदलते।',
+    'સૂચનો છેલ્લા 28 આદતના દિવસોના પૂરા થયેલા લક્ષ્ય સમયગાળા પરથી આવે છે. લક્ષ્યના નિયમો મુજબ સુરક્ષિત દિવસો, વિરામના દિવસો, નિષ્ક્રિય આદતો, Health Connect અને મર્યાદાવાળી આદતો સામેલ નથી. નોંધો, સળંગ ક્રમ કે લક્ષ્યો આપમેળે બદલાતા નથી.',
+  );
+
+  // Shareable images
+  String get shareCardTitle => _pick('Share progress card', 'प्रगति कार्ड साझा करें', 'પ્રગતિ કાર્ડ શેર કરો');
+  String get shareCardFormat => _pick('Image format', 'चित्र का प्रारूप', 'ચિત્રનું સ્વરૂપ');
+  String get shareSquare => _pick('Square', 'चौकोर', 'ચોરસ');
+  String get shareStory => _pick('Story (9:16)', 'स्टोरी (9:16)', 'સ્ટોરી (9:16)');
+  String get shareCardStyle => _pick('Card style', 'कार्ड की शैली', 'કાર્ડની શૈલી');
+  String get shareStyleEmber => _pick('Ember', 'एम्बर', 'એમ્બર');
+  String get shareStyleCream => _pick('Cream', 'क्रीम', 'ક્રીમ');
+  String get shareStyleOcean => _pick('Ocean', 'महासागर', 'મહાસાગર');
+  String get shareCardPrivacy => _pick('Privacy', 'निजता', 'ગોપનીયતા');
+  String get shareIncludeName => _pick('Include habit name', 'आदत का नाम शामिल करें', 'આદતનું નામ સામેલ કરો');
+  String get shareIncludeDate => _pick('Include date', 'तारीख शामिल करें', 'તારીખ સામેલ કરો');
+  String get shareCardPrivacyHint => _pick(
+    'Only the visible card is shared. Notes and individual logs are never included. Review the image before choosing an app.',
+    'केवल दिखाई देने वाला कार्ड साझा होगा। नोट और अलग-अलग रिकॉर्ड कभी शामिल नहीं होते। ऐप चुनने से पहले चित्र देखें।',
+    'ફક્ત દેખાતું કાર્ડ શેર થશે. નોંધો અને વ્યક્તિગત લૉગ ક્યારેય સામેલ થતા નથી. ઍપ પસંદ કરતા પહેલાં ચિત્ર જુઓ.',
+  );
+  String get shareStreakTitle => _pick('Habit streak', 'आदत का सिलसिला', 'આદતનો સળંગ ક્રમ');
+  String get shareBadgeTitle => _pick('Badge earned', 'बैज अर्जित', 'બૅજ મેળવ્યો');
+  String get sharePng => _pick('Share PNG', 'PNG साझा करें', 'PNG શેર કરો');
+  String get sharePreparingImage => _pick('Preparing image…', 'चित्र तैयार कर रहे हैं…', 'ચિત્ર તૈયાર થઈ રહ્યું છે…');
+  String get shareCardFailed => _pick('Could not prepare the card. Please try again.', 'कार्ड तैयार नहीं हो सका। दोबारा कोशिश करें।', 'કાર્ડ તૈયાર થઈ શક્યું નથી. ફરી પ્રયાસ કરો.');
+
+  // Unified reminder center
+  String get reminderCenter => _pick('Reminder center', 'रिमाइंडर केंद्र', 'રિમાઇન્ડર કેન્દ્ર');
+  String get reminderCenterHint => _pick('Review upcoming reminders and edit their times', 'आने वाले रिमाइंडर और उनके समय बदलें', 'આગામી રિમાઇન્ડર જુઓ અને સમય બદલો');
+  String get reminderUpcoming => _pick('Upcoming', 'आगामी', 'આગામી');
+  String get reminderManage => _pick('Manage reminders', 'रिमाइंडर प्रबंधित करें', 'રિમાઇન્ડર સંચાલિત કરો');
+  String get reminderOn => _pick('Reminders on', 'रिमाइंडर चालू', 'રિમાઇન્ડર ચાલુ');
+  String get reminderInactive => _pick('Inactive', 'निष्क्रिय', 'નિષ્ક્રિય');
+  String get reminderInactiveHint => _pick('Reminders are inactive for this habit.', 'इस आदत के रिमाइंडर निष्क्रिय हैं।', 'આ આદતના રિમાઇન્ડર નિષ્ક્રિય છે.');
+  String get reminderFutureStart => _pick('Starts later', 'बाद में शुरू होगी', 'પછી શરૂ થશે');
+  String get reminderTimesPassed => _pick('Today’s reminder times have passed', 'आज के रिमाइंडर का समय बीत गया है', 'આજના રિમાઇન્ડરનો સમય વીતી ગયો છે');
+  String get reminderPlannedToday => _pick('Planned today', 'आज निर्धारित', 'આજે આયોજન છે');
+  String get reminderCheckingPermission => _pick('Checking notification permission…', 'सूचना की अनुमति जाँच रहे हैं…', 'સૂચનાની પરવાનગી તપાસી રહ્યા છીએ…');
+  String get reminderPermissionOn => _pick('Notifications allowed', 'सूचनाओं की अनुमति है', 'સૂચનાઓની પરવાનગી છે');
+  String get reminderPermissionOff => _pick('Notifications blocked', 'सूचनाएँ बंद हैं', 'સૂચનાઓ બંધ છે');
+  String get reminderPermissionUnknown => _pick('Notification permission unavailable', 'सूचना की अनुमति की जानकारी उपलब्ध नहीं', 'સૂચનાની પરવાનગીની માહિતી ઉપલબ્ધ નથી');
+  String get reminderCheckPermission => _pick('Check notification permission', 'सूचना की अनुमति जाँचें', 'સૂચનાની પરવાનગી તપાસો');
+  String get reminderAllowNotifications => _pick('Allow notifications', 'सूचनाओं की अनुमति दें', 'સૂચનાઓની પરવાનગી આપો');
+  String reminderTodaySummary(int count) => _pick('$count planned today', 'आज $count रिमाइंडर निर्धारित', 'આજે $count રિમાઇન્ડરનું આયોજન');
+  String reminderActiveSummary(int count) => _pick('$count habits with reminders on', '$count आदतों के रिमाइंडर चालू', '$count આદતોના રિમાઇન્ડર ચાલુ');
+  String get reminderNext => _pick('Next planned', 'अगला निर्धारित', 'આગામી આયોજન');
+  String reminderNextDays(int count) => _pick('Next $count habit days', 'अगले $count आदत के दिन', 'આગામી $count આદતના દિવસો');
+  String get reminderForecastHint => _pick(
+    'A forecast from your saved settings, not a delivery log. Android may deliver later; snoozed reminders are not included.',
+    'सहेजी गई सेटिंग के आधार पर अनुमान है, भेजी गई सूचनाओं की सूची नहीं। Android देर से सूचना दे सकता है; स्नूज़ किए रिमाइंडर शामिल नहीं हैं।',
+    'સાચવેલી સેટિંગ પરથી અંદાજ છે, મોકલેલી સૂચનાઓની યાદી નથી. Android મોડેથી સૂચના આપી શકે છે; સ્નૂઝ કરેલા રિમાઇન્ડર સામેલ નથી.',
+  );
+  String get reminderNothingPlanned => _pick('No reminders planned for this period.', 'इस अवधि के लिए कोई रिमाइंडर निर्धारित नहीं है।', 'આ સમયગાળા માટે કોઈ રિમાઇન્ડરનું આયોજન નથી.');
+  String get reminderExtraTime => _pick('Extra reminder', 'अतिरिक्त रिमाइंडर', 'વધારાનો રિમાઇન્ડર');
+  String get reminderEdit => _pick('Edit reminders', 'रिमाइंडर बदलें', 'રિમાઇન્ડર બદલો');
+  String get reminderKeepTimes => _pick('Turn off without losing your saved times.', 'सहेजे गए समय खोए बिना बंद करें।', 'સાચવેલા સમય ગુમાવ્યા વિના બંધ કરો.');
+  String get reminderDuplicateHint => _pick('Reminders at the same time are combined.', 'एक ही समय के रिमाइंडर को मिलाया जाता है।', 'એક જ સમયના રિમાઇન્ડર ભેગા થાય છે.');
+  String get reminderEditConflict => _pick('This habit or its reminders changed. Open it again to edit.', 'यह आदत या इसके रिमाइंडर बदल गए हैं। बदलने के लिए दोबारा खोलें।', 'આ આદત અથવા તેના રિમાઇન્ડર બદલાયા છે. ફેરફાર કરવા ફરી ખોલો.');
+
   String get reminders => _pick('Reminders', 'रिमाइंडर', 'રિમાઇન્ડર');
   String get dailyReminder => _pick('Daily reminder', 'रोज़ का रिमाइंडर', 'રોજનું રિમાઇન્ડર');
   String get reminderHint => _pick(
@@ -1095,6 +1218,54 @@ enum AppLanguage {
   String get addAHabit => _pick('Add a habit', 'आदत जोड़ें', 'આદત ઉમેરો');
 
   // Habit library
+  String get reviewTitle => _pick('Daily & weekly review', 'दैनिक और साप्ताहिक समीक्षा', 'દૈનિક અને સાપ્તાહિક સમીક્ષા');
+  String get reviewDaily => _pick('Daily review', 'दैनिक समीक्षा', 'દૈનિક સમીક્ષા');
+  String get reviewWeekly => _pick('Weekly review', 'साप्ताहिक समीक्षा', 'સાપ્તાહિક સમીક્ષા');
+  String get reviewPreviousWeek => _pick('Previous week', 'पिछला हफ़्ता', 'અગાઉનું અઠવાડિયું');
+  String get reviewNextWeek => _pick('Next week', 'अगला हफ़्ता', 'આગામી અઠવાડિયું');
+  String get reviewCurrentWeek => _pick('This week', 'इस हफ़्ते', 'આ અઠવાડિયે');
+  String get reviewOpenDay => _pick('Day in progress', 'दिन अभी जारी है', 'દિવસ હજુ ચાલુ છે');
+  String get reviewOpenWeek => _pick('Week in progress', 'हफ़्ता अभी जारी है', 'અઠવાડિયું હજુ ચાલુ છે');
+  String get reviewFixedGoals => _pick('Daily goals met', 'दैनिक लक्ष्य पूरे', 'દૈનિક લક્ષ્યો પૂરાં');
+  String get reviewNoFixedGoals => _pick('No fixed daily goals', 'कोई तय दैनिक लक्ष्य नहीं', 'કોઈ નક્કી દૈનિક લક્ષ્યો નથી');
+  String get reviewFlexible => _pick('Flexible schedule', 'लचीला कार्यक्रम', 'લવચીક સમયપત્રક');
+  String get reviewFlexibleHint => _pick('Flexible goals have no individual daily deadline. Weekly scores use finished goal periods.', 'लचीले लक्ष्यों की किसी एक दिन की समय-सीमा नहीं होती। साप्ताहिक स्कोर में समाप्त लक्ष्य अवधियाँ गिनी जाती हैं।', 'લવચીક લક્ષ્યોની કોઈ એક દિવસની સમયમર્યાદા નથી. સાપ્તાહિક સ્કોરમાં પૂરા લક્ષ્ય સમયગાળા ગણાય છે.');
+  String get reviewHabitRecap => _pick('Habit recap', 'आदतों का सार', 'આદતોનો સાર');
+  String get reviewDayByDay => _pick('Day by day', 'दिन-दर-दिन', 'દિવસ પ્રમાણે');
+  String get reviewEmptyDay => _pick('No habits were active on this date.', 'इस तारीख़ पर कोई आदत सक्रिय नहीं थी।', 'આ તારીખે કોઈ આદત સક્રિય નહોતી.');
+  String get reviewEmptyWeek => _pick('No habits were active this week.', 'इस हफ़्ते कोई आदत सक्रिय नहीं थी।', 'આ અઠવાડિયે કોઈ આદત સક્રિય નહોતી.');
+  String reviewLogs(int count) => _pick('$count ${count == 1 ? 'habit log' : 'habit logs'}', '$count आदत रिकॉर्ड', '$count આદત નોંધો');
+  String reviewLoggedDays(int count) => _pick('$count ${count == 1 ? 'day' : 'days'} logged', '$count दिन दर्ज', '$count દિવસ નોંધ્યા');
+  String reviewMetDays(int count) => _pick('$count ${count == 1 ? 'day' : 'days'} met', '$count दिन लक्ष्य पूरे', '$count દિવસ લક્ષ્ય પૂરાં');
+  String get reviewReflection => _pick('Daily reflection', 'दिन पर विचार', 'દિવસનું ચિંતન');
+  String get reviewReflectionPrompt => _pick('What went well? What would you like to do differently?', 'क्या अच्छा रहा? आप क्या अलग करना चाहेंगे?', 'શું સારું થયું? તમે શું અલગ કરવા માંગો છો?');
+  String get reviewAddReflection => _pick('Add reflection', 'विचार लिखें', 'ચિંતન ઉમેરો');
+  String get reviewEditReflection => _pick('Edit reflection', 'विचार बदलें', 'ચિંતન બદલો');
+  String get reviewReflections => _pick('Reflections this week', 'इस हफ़्ते के विचार', 'આ અઠવાડિયાનાં ચિંતન');
+  String get reviewNoReflections => _pick('No reflections yet. Open a day to add one.', 'अभी कोई विचार नहीं। जोड़ने के लिए दिन खोलें।', 'હજી કોઈ ચિંતન નથી. ઉમેરવા દિવસ ખોલો.');
+  String get reviewClosedGoals => _pick('Finished goal periods', 'समाप्त लक्ष्य अवधियाँ', 'પૂરા લક્ષ્ય સમયગાળા');
+  String get reviewComparedLastWeek => _pick('Compared with the same closed days last week', 'पिछले हफ़्ते के समान समाप्त दिनों से तुलना', 'ગયા અઠવાડિયાના સમાન પૂરા દિવસો સાથે સરખામણી');
+  String get reviewHistoryHint => _pick('Pause and archive dates follow saved history; earlier pause intervals are unavailable.', 'रोकने और संग्रह की तारीख़ें सहेजे गए इतिहास से आती हैं; पुरानी रोक की अवधियाँ उपलब्ध नहीं हैं।', 'વિરામ અને સંગ્રહની તારીખો સાચવેલા ઇતિહાસ મુજબ છે; અગાઉના વિરામના સમયગાળા ઉપલબ્ધ નથી.');
+  String get reviewNoteUnavailable => _pick('Could not load reflections.', 'विचार लोड नहीं हो सके।', 'ચિંતન લોડ થઈ શક્યાં નહીં.');
+
+  String get librarySearch => _pick('Search habits', 'आदतें खोजें', 'આદતો શોધો');
+  String get libraryDefaultOrder => _pick('Default order', 'सामान्य क्रम', 'મૂળ ક્રમ');
+  String get libraryNameOrder => _pick('Name (A–Z)', 'नाम (अ–ज्ञ)', 'નામ (અ–જ્ઞ)');
+  String get libraryNewest => _pick('Newest first', 'नई आदतें पहले', 'નવી આદતો પહેલાં');
+  String get libraryCompletionRate => _pick('Completion rate', 'पूरा होने की दर', 'પૂર્ણતાનો દર');
+  String get librarySort => _pick('Sort habits', 'आदतों का क्रम', 'આદતોનો ક્રમ');
+  String get libraryCategory => _pick('Filter by category', 'श्रेणी से फ़िल्टर करें', 'શ્રેણીથી ફિલ્ટર કરો');
+  String get libraryMoveUp => _pick('Move up', 'ऊपर ले जाएँ', 'ઉપર ખસેડો');
+  String get libraryMoveDown => _pick('Move down', 'नीचे ले जाएँ', 'નીચે ખસેડો');
+  String get libraryReorderDisabled => _pick('Clear filters and select Default order to rearrange habits.', 'आदतों का क्रम बदलने के लिए फ़िल्टर हटाएँ और सामान्य क्रम चुनें।', 'આદતોનો ક્રમ બદલવા ફિલ્ટર દૂર કરો અને મૂળ ક્રમ પસંદ કરો.');
+  String libraryResults(int count) => _pick('$count ${count == 1 ? 'habit' : 'habits'}', '$count आदतें', '$count આદતો');
+  String libraryPausedOn(String date) => _pick('Paused $date', '$date को रुकी', '$date ના રોજ થોભાવેલી');
+  String libraryArchivedOn(String date) => _pick('Archived $date', '$date को संग्रहित', '$date ના રોજ સંગ્રહિત');
+  String libraryActionsFor(String name) => _pick('Actions: $name', 'कार्रवाइयाँ: $name', 'ક્રિયાઓ: $name');
+  String get libraryArchiveConfirm => _pick('Archive this habit?', 'यह आदत संग्रहित करें?', 'આ આદત સંગ્રહિત કરવી?');
+  String get libraryNoProgress => _pick('No progress yet', 'अभी प्रगति नहीं', 'હજુ પ્રગતિ નથી');
+  String get libraryHistoryUnavailable => _pick('Progress unavailable', 'प्रगति उपलब्ध नहीं है', 'પ્રગતિ ઉપલબ્ધ નથી');
+
   String get reorder => _pick('Reorder', 'क्रम बदलें', 'ક્રમ બદલો');
   String get paused => _pick('Paused', 'रुकी हुई', 'થોભાવેલી');
   String get archived => _pick('Archived', 'संग्रहीत', 'સંગ્રહિત');
@@ -1258,6 +1429,47 @@ enum AppLanguage {
         'મૂળ નોંધના આધારે સળંગ ક્રમ ગણાશે.',
       );
   String get remove => _pick('Remove', 'हटाएँ', 'દૂર કરો');
+
+  // Journal
+  String get journalTitle => _pick('Journal', 'डायरी', 'ડાયરી');
+  String get journalTimeline => _pick('Timeline', 'समयरेखा', 'સમયરેખા');
+  String get journalCalendar => _pick('Calendar', 'कैलेंडर', 'કૅલેન્ડર');
+  String get journalWriteToday => _pick('Write today', 'आज लिखें', 'આજે લખો');
+  String get journalChooseDate => _pick('Choose a date', 'तारीख़ चुनें', 'તારીખ પસંદ કરો');
+  String get journalPinned => _pick('Pinned', 'पिन किए गए', 'પિન કરેલી');
+  String get journalPinnedOnly => _pick('Pinned only', 'सिर्फ़ पिन किए गए', 'માત્ર પિન કરેલી');
+  String get journalClearSearch => _pick('Clear search', 'खोज हटाएँ', 'શોધ સાફ કરો');
+  String journalEntryCount(int count) => _pick('$count ${count == 1 ? 'entry' : 'entries'}', '$count प्रविष्टियाँ', '$count નોંધો');
+  String journalThisMonth(int count) => _pick('$count this month', 'इस महीने $count', 'આ મહિને $count');
+  String get journalEmpty => _pick('Start with a small reflection whenever you feel ready.', 'जब आप तैयार हों, एक छोटा विचार लिखकर शुरू करें।', 'જ્યારે તૈયાર હો ત્યારે નાનકડા ચિંતનથી શરૂઆત કરો.');
+  String get journalNoPinned => _pick('No pinned entries yet.', 'अभी कोई पिन की गई प्रविष्टि नहीं है।', 'હજી કોઈ પિન કરેલી નોંધ નથી.');
+  String get journalHasEntry => _pick('Has journal entry', 'डायरी प्रविष्टि है', 'ડાયરી નોંધ છે');
+  String get journalNoEntry => _pick('No journal entry', 'डायरी प्रविष्टि नहीं है', 'ડાયરી નોંધ નથી');
+  String get journalCalendarHint => _pick('Choose any available day to write or revisit an entry.', 'लिखने या पुरानी प्रविष्टि देखने के लिए उपलब्ध दिन चुनें।', 'લખવા અથવા જૂની નોંધ જોવા ઉપલબ્ધ દિવસ પસંદ કરો.');
+  String get journalLoadFailed => _pick('Could not load your journal.', 'डायरी लोड नहीं हो सकी।', 'ડાયરી લોડ થઈ શકી નહીં.');
+  String get journalEntryTitle => _pick('Journal entry', 'डायरी प्रविष्टि', 'ડાયરી નોંધ');
+  String get journalWriteHint => _pick('Write whatever is on your mind…', 'मन में जो है, लिखें…', 'મનમાં જે છે તે લખો…');
+  String get journalPrompts => _pick('Writing prompts', 'लिखने के संकेत', 'લખવાના સંકેતો');
+  String get journalPromptWin => _pick('What went well today?', 'आज क्या अच्छा रहा?', 'આજે શું સારું થયું?');
+  String get journalPromptGratitude => _pick('What am I grateful for?', 'मैं किसके लिए आभारी हूँ?', 'હું શેના માટે આભારી છું?');
+  String get journalPromptLearn => _pick('What did I learn?', 'मैंने क्या सीखा?', 'હું શું શીખ્યો?');
+  String get journalPromptTomorrow => _pick('One small step for tomorrow?', 'कल के लिए एक छोटा कदम?', 'આવતીકાલ માટે એક નાનું પગલું?');
+  String journalWords(int count) => _pick('$count ${count == 1 ? 'word' : 'words'}', '$count शब्द', '$count શબ્દો');
+  String get journalLimitReached => _pick('This entry has reached its writing limit.', 'यह प्रविष्टि लिखने की सीमा तक पहुँच गई है।', 'આ નોંધ લખવાની મર્યાદાએ પહોંચી છે.');
+  String get journalUnsaved => _pick('Discard unsaved writing?', 'बिना सहेजा लेखन छोड़ दें?', 'ન સાચવેલું લખાણ છોડી દો?');
+  String get journalUnsavedHint => _pick('Your previously saved entry will not change.', 'पहले सहेजी गई प्रविष्टि नहीं बदलेगी।', 'અગાઉ સાચવેલી નોંધ બદલાશે નહીં.');
+  String get journalKeepWriting => _pick('Keep writing', 'लिखते रहें', 'લખવાનું ચાલુ રાખો');
+  String get journalDelete => _pick('Delete this entry?', 'यह प्रविष्टि मिटाएँ?', 'આ નોંધ કાઢી નાખવી છે?');
+  String get journalDeleteHint => _pick('Only this journal entry will be removed. Habit logs are unchanged.', 'केवल यह डायरी प्रविष्टि मिटेगी। आदत रिकॉर्ड नहीं बदलेंगे।', 'માત્ર આ ડાયરી નોંધ કાઢી નખાશે. આદત નોંધો બદલાશે નહીં.');
+  String get journalChanged => _pick('Entry changed elsewhere', 'प्रविष्टि कहीं और बदल गई', 'નોંધ બીજે બદલાઈ છે');
+  String get quickNoteConflict => _pick(
+    'This note changed elsewhere. Your draft is still here. Copy it or cancel and reopen the note before saving again.',
+    'यह नोट कहीं और बदल गया है। आपका मसौदा यहीं है। उसे कॉपी करें या रद्द करके नोट फिर खोलें।',
+    'આ નોંધ બીજે બદલાઈ છે. તમારો ડ્રાફ્ટ અહીં જ છે. તેને કૉપી કરો અથવા રદ કરીને નોંધ ફરી ખોલો.',
+  );
+  String get journalChangedHint => _pick('The saved entry has changed. Reload it to avoid overwriting your writing, or keep your draft open.', 'सहेजी गई प्रविष्टि बदल गई है। उसे फिर लोड करें ताकि लेखन न मिटे, या अपना मसौदा खुला रखें।', 'સાચવેલી નોંધ બદલાઈ છે. લખાણ ન ભૂંસાય તે માટે ફરી લોડ કરો અથવા ડ્રાફ્ટ ખુલ્લો રાખો.');
+  String get journalReload => _pick('Reload entry', 'प्रविष्टि फिर लोड करें', 'નોંધ ફરી લોડ કરો');
+  String get journalOpen => _pick('Open in journal', 'डायरी में खोलें', 'ડાયરીમાં ખોલો');
 
   // Notes
   String get searchNotes => _pick('Search notes', 'नोट खोजें', 'નોંધો શોધો');
@@ -1810,9 +2022,9 @@ enum AppLanguage {
         'બૅકઅપ અને શેરિંગ',
       );
   String get policyExport => _pick(
-        'You decide where to save or share JSON backups and CSV exports. These files can contain personal information and are not encrypted by Ember Arc. Protect them and delete unwanted copies separately. Android backup or device transfer may also depend on your system settings.',
-        'JSON बैकअप और CSV फ़ाइल कहाँ सहेजनी या भेजनी हैं, यह आप तय करते हैं। इनमें निजी जानकारी हो सकती है और Ember Arc इन्हें एन्क्रिप्ट नहीं करता। इन्हें सुरक्षित रखें और अनचाही प्रतियाँ अलग से हटाएँ। Android बैकअप या डिवाइस ट्रांसफ़र भी सिस्टम सेटिंग पर निर्भर हो सकता है।',
-        'JSON બૅકઅપ અને CSV ફાઇલો ક્યાં સાચવવી કે શેર કરવી તે તમે નક્કી કરો છો. તેમાં અંગત માહિતી હોઈ શકે છે અને Ember Arc તેને એન્ક્રિપ્ટ કરતું નથી. તેને સુરક્ષિત રાખો અને બિનજરૂરી નકલો અલગથી કાઢો. Android બૅકઅપ કે ઉપકરણ ટ્રાન્સફર પણ સિસ્ટમ સેટિંગ્સ પર આધારિત હોઈ શકે છે.',
+        'You decide where to save or share JSON backups, CSV exports and progress card images. Progress cards contain only the previewed summary; habit names are optional. These files can contain personal information and are not encrypted by Ember Arc. Protect them and delete unwanted copies separately. Android backup or device transfer may also depend on your system settings.',
+        'JSON बैकअप, CSV फ़ाइल और प्रगति कार्ड कहाँ सहेजने या भेजने हैं, यह आप तय करते हैं। कार्ड में केवल दिखाई देने वाला सारांश होता है; आदत का नाम वैकल्पिक है। इनमें निजी जानकारी हो सकती है और Ember Arc इन्हें एन्क्रिप्ट नहीं करता। इन्हें सुरक्षित रखें और अनचाही प्रतियाँ अलग से हटाएँ। Android बैकअप या डिवाइस ट्रांसफ़र भी सिस्टम सेटिंग पर निर्भर हो सकता है।',
+        'JSON બૅકઅપ, CSV ફાઇલો અને પ્રગતિ કાર્ડ ક્યાં સાચવવા કે શેર કરવા તે તમે નક્કી કરો છો. કાર્ડમાં ફક્ત દેખાતો સારાંશ છે; આદતનું નામ વૈકલ્પિક છે. તેમાં અંગત માહિતી હોઈ શકે છે અને Ember Arc તેને એન્ક્રિપ્ટ કરતું નથી. તેને સુરક્ષિત રાખો અને બિનજરૂરી નકલો અલગથી કાઢો. Android બૅકઅપ કે ઉપકરણ ટ્રાન્સફર પણ સિસ્ટમ સેટિંગ્સ પર આધારિત હોઈ શકે છે.',
       );
   String get policyDeviceTitle => _pick(
         'Device access',

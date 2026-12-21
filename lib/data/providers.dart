@@ -12,6 +12,7 @@ import '../core/timer.dart';
 import 'database.dart';
 import 'day_start.dart';
 import 'reminder_data.dart';
+import 'reminder_center.dart';
 import '../notifications/habit_notification_service.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -317,7 +318,8 @@ HabitHistory buildHistory(Habit habit, GoalTimeline timeline, Map<String, int> a
 }
 
 /// Live history for one habit (by id). Null while loading or if it is gone.
-final habitHistoryProvider = Provider.family<HabitHistory?, int>((ref, id) {
+/// Drop unused family instances when detail or library cards leave the screen.
+final habitHistoryProvider = Provider.autoDispose.family<HabitHistory?, int>((ref, id) {
   ref.watch(dayStartProvider);
   final today = currentDay();
   final habits = ref.watch(allHabitsProvider).valueOrNull;
@@ -352,6 +354,9 @@ class HabitActions {
       _db.getDayNote(day: dayKey(day));
   Future<void> saveNote(DateTime day, String note) =>
       _db.setDayNote(day: dayKey(day), note: note);
+
+  Future<bool> saveNoteIfUnchanged(DateTime day, String expected, String note) =>
+      _db.setDayNoteIfUnchanged(day: dayKey(day), expected: expected, note: note);
   Future<void> setNotePinned(String day, bool pinned) => _db.setNotePinned(day: day, pinned: pinned);
   Future<int> add({
     required String name, required String iconKey, required int colorValue,
@@ -438,6 +443,14 @@ class HabitActions {
       // Past days keep the goal they had; the new one starts today.
       await _db.recordGoalFrom(id, currentDayKey());
     }
+  }
+
+  Future<bool> updateReminderConfiguration(
+    int id, ReminderConfiguration before, ReminderConfiguration next,
+  ) async {
+    final saved = await saveReminderConfiguration(_db, id, before, next, DateTime.now());
+    if (saved) await _syncReminder(id);
+    return saved;
   }
 
   Future<void> _syncReminder(int id) async {

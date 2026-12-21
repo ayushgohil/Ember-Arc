@@ -2,7 +2,7 @@ import '../../l10n/strings.dart';
 import '../../theme/ember_theme.dart';
 
 enum SettingsTarget {
-  appearance, themes, language, motion, day, dashboard, accessibility,
+  appearance, themes, language, motion, day, dashboard, accessibility, reminders,
   backup, backupExport, backupRestore, csvExport, csvImport,
   privacy, lock, quickTile, automation, policy, about,
 }
@@ -39,6 +39,8 @@ List<SettingsSearchItem> settingsSearchCatalog(AppLanguage l) => [
       l.settingsPersonalize, 'dashboard home ring grid layout checklist cards dense density pin completed collapse up next summary '
           '${l.dashboardRingGrid} ${l.dashboardCompactList} ${l.dashboardDetailedCards} ${l.dashboardDensity} '
           '${l.dashboardShowSummary} ${l.dashboardShowUpNext} ${l.dashboardCollapseCompleted} ${l.dashboardPinned}'),
+  SettingsSearchItem('reminders', SettingsTarget.reminders, l.reminderCenter,
+      l.settingsDataPrivacy, 'reminder reminders notification notifications alarm schedule ${l.reminders}'),
   SettingsSearchItem('backup', SettingsTarget.backup, l.backUpRestore,
       l.settingsDataPrivacy, 'backup back up restore data files'),
   SettingsSearchItem('backup-export', SettingsTarget.backupExport, l.backUpNow,

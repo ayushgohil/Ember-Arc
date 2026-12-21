@@ -12,7 +12,7 @@ If you choose a health-linked habit and grant access, Ember Arc reads steps, exe
 
 ## Backups and sharing
 
-You decide where to save or share JSON backups and CSV exports. These files can contain personal information and are not encrypted by Ember Arc. Protect them and delete unwanted copies separately. Android backup or device transfer may also depend on your system settings.
+You decide where to save or share JSON backups, CSV exports and progress card images. Progress cards contain only the summary shown in the preview, with optional habit names; journal notes and individual logs are not included. Cards are rendered on your device and handed to Android’s share chooser only when you request it. These files can contain personal information and are not encrypted by Ember Arc. Protect them and delete unwanted copies separately. Android backup or device transfer may also depend on your system settings.
 
 ## Device access
 

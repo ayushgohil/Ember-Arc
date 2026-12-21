@@ -493,6 +493,20 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
+  /// Compare and write inside one transaction so an editor cannot silently
+  /// replace a more recently saved version of the same date. Pin metadata
+  /// remains independent of text edits.
+  Future<bool> setDayNoteIfUnchanged({
+    required String day,
+    required String expected,
+    required String note,
+  }) => transaction(() async {
+    final current = await getDayNote(day: day) ?? '';
+    if (current != expected) return false;
+    await setDayNote(day: day, note: note);
+    return true;
+  });
+
   /// Every note, newest day first.
   Stream<List<DayNote>> watchNotes() =>
       (select(dayNotes)..orderBy([(n) => OrderingTerm.desc(n.day)])).watch();

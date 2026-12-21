@@ -85,6 +85,18 @@ class HabitNotificationService {
     }
   }
 
+  /// Null means permission could not be checked, not that it was denied.
+  Future<bool?> notificationsEnabled() async {
+    try {
+      await initialize();
+      final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      return await android?.areNotificationsEnabled();
+    } catch (error) {
+      debugPrint('Ember reminders: $error');
+      return null;
+    }
+  }
+
   Future<bool> requestPermission() async {
     try {
       await initialize();

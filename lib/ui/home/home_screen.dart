@@ -16,6 +16,8 @@ import '../common/ember_surface.dart';
 import '../../theme/ember_design.dart';
 import '../add_habit/add_habit_screen.dart';
 import '../notes/notes_screen.dart';
+import '../review/review_screen.dart';
+import '../recovery/recovery_screen.dart';
 import 'up_next_fold.dart';
 import '../common/text_dialogs.dart';
 import '../common/ember_motion.dart';
@@ -148,13 +150,13 @@ class HomeScreen extends ConsumerWidget {
     final actions = ref.read(habitActionsProvider);
     final existing = await actions.loadNote(day);
     if (!context.mounted) return;
-    final note = await showNoteDialog(
+    await showNoteDialog(
       context,
       title: strings.datedNote(DateFormat('d MMM yyyy').format(day)),
       initialText: existing ?? '',
+      onSave: (draft) => actions.saveNoteIfUnchanged(day, existing ?? '', draft),
       hintText: strings.whatHappenedToday,
     );
-    if (note != null) await actions.saveNote(day, note);
   }
 
   bool _allDueDone(List<HabitView> views, DateTime day) {
@@ -197,7 +199,10 @@ class HomeScreen extends ConsumerWidget {
                 onInsights: () => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => InsightsScreen(through: selectedDay, category: filter.category),
                 )),
-                onNotes: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen())),
+                onReview: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => ReviewScreen(initialDay: selectedDay),
+                )),
+                onNotes: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => NotesScreen(initialDay: selectedDay))),
               ),
             ),
             if (activeVacation != null && selectedDay == currentDay())
@@ -239,6 +244,8 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                   SliverToBoxAdapter(child: DashboardControls(dashboard: dashboard)),
+                  if (selectedDay == currentDay())
+                    const SliverToBoxAdapter(child: HomeRecoveryPrompt()),
                   if (dashboard.visible.isEmpty)
                     const SliverToBoxAdapter(child: NoMatchingHabits())
                   else ...[
@@ -456,7 +463,7 @@ class _CategoryHeader extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.day, required this.views, required this.showSummary, required this.onQuickCheck, required this.onCustomize, required this.onPickDay, required this.onToday, required this.onNote, required this.onNotes, required this.onInsights});
+  const _Header({required this.day, required this.views, required this.showSummary, required this.onQuickCheck, required this.onCustomize, required this.onPickDay, required this.onToday, required this.onNote, required this.onNotes, required this.onInsights, required this.onReview});
   final DateTime day;
   final List<HabitView>? views;
   final bool showSummary;
@@ -467,6 +474,7 @@ class _Header extends StatelessWidget {
   final VoidCallback onNote;
   final VoidCallback onNotes;
   final VoidCallback onInsights;
+  final VoidCallback onReview;
 
   @override
   Widget build(BuildContext context) {
@@ -568,8 +576,14 @@ class _Header extends StatelessWidget {
           icon: Icon(Icons.insights_rounded, color: EmberColors.glow),
         ),
         IconButton(
+          key: const Key('home-review'),
+          tooltip: strings.reviewTitle,
+          onPressed: onReview,
+          icon: const Icon(Icons.fact_check_outlined),
+        ),
+        IconButton(
           key: const Key('notes-button'),
-          tooltip: strings.allNotes,
+          tooltip: strings.journalTitle,
           onPressed: onNotes,
           icon: Icon(Icons.sticky_note_2_outlined, color: EmberColors.textMuted),
         ),

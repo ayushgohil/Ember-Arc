@@ -87,9 +87,15 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 - Accessibility & controls: higher contrast, optional visible habit menus, left- or right-handed quick actions, reduced motion, and a full-width calendar list view.
 - Quick check-in: log due habits for the selected day with one-tap completion, count increments, time presets, custom amounts and undo.
 - Customizable home dashboard: signature ring grid, compact checklist or detailed progress cards, with density, pinned habits and optional summary, Up Next and completed sections
-- Habit templates, a habit library for pausing, restoring and reordering, and an Up Next list
+- Habit templates, a searchable habit library with category filters, sorting, progress summaries, history and quick management actions, and an Up Next list
+- Daily and weekly reviews with calendar navigation, scheduled-goal recaps, closed-period comparisons and private reflections stored as existing day notes
+- Private journal with a searchable month-grouped timeline, calendar, pinned entries, full-screen editor and optional reflection prompts
+- Shareable progress cards for daily and weekly reviews, habit streaks, earned badges and completed challenges. Preview square or story PNGs in three styles, hide dates or optionally include habit names, then share through Android. Images stay on-device until you choose to share.
+- Habit recovery: a dismissible Today prompt and a Progress entry help you restart after recent unfinished goal periods, recognize real progress when restarting, and review your goal or plan time off without automatically editing history.
 
 **Smart reminders and snooze**
+
+- Open Reminder center from Settings or the Habits library to review upcoming reminders, check notification permission and manage reminder times without touching goals or history. Forecasts follow the habit schedule and protected days; they are not delivery logs. Turning a reminder off here keeps its saved times.
 
 - In a habit's Schedule, turn on Daily reminder and optionally Smart reminders. Ember Arc learns from the first check-in on each day. After three consistent days it can remind you 15 minutes before your usual time. Your chosen time stays available as a fallback.
 - Smart reminders can show how much is left. Extra reminder times and second nudges stay fixed.

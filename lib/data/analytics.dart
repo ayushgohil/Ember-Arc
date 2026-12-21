@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/analytics.dart';
 import '../core/day.dart';
 import '../core/habit_category.dart';
+import '../core/review.dart';
 import 'database.dart';
 import 'providers.dart';
 
@@ -73,6 +74,10 @@ class AnalyticsData {
       available(range).where((habit) => habitId != null
           ? habit.id == habitId
           : category == null || categoryKey(habit.category) == categoryKey(category)).toList();
+
+  /// Use the exact same historical goal and lifecycle bounds as analytics.
+  ReviewSnapshot reviewFor(ReviewWindow window) =>
+      ReviewSnapshot(window: window, habits: _inputs.values);
 
   AnalyticsReport reportFor(AnalyticsRange range, List<Habit> selected, DateTime today) =>
       AnalyticsReport(range: range, habits: selected.map((habit) => _inputs[habit.id]!), today: today);

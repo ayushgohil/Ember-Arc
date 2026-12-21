@@ -1,4 +1,5 @@
 import '../../l10n/strings.dart';
+import '../../core/journal.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Both dialogs own their TextEditingController in their State.
@@ -10,21 +11,25 @@ import 'package:material_ui/material_ui.dart';
 // disposed", which then breaks the widget tree and shows the red error screen.
 // A State disposes its controller only once the dialog is really gone.
 
-/// Asks for a short note. Returns the text, or null if cancelled.
+/// Saves a short note before closing. Returns the saved text, or null if cancelled.
+/// A stale or failed write leaves the draft available in the dialog.
 Future<String?> showNoteDialog(
   BuildContext context, {
   required String title,
+  required Future<bool> Function(String) onSave,
   String initialText = '',
   String hintText = '',
-  int maxLength = 1000,
+  int maxLength = journalDefaultNoteLimit,
 }) {
   return showDialog<String>(
     context: context,
+    barrierDismissible: false,
     builder: (_) => _NoteDialog(
+      onSave: onSave,
       title: title,
       initialText: initialText,
       hintText: hintText,
-      maxLength: maxLength,
+      maxLength: journalNoteLimit(initialText, minimum: maxLength),
     ),
   );
 }
@@ -32,12 +37,14 @@ Future<String?> showNoteDialog(
 class _NoteDialog extends StatefulWidget {
   const _NoteDialog({
     required this.title,
+    required this.onSave,
     required this.initialText,
     required this.hintText,
     required this.maxLength,
   });
 
   final String title;
+  final Future<bool> Function(String) onSave;
   final String initialText;
   final String hintText;
   final int maxLength;
@@ -56,28 +63,69 @@ class _NoteDialogState extends State<_NoteDialog> {
     super.dispose();
   }
 
+  bool _saving = false;
+  String? _error;
+
+  Future<void> _save() async {
+    if (_saving) return;
+    final draft = _controller.text;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final saved = await widget.onSave(draft);
+      if (!mounted) return;
+      if (saved) {
+        Navigator.of(context).pop(draft);
+        return;
+      }
+      setState(() => _error = strings.quickNoteConflict);
+    } catch (_) {
+      if (mounted) setState(() => _error = strings.saveFailed);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.title),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        minLines: 3,
-        maxLines: 6,
-        maxLength: widget.maxLength,
-        decoration: InputDecoration(hintText: widget.hintText),
+    return PopScope(
+      canPop: !_saving,
+      child: AlertDialog(
+        scrollable: true,
+        title: Text(widget.title),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              readOnly: _saving,
+              minLines: 3,
+              maxLines: 6,
+              maxLength: widget.maxLength,
+              decoration: InputDecoration(hintText: widget.hintText),
+            ),
+            if (_error != null)
+              Semantics(
+                liveRegion: true,
+                child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: _saving ? null : () => Navigator.of(context).pop(),
+            child: Text(strings.cancel),
+          ),
+          FilledButton(
+            onPressed: _saving ? null : _save,
+            child: Text(strings.save),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(strings.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: Text(strings.save),
-        ),
-      ],
     );
   }
 }
