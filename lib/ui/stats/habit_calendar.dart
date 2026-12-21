@@ -444,10 +444,12 @@ class _CalendarDaySheetState extends ConsumerState<_CalendarDaySheet> {
   Widget build(BuildContext context) {
     final history = ref.watch(habitHistoryProvider(widget.habitId));
     final theme = Theme.of(context);
-    if (history == null) return SafeArea(child: Padding(
-      padding: EmberSpace.cardPadding,
-      child: Text(strings.couldNotLoadHabitHistory),
-    ));
+    if (history == null) {
+      return SafeArea(child: Padding(
+        padding: EmberSpace.cardPadding,
+        child: Text(strings.couldNotLoadHabitHistory),
+      ));
+    }
     final amount = history.amounts[dayKey(_day)] ?? 0;
     final target = history.targetOn(_day);
     final state = _stateFor(history, _day, widget.through);

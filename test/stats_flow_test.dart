@@ -107,6 +107,7 @@ void main() {
     await openStats(tester);
     final previous = find.byKey(const Key('calendar-prev'));
     await tester.ensureVisible(previous);
+    await tester.pumpAndSettle();
     await tester.tap(previous);
     await tester.pumpAndSettle();
     expect(tester.widget<IconButton>(previous).onPressed, isNull);
@@ -115,6 +116,7 @@ void main() {
     // Long press is always read-only, even in quick-log mode.
     final cell = find.byKey(Key('day-$key'));
     await tester.ensureVisible(cell);
+    await tester.pumpAndSettle();
     await tester.longPress(cell);
     await settle(tester);
     expect(tester.widget<Text>(find.byKey(const Key('calendar-detail-amount'))).data, '250 ml');
@@ -134,9 +136,11 @@ void main() {
     // Review mode makes a normal tap non-mutating.
     final review = find.byKey(const Key('calendar-review-mode'));
     await tester.ensureVisible(review);
+    await tester.pumpAndSettle();
     await tester.tap(review);
     await tester.pumpAndSettle();
     await tester.ensureVisible(cell);
+    await tester.pumpAndSettle();
     await tester.tap(cell);
     await settle(tester);
     expect(find.byKey(const Key('calendar-detail-date')), findsOneWidget);
@@ -146,12 +150,14 @@ void main() {
 
     final latest = find.byKey(const Key('calendar-latest'));
     await tester.ensureVisible(latest);
+    await tester.pumpAndSettle();
     await tester.tap(latest);
     await tester.pumpAndSettle();
     expect(find.byKey(Key('day-$key')), findsNothing);
     expect(tester.widget<IconButton>(find.byKey(const Key('calendar-next'))).onPressed, isNull);
     final todayCell = find.byKey(Key('day-${dayKey(today)}'));
     await tester.ensureVisible(todayCell);
+    await tester.pumpAndSettle();
     await tester.tap(todayCell);
     await settle(tester);
     expect(tester.widget<Text>(find.byKey(const Key('calendar-detail-target'))).data, '750 ml');
