@@ -1013,6 +1013,7 @@ enum AppLanguage {
         'इस दिन कोई आदत तय नहीं है',
         'આ દિવસે કોઈ આદત નક્કી નથી',
       );
+  String get dailyGoalsComplete => _pick('Today’s goals complete!', 'आज के लक्ष्य पूरे!', 'આજનાં લક્ષ્યો પૂરાં!');
   String get allSparksLit => _pick('All sparks lit', 'सभी लक्ष्य पूरे!', 'બધાં લક્ષ્યો પૂરાં!');
   String get allDueComplete => _pick(
         'Every habit due on this day is complete.',

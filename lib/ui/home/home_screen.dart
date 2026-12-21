@@ -23,6 +23,7 @@ import '../milestones/milestones_screen.dart';
 import '../stats/insights_screen.dart';
 import '../timer/running_timers_banner.dart';
 import 'dashboard.dart';
+import 'daily_completion_banner.dart';
 import 'dashboard_controls.dart';
 import 'habit_details_sheet.dart';
 import 'habit_log_feedback.dart';
@@ -98,10 +99,29 @@ class HomeScreen extends ConsumerWidget {
       }
     }
     if (!context.mounted) return;
+    final reward = playHabitLogFeedback(
+      context,
+      ref,
+      view: view,
+      savedAmount: nextAmount,
+      day: day,
+      before: before,
+    );
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        // Keep the existing undo action and show the reward even if the
+        // person completed a card below the visible dashboard banner.
+        content: reward
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(strings.dailyGoalsComplete, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(message),
+                ],
+              )
+            : Text(message),
         action: SnackBarAction(
           label: strings.undo,
           onPressed: () async {
@@ -110,13 +130,6 @@ class HomeScreen extends ConsumerWidget {
           },
         ),
       ),
-    );
-    playHabitLogFeedback(
-      context,
-      view: view,
-      savedAmount: nextAmount,
-      day: day,
-      before: before,
     );
   }
 
@@ -142,6 +155,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final viewsAsync = ref.watch(habitViewsProvider);
     final selectedDay = ref.watch(todayProvider);
+    final celebrationDay = ref.watch(dailyCelebrationDayProvider);
     final activeVacation = ref.watch(protectionsProvider).valueOrNull?.where((p) =>
         p.habitId == null && p.startsOn.compareTo(currentDayKey()) <= 0 &&
         p.endsOn.compareTo(currentDayKey()) >= 0).firstOrNull;
@@ -196,7 +210,14 @@ class HomeScreen extends ConsumerWidget {
                 }
                 final dashboard = Dashboard(views, selectedDay, filter);
                 return [
-                  SliverToBoxAdapter(child: _GoldState(visible: _allDueDone(views, selectedDay))),
+                  SliverToBoxAdapter(
+                    child: DailyCompletionBanner(
+                      key: ValueKey(dayKey(selectedDay)),
+                      visible: _allDueDone(views, selectedDay),
+                      requested: celebrationDay == dayKey(selectedDay) &&
+                          dayKey(selectedDay) == currentDayKey(),
+                    ),
+                  ),
                   SliverToBoxAdapter(child: DashboardControls(dashboard: dashboard)),
                   if (dashboard.visible.isEmpty)
                     const SliverToBoxAdapter(child: NoMatchingHabits())
@@ -486,46 +507,6 @@ class _Header extends StatelessWidget {
       ),
     );
   }
-}
-
-class _GoldState extends StatelessWidget {
-  const _GoldState({required this.visible});
-  final bool visible;
-  @override
-  Widget build(BuildContext context) => AnimatedSize(
-    duration: EmberMotion.duration(context, EmberMotion.emphasis),
-    curve: EmberMotion.curve,
-    child: visible
-        ? Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
-            child: AnimatedContainer(
-              duration: EmberMotion.duration(context, EmberMotion.progress),
-              curve: EmberMotion.curve,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                gradient: const LinearGradient(colors: [Color(0xFF5A4218), Color(0xFF342716)]),
-                border: Border.all(color: const Color(0xFFFFD36A).withValues(alpha: .65)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.workspace_premium_rounded, color: Color(0xFFFFD36A), size: 30),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(strings.allSparksLit, style: const TextStyle(color: Color(0xFFFFD36A), fontWeight: FontWeight.w800, fontSize: 16)),
-                        Text(strings.allDueComplete, style: const TextStyle(color: Color(0xFFFFE9B0))),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          )
-        : const SizedBox.shrink(),
-  );
 }
 
 /// With more habits than this, the list starts folded so the rings stay in view.

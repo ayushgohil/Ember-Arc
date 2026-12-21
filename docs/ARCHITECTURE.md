@@ -78,7 +78,13 @@ Use `EmberMotion` in `lib/ui/common/ember_motion.dart` for app-controlled animat
 
 The ring progress tween remains independent of a 640 ms one-shot completion timeline. `HabitCheckPainter` draws a rounded check and `HabitCompletionHaloPainter` paints a bounded translucent ring; both repaint directly from the controller and stop at rest. The inner symbol crossfades, and undo cancels the pulse while the ring retargets from its current value. A grid tile is keyed by habit, viewed day, target and goal mode, so restored progress and changes to dates or goals do not replay a completion. Limit-based habits show their saved status but do not celebrate crossing back under a limit. Reduced motion shows the final check without the pulse.
 
-Home's explicit successful logging actions select one haptic: selection for partial progress or corrections, confirmation for a newly completed positive goal, and celebration in place of confirmation for the last due goal. Passive updates and browsing dates no longer cause a daily vibration. The daily completion banner remains independent of this feedback; all haptics respect the local preference.
+Home's explicit successful logging actions select one haptic: selection for partial progress or corrections, confirmation for a newly completed positive goal, and celebration in place of confirmation for the last due goal. Passive updates and browsing dates no longer cause a daily vibration. All haptics respect the local preference.
+
+### Daily completion reward
+
+The whole-day completion card remains a projection of saved due habits, independent of dashboard filters. Only a successful explicit positive-goal log that finishes the real, currently viewed day requests the visual celebration; it shares the existing last-due haptic decision. The session-local `dailyCelebrationDayProvider` remembers the last rewarded day, so undo/re-completion, category changes and returning from history do not replay it. No preference or database writes are added. Saved completions, rest days, background updates and historical edits render without a burst.
+
+`DailyCompletionBanner` is keyed by day and starts its 960 ms timeline only on a request edge. The timeline can handle the saved-state stream arriving before or after the request; it does not queue another replay. Undo, hidden routes and reduced motion stop the effect. A bounded painter repaints the small logo area only, while the localized static completion summary stays available. The existing Home logging snackbar keeps Undo and adds a short completion confirmation for the first reward, even when the banner is scrolled out of view.
 
 ## Insights
 

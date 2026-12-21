@@ -111,6 +111,7 @@ Future<void> showHabitDetails(BuildContext context, WidgetRef ref, HabitView vie
                     if (sheetContext.mounted) {
                       playHabitLogFeedback(
                         sheetContext,
+                        ref,
                         view: view,
                         savedAmount: nextAmount,
                         day: day,
