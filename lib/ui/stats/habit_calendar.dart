@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/day.dart';
 import '../../core/history.dart';
-import '../../core/streak.dart';
-import '../../core/timer.dart';
 import '../../data/providers.dart';
 import '../../l10n/strings.dart';
 import '../../theme/ember_design.dart';
@@ -12,43 +10,18 @@ import '../../theme/ember_theme.dart';
 import '../common/ember_motion.dart';
 import '../common/ember_surface.dart';
 import 'insight_progress.dart';
+import 'habit_day_summary.dart';
 
 DateTime _monthOf(DateTime day) => DateTime(day.year, day.month);
 
-DayState _stateFor(HabitHistory history, DateTime day, DateTime through) {
-  // After a dated habit ends, its last day is historical, not "today".
-  if (day.isAfter(through) && !day.isBefore(startOfDay(history.habit.createdAt))) {
-    return DayState.future;
-  }
-  return dayStateFor(
-    schedule: history.scheduleOn(day),
-    amount: history.amounts[dayKey(day)] ?? 0,
-    target: history.targetOn(day),
-    day: day,
-    today: currentDay(),
-    start: history.habit.createdAt,
-    limit: history.habit.limitMode,
-    protected: history.protectedDays.contains(dayKey(day)),
-  );
-}
+DayState _stateFor(HabitHistory history, DateTime day, DateTime through) =>
+    HabitDaySummary(history, day, through: through).state;
 
 bool _inactive(DayState state) =>
     state == DayState.beforeStart || state == DayState.future;
 
 String _status(DayState state, HabitHistory history, DateTime day) =>
-    switch (state) {
-      DayState.done => history.habit.limitMode ? strings.withinLimit : strings.completed,
-      DayState.partial => strings.calendarPartial,
-      DayState.missed => history.habit.limitMode ? strings.overLimitLabel : strings.calendarMissed,
-      DayState.protected => strings.streakProtected,
-      DayState.notScheduled => strings.offDay,
-      DayState.open => strings.toDo,
-      DayState.none => strings.calendarNoLog,
-      DayState.beforeStart => strings.calendarBeforeStart,
-      DayState.future => hasEndedBefore(history.habit.endDate, day)
-          ? strings.calendarAfterEnd
-          : strings.calendarFuture,
-    };
+    HabitDaySummary(history, day, through: day).statusFor(state);
 
 IconData? _marker(DayState state) => switch (state) {
       DayState.done => Icons.check_rounded,
@@ -60,12 +33,8 @@ IconData? _marker(DayState state) => switch (state) {
       _ => null,
     };
 
-String _amountLabel(HabitHistory history, int amount) {
-  final habit = history.habit;
-  if (habit.taskType == HabitTaskType.timed.index) return formatClock(amount);
-  final unit = habit.unitLabel.trim();
-  return unit.isEmpty ? '$amount' : '$amount $unit';
-}
+String _amountLabel(HabitHistory history, int amount) =>
+    HabitDaySummary(history, currentDay(), through: currentDay()).amountLabel(amount);
 
 /// Quick logging still takes one tap. Review mode and long press provide a
 /// separate, read-only path through history, including the goal in force then.
@@ -118,6 +87,8 @@ class _HabitCalendarState extends State<HabitCalendar> {
   @override
   Widget build(BuildContext context) {
     final history = widget.history;
+    final readOnly = history.habit.healthMetric != 0;
+    final review = _review || readOnly;
     final month = _monthOf(widget.month);
     final latest = _monthOf(widget.today);
     final canGoBack = month.isAfter(_monthOf(history.habit.createdAt));
@@ -218,9 +189,9 @@ class _HabitCalendarState extends State<HabitCalendar> {
                                   status: _status(states[day]!, history, day),
                                   isToday: day == currentDay(),
                                   color: widget.color,
-                                  review: _review,
+                                  review: review,
                                   onTap: () {
-                                    if (_review) {
+                                    if (review) {
                                       _inspect(day);
                                     } else {
                                       EmberHaptics.selection(context);
@@ -266,8 +237,8 @@ class _HabitCalendarState extends State<HabitCalendar> {
                 key: const Key('calendar-review-mode'),
                 avatar: const Icon(Icons.event_note_rounded, size: 18),
                 label: Text(strings.calendarReviewDays),
-                selected: _review,
-                onSelected: (value) {
+                selected: review,
+                onSelected: readOnly ? null : (value) {
                   EmberHaptics.selection(context);
                   setState(() => _review = value);
                 },
@@ -281,7 +252,7 @@ class _HabitCalendarState extends State<HabitCalendar> {
             ],
           ),
           Text(
-            _review ? strings.calendarReviewHint : strings.calendarQuickLogHint,
+            review ? strings.calendarReviewHint : strings.calendarQuickLogHint,
             style: theme.textTheme.bodySmall,
           ),
         ],

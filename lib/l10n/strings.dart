@@ -2060,6 +2060,7 @@ enum AppLanguage {
   String get calendarAfterEnd => _pick('After the habit ended', 'आदत खत्म होने के बाद', 'આદત પૂરી થઈ તે પછી');
   String get calendarFuture => _pick('Future day', 'आने वाला दिन', 'આવનારો દિવસ');
   String get calendarUnavailableHint => _pick('Faded dates are unavailable', 'फीकी तारीख़ें उपलब्ध नहीं हैं', 'ઝાંખી તારીખો ઉપલબ્ધ નથી');
+  String get habitDetailLogTime => _pick('Log time', 'समय दर्ज करें', 'સમય નોંધો');
   String get calendarLogged => _pick('Logged on this day', 'इस दिन दर्ज किया', 'આ દિવસે નોંધ્યું');
   String get calendarGoalThatDay => _pick('Goal on this day', 'इस दिन का लक्ष्य', 'આ દિવસનું લક્ષ્ય');
   String get calendarDailyLimit => _pick('Limit on this day', 'इस दिन की सीमा', 'આ દિવસની મર્યાદા');

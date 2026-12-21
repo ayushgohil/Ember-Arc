@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../l10n/strings.dart';
+import '../../core/day.dart';
 import '../../core/habit_icons.dart';
 import '../../core/streak.dart';
 import '../../data/providers.dart';
@@ -13,6 +14,7 @@ import '../add_habit/add_habit_screen.dart';
 import '../common/open_link.dart';
 import '../common/text_dialogs.dart';
 import '../stats/habit_stats_screen.dart';
+import '../stats/habit_day_summary.dart';
 import '../timer/timer_screen.dart';
 import 'habit_log_feedback.dart';
 import 'dashboard_preferences.dart';
@@ -86,7 +88,12 @@ Future<void> showHabitDetails(
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 12),
+                HabitDayProgressCard(
+                  summary: HabitDaySummary(view.history, day, through: currentDay()),
+                  compact: true,
+                ),
+                const SizedBox(height: 12),
                 Wrap(
                   spacing: 18,
                   runSpacing: 10,
@@ -97,6 +104,13 @@ Future<void> showHabitDetails(
                   ],
                 ),
                 const SizedBox(height: 12),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.insights_rounded),
+                  title: Text(strings.statsHistory),
+                  subtitle: Text(strings.historyHint),
+                  onTap: () => choose(_HabitDestination.history),
+                ),
                 if (habit.linkUrl.isNotEmpty)
                   ListTile(
                     key: const Key('open-link'),
@@ -150,10 +164,9 @@ Future<void> showHabitDetails(
                   ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.insights_rounded),
-                  title: Text(strings.statsHistory),
-                  subtitle: Text(strings.historyHint),
-                  onTap: () => choose(_HabitDestination.history),
+                  leading: const Icon(Icons.edit_outlined),
+                  title: Text(strings.editHabit),
+                  onTap: () => choose(_HabitDestination.edit),
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -173,12 +186,6 @@ Future<void> showHabitDetails(
                     if (note != null) await actions.saveNote(day, note);
                     if (sheetContext.mounted) Navigator.of(sheetContext).pop();
                   },
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.edit_outlined),
-                  title: Text(strings.editHabit),
-                  onTap: () => choose(_HabitDestination.edit),
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -240,7 +247,7 @@ Future<void> showHabitDetails(
   if (!context.mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
   final screen = switch (destination) {
     _HabitDestination.timer => TimerScreen(habitId: habit.id, heroTag: heroTag, initialHabit: habit),
-    _HabitDestination.history => HabitStatsScreen(habitId: habit.id, heroTag: heroTag, initialHabit: habit),
+    _HabitDestination.history => HabitStatsScreen(habitId: habit.id, heroTag: heroTag, initialHabit: habit, initialDay: day),
     _HabitDestination.edit => AddHabitScreen(habit: habit),
   };
   await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
