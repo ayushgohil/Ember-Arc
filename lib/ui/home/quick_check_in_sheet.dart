@@ -145,11 +145,13 @@ class _QuickCheckInSheetState extends ConsumerState<_QuickCheckInSheet> {
     if (!mounted) return;
     final view = _eligible(fresh, undo.habitId);
     if (view == null || view.countToday != undo.after || await _timerActive(view)) {
-      if (mounted) setState(() {
-        _views = fresh;
-        _undo = null;
-        _message = strings.quickCheckUndoChanged;
-      });
+      if (mounted) {
+        setState(() {
+          _views = fresh;
+          _undo = null;
+          _message = strings.quickCheckUndoChanged;
+        });
+      }
       return;
     }
     if (!mounted) return;
@@ -199,7 +201,9 @@ class _QuickCheckInSheetState extends ConsumerState<_QuickCheckInSheet> {
     ref.listen(habitViewsProvider, (_, next) {
       final views = next.valueOrNull;
       if (!mounted || _busy || views == null ||
-          dayKey(ref.read(todayProvider)) != dayKey(widget.day)) return;
+          dayKey(ref.read(todayProvider)) != dayKey(widget.day)) {
+        return;
+      }
       setState(() => _views = views);
     });
     final pins = ref.watch(dashboardPreferencesProvider).pinnedIds;
