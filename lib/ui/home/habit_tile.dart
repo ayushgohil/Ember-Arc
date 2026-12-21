@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/ember_theme.dart';
 import '../../l10n/strings.dart';
 import '../common/ember_motion.dart';
+import '../common/ember_navigation.dart';
 import '../common/ember_pressable.dart';
 import 'habit_completion_painter.dart';
 import 'ring_painter.dart';
@@ -20,6 +21,7 @@ class HabitTile extends StatelessWidget {
     required this.streakActive,
     this.atRisk = false,
     this.statusLabel,
+    this.heroTag,
     this.celebrateCompletion = true,
     required this.onTap,
     required this.onLongPress,
@@ -37,6 +39,8 @@ class HabitTile extends StatelessWidget {
 
   /// A concise saved-state label, such as a count, off day or protection.
   final String? statusLabel;
+
+  final HabitHeroTag? heroTag;
 
   /// Limit-based goals show their state without a positive-goal celebration.
   final bool celebrateCompletion;
@@ -87,6 +91,7 @@ class HabitTile extends StatelessWidget {
                   progress: progress,
                   color: ringColor,
                   icon: icon,
+                  heroTag: heroTag,
                   celebrateCompletion: celebrateCompletion,
                 ),
               ),
@@ -164,9 +169,11 @@ class _HabitRing extends StatefulWidget {
     required this.progress,
     required this.color,
     required this.icon,
+    required this.heroTag,
     required this.celebrateCompletion,
   });
 
+  final HabitHeroTag? heroTag;
   final double progress;
   final Color color;
   final IconData icon;
@@ -277,7 +284,14 @@ class _HabitRingState extends State<_HabitRing> with SingleTickerProviderStateMi
                       opacity: done ? 0 : 1,
                       duration: opacityDuration,
                       curve: EmberMotion.curve,
-                      child: Icon(widget.icon, size: 30, color: color),
+                      child: HabitSharedIcon(
+                        // A completed ring shows a check instead of the icon.
+                        // Never fly an invisible source during its crossfade.
+                        tag: done ? null : widget.heroTag,
+                        icon: widget.icon,
+                        size: 30,
+                        color: color,
+                      ),
                     ),
                     AnimatedOpacity(
                       key: const Key('habit-completion-check-opacity'),

@@ -9,17 +9,21 @@ import '../../core/day.dart';
 import '../../core/history.dart';
 import '../../core/habit_icons.dart';
 import '../../core/streak.dart';
+import '../../data/database.dart';
 import '../../data/providers.dart';
 import '../../theme/ember_theme.dart';
 import '../common/text_dialogs.dart';
+import '../common/ember_navigation.dart';
 import 'bar_chart.dart';
 import 'insights_screen.dart';
 
 enum _Range { week, month, year }
 
 class HabitStatsScreen extends ConsumerStatefulWidget {
-  const HabitStatsScreen({super.key, required this.habitId});
+  const HabitStatsScreen({super.key, required this.habitId, this.heroTag, this.initialHabit});
   final int habitId;
+  final HabitHeroTag? heroTag;
+  final Habit? initialHabit;
 
   @override
   ConsumerState<HabitStatsScreen> createState() => _HabitStatsScreenState();
@@ -29,12 +33,20 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
   DateTime? _month;
   _Range _range = _Range.week;
 
+  Widget _title(Habit habit) => HabitNavigationTitle(
+    name: habit.name,
+    icon: habitIconFor(habit.iconKey),
+    color: Color(habit.colorValue),
+    tag: widget.heroTag,
+  );
+
   @override
   Widget build(BuildContext context) {
     final history = ref.watch(habitHistoryProvider(widget.habitId));
     if (history == null) {
+      final initial = widget.initialHabit;
       return Scaffold(
-        appBar: AppBar(title: Text(strings.stats)),
+        appBar: AppBar(title: initial == null ? Text(strings.stats) : _title(initial)),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -54,13 +66,7 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
             )),
           ),
         ],
-        title: Row(
-          children: [
-            Icon(habitIconFor(habit.iconKey), color: color, size: 22),
-            const SizedBox(width: 10),
-            Flexible(child: Text(habit.name, overflow: TextOverflow.ellipsis)),
-          ],
-        ),
+        title: _title(habit),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),

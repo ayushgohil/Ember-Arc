@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
 import '../../core/timer.dart';
+import '../../core/habit_icons.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_navigation.dart';
 import 'timer_screen.dart';
 
 /// Shows a tappable row on Home for every timer that is running or paused.
@@ -21,6 +23,11 @@ class RunningTimersBanner extends ConsumerWidget {
       final habit = habits.where((h) => h.id == timer.habitId).firstOrNull;
       if (habit == null) continue;
       final state = AppDatabase.stateOf(timer);
+      final tag = (
+        habitId: habit.id,
+        day: timer.day,
+        origin: HabitHeroOrigin.timerBanner,
+      );
       rows.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
@@ -30,9 +37,11 @@ class RunningTimersBanner extends ConsumerWidget {
             clipBehavior: Clip.antiAlias,
             child: ListTile(
               key: Key('timer-banner-${habit.id}'),
-              leading: Icon(
-                state.isRunning ? Icons.timer_rounded : Icons.pause_circle_outline_rounded,
-                color: EmberColors.ember,
+              leading: HabitSharedIcon(
+                tag: tag,
+                icon: habitIconFor(habit.iconKey),
+                color: Color(habit.colorValue),
+                size: 24,
               ),
               title: Text(habit.name),
               subtitle: Text(
@@ -42,7 +51,7 @@ class RunningTimersBanner extends ConsumerWidget {
               ),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => TimerScreen(habitId: habit.id)),
+                MaterialPageRoute<void>(builder: (_) => TimerScreen(habitId: habit.id, heroTag: tag, initialHabit: habit)),
               ),
             ),
           ),

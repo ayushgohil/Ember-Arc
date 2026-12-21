@@ -64,13 +64,14 @@ void main() {
     BuildContext fieldContext() => tester.element(find.byKey(field));
     await tester.enterText(find.byKey(field), 'Keep me');
     expect(EmberMotion.duration(fieldContext(), EmberMotion.progress), EmberMotion.progress);
-    expect(EmberMotion.sheetStyle(fieldContext()), isNull);
+    expect(EmberMotion.sheetStyle(fieldContext()).duration, EmberMotion.pageEnter);
+    expect(EmberMotion.sheetStyle(fieldContext()).reverseDuration, EmberMotion.pageExit);
 
     local.value = const InteractionPreferences(reduceMotion: true);
     await tester.pump();
     expect(EmberMotion.duration(fieldContext(), EmberMotion.progress), Duration.zero);
-    expect(EmberMotion.sheetStyle(fieldContext())?.duration, Duration.zero);
-    expect(EmberMotion.sheetStyle(fieldContext())?.reverseDuration, Duration.zero);
+    expect(EmberMotion.sheetStyle(fieldContext()).duration, Duration.zero);
+    expect(EmberMotion.sheetStyle(fieldContext()).reverseDuration, Duration.zero);
     expect(find.text('Keep me'), findsOneWidget);
 
     // The app may reduce motion further but cannot re-enable system-disabled motion.

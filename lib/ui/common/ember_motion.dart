@@ -10,6 +10,8 @@ abstract final class EmberMotion {
   static const quick = Duration(milliseconds: 160);
   static const standard = Duration(milliseconds: 220);
   static const emphasis = Duration(milliseconds: 320);
+  static const pageEnter = emphasis;
+  static const pageExit = standard;
   static const progress = Duration(milliseconds: 420);
   static const habitCompletion = Duration(milliseconds: 640);
   static const dailyCompletion = Duration(milliseconds: 960);
@@ -28,10 +30,12 @@ abstract final class EmberMotion {
   static Duration duration(BuildContext context, Duration normal) =>
       reduced(context) ? Duration.zero : normal;
 
-  /// Leave the normal Material sheet transition intact. When reduced motion
-  /// is requested, make opening and closing sheets immediate.
-  static AnimationStyle? sheetStyle(BuildContext context) =>
-      reduced(context) ? AnimationStyle.noAnimation : null;
+  /// Keep native sheet dragging, dismissal and easing, but coordinate the
+  /// entrance and exit durations with full-screen navigation.
+  static AnimationStyle sheetStyle(BuildContext context) =>
+      reduced(context)
+          ? AnimationStyle.noAnimation
+          : const AnimationStyle(duration: pageEnter, reverseDuration: pageExit);
 }
 
 /// Installed above the navigator, including modal routes. The local preference
