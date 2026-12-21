@@ -20,6 +20,8 @@ import '../common/ember_surface.dart';
 import '../common/loading_state.dart';
 import '../common/text_dialogs.dart';
 import '../stats/habit_stats_screen.dart';
+import '../share/progress_card_data.dart';
+import '../share/progress_card_screen.dart';
 import '../notes/journal_editor_screen.dart';
 import '../stats/insight_progress.dart';
 
@@ -114,7 +116,18 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     final daily = _mode == ReviewMode.daily;
     final step = daily ? 1 : 7;
     return Scaffold(
-      appBar: AppBar(title: Text(strings.reviewTitle)),
+      appBar: AppBar(
+        title: Text(strings.reviewTitle),
+        actions: [
+          IconButton(
+            key: const Key('review-share-card'),
+            tooltip: strings.shareCardTitle,
+            icon: const Icon(Icons.share_outlined),
+            onPressed: !data.hasValue || data.hasError ? null : () =>
+                openProgressCard(context, ProgressCardData.review(data.requireValue.reviewFor(window))),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,

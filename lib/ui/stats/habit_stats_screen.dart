@@ -16,6 +16,8 @@ import '../add_habit/add_habit_screen.dart';
 import '../common/ember_motion.dart';
 import '../common/ember_surface.dart';
 import '../timer/timer_screen.dart';
+import '../share/progress_card_data.dart';
+import '../share/progress_card_screen.dart';
 import 'habit_day_summary.dart';
 import '../../theme/ember_design.dart';
 import '../common/text_dialogs.dart';
@@ -76,6 +78,12 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          IconButton(
+            key: const Key('habit-share-card'),
+            tooltip: strings.shareCardTitle,
+            icon: const Icon(Icons.share_outlined),
+            onPressed: () => openProgressCard(context, ProgressCardData.streak(history)),
+          ),
           IconButton(
             key: const Key('habit-detail-edit'),
             tooltip: strings.editHabit,

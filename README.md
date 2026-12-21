@@ -90,6 +90,7 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 - Habit templates, a searchable habit library with category filters, sorting, progress summaries, history and quick management actions, and an Up Next list
 - Daily and weekly reviews with calendar navigation, scheduled-goal recaps, closed-period comparisons and private reflections stored as existing day notes
 - Private journal with a searchable month-grouped timeline, calendar, pinned entries, full-screen editor and optional reflection prompts
+- Shareable progress cards for daily and weekly reviews, habit streaks, earned badges and completed challenges. Preview square or story PNGs in three styles, hide dates or optionally include habit names, then share through Android. Images stay on-device until you choose to share.
 
 **Smart reminders and snooze**
 

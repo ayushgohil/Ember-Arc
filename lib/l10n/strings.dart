@@ -710,6 +710,29 @@ enum AppLanguage {
         'પડકાર કે ટૂંકા લક્ષ્ય માટે. તમારો ઇતિહાસ જળવાશે.',
       );
   String endDateSummary(String dayCount) => _pick('Ends on. $dayCount', 'आखिरी दिन। $dayCount', 'છેલ્લો દિવસ. $dayCount');
+  // Shareable images
+  String get shareCardTitle => _pick('Share progress card', 'प्रगति कार्ड साझा करें', 'પ્રગતિ કાર્ડ શેર કરો');
+  String get shareCardFormat => _pick('Image format', 'चित्र का प्रारूप', 'ચિત્રનું સ્વરૂપ');
+  String get shareSquare => _pick('Square', 'चौकोर', 'ચોરસ');
+  String get shareStory => _pick('Story (9:16)', 'स्टोरी (9:16)', 'સ્ટોરી (9:16)');
+  String get shareCardStyle => _pick('Card style', 'कार्ड की शैली', 'કાર્ડની શૈલી');
+  String get shareStyleEmber => _pick('Ember', 'एम्बर', 'એમ્બર');
+  String get shareStyleCream => _pick('Cream', 'क्रीम', 'ક્રીમ');
+  String get shareStyleOcean => _pick('Ocean', 'महासागर', 'મહાસાગર');
+  String get shareCardPrivacy => _pick('Privacy', 'निजता', 'ગોપનીયતા');
+  String get shareIncludeName => _pick('Include habit name', 'आदत का नाम शामिल करें', 'આદતનું નામ સામેલ કરો');
+  String get shareIncludeDate => _pick('Include date', 'तारीख शामिल करें', 'તારીખ સામેલ કરો');
+  String get shareCardPrivacyHint => _pick(
+    'Only the visible card is shared. Notes and individual logs are never included. Review the image before choosing an app.',
+    'केवल दिखाई देने वाला कार्ड साझा होगा। नोट और अलग-अलग रिकॉर्ड कभी शामिल नहीं होते। ऐप चुनने से पहले चित्र देखें।',
+    'ફક્ત દેખાતું કાર્ડ શેર થશે. નોંધો અને વ્યક્તિગત લૉગ ક્યારેય સામેલ થતા નથી. ઍપ પસંદ કરતા પહેલાં ચિત્ર જુઓ.',
+  );
+  String get shareStreakTitle => _pick('Habit streak', 'आदत का सिलसिला', 'આદતનો સળંગ ક્રમ');
+  String get shareBadgeTitle => _pick('Badge earned', 'बैज अर्जित', 'બૅજ મેળવ્યો');
+  String get sharePng => _pick('Share PNG', 'PNG साझा करें', 'PNG શેર કરો');
+  String get sharePreparingImage => _pick('Preparing image…', 'चित्र तैयार कर रहे हैं…', 'ચિત્ર તૈયાર થઈ રહ્યું છે…');
+  String get shareCardFailed => _pick('Could not prepare the card. Please try again.', 'कार्ड तैयार नहीं हो सका। दोबारा कोशिश करें।', 'કાર્ડ તૈયાર થઈ શક્યું નથી. ફરી પ્રયાસ કરો.');
+
   // Unified reminder center
   String get reminderCenter => _pick('Reminder center', 'रिमाइंडर केंद्र', 'રિમાઇન્ડર કેન્દ્ર');
   String get reminderCenterHint => _pick('Review upcoming reminders and edit their times', 'आने वाले रिमाइंडर और उनके समय बदलें', 'આગામી રિમાઇન્ડર જુઓ અને સમય બદલો');
@@ -1927,9 +1950,9 @@ enum AppLanguage {
         'બૅકઅપ અને શેરિંગ',
       );
   String get policyExport => _pick(
-        'You decide where to save or share JSON backups and CSV exports. These files can contain personal information and are not encrypted by Ember Arc. Protect them and delete unwanted copies separately. Android backup or device transfer may also depend on your system settings.',
-        'JSON बैकअप और CSV फ़ाइल कहाँ सहेजनी या भेजनी हैं, यह आप तय करते हैं। इनमें निजी जानकारी हो सकती है और Ember Arc इन्हें एन्क्रिप्ट नहीं करता। इन्हें सुरक्षित रखें और अनचाही प्रतियाँ अलग से हटाएँ। Android बैकअप या डिवाइस ट्रांसफ़र भी सिस्टम सेटिंग पर निर्भर हो सकता है।',
-        'JSON બૅકઅપ અને CSV ફાઇલો ક્યાં સાચવવી કે શેર કરવી તે તમે નક્કી કરો છો. તેમાં અંગત માહિતી હોઈ શકે છે અને Ember Arc તેને એન્ક્રિપ્ટ કરતું નથી. તેને સુરક્ષિત રાખો અને બિનજરૂરી નકલો અલગથી કાઢો. Android બૅકઅપ કે ઉપકરણ ટ્રાન્સફર પણ સિસ્ટમ સેટિંગ્સ પર આધારિત હોઈ શકે છે.',
+        'You decide where to save or share JSON backups, CSV exports and progress card images. Progress cards contain only the previewed summary; habit names are optional. These files can contain personal information and are not encrypted by Ember Arc. Protect them and delete unwanted copies separately. Android backup or device transfer may also depend on your system settings.',
+        'JSON बैकअप, CSV फ़ाइल और प्रगति कार्ड कहाँ सहेजने या भेजने हैं, यह आप तय करते हैं। कार्ड में केवल दिखाई देने वाला सारांश होता है; आदत का नाम वैकल्पिक है। इनमें निजी जानकारी हो सकती है और Ember Arc इन्हें एन्क्रिप्ट नहीं करता। इन्हें सुरक्षित रखें और अनचाही प्रतियाँ अलग से हटाएँ। Android बैकअप या डिवाइस ट्रांसफ़र भी सिस्टम सेटिंग पर निर्भर हो सकता है।',
+        'JSON બૅકઅપ, CSV ફાઇલો અને પ્રગતિ કાર્ડ ક્યાં સાચવવા કે શેર કરવા તે તમે નક્કી કરો છો. કાર્ડમાં ફક્ત દેખાતો સારાંશ છે; આદતનું નામ વૈકલ્પિક છે. તેમાં અંગત માહિતી હોઈ શકે છે અને Ember Arc તેને એન્ક્રિપ્ટ કરતું નથી. તેને સુરક્ષિત રાખો અને બિનજરૂરી નકલો અલગથી કાઢો. Android બૅકઅપ કે ઉપકરણ ટ્રાન્સફર પણ સિસ્ટમ સેટિંગ્સ પર આધારિત હોઈ શકે છે.',
       );
   String get policyDeviceTitle => _pick(
         'Device access',
