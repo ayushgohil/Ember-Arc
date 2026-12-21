@@ -92,7 +92,7 @@ class _ProgressCardScreenState extends ConsumerState<ProgressCardScreen> {
       await precacheImage(_logo, context);
       if (!mounted) return;
       final cardContext = _boundary.currentContext;
-      if (cardContext == null) throw StateError('Card not laid out');
+      if (cardContext == null || !cardContext.mounted) return;
       // The preview can be above the viewport when the user scrolls through
       // controls. Bring it on screen, then wait for the updated layer to paint.
       await Scrollable.ensureVisible(cardContext, alignment: 0);
@@ -272,7 +272,7 @@ class ProgressCardArtwork extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              beginning: Alignment.topLeft, end: Alignment.bottomRight,
+              begin: Alignment.topLeft, end: Alignment.bottomRight,
               colors: [style.background, style.gradientEnd],
             ),
           ),
