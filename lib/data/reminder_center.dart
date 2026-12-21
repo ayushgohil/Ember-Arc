@@ -47,7 +47,9 @@ Future<bool> saveReminderConfiguration(
 ) => db.transaction(() async {
   final live = await (db.select(db.habits)..where((h) => h.id.equals(id))).getSingleOrNull();
   if (live == null || !canEditReminder(live, now) ||
-      reminderConfiguration(live) != before) return false;
+      reminderConfiguration(live) != before) {
+    return false;
+  }
   bool valid(int hour, int minute) => hour >= 0 && hour < 24 && minute >= 0 && minute < 60;
   if (!valid(next.hour, next.minute) || !valid(next.nudgeHour, next.nudgeMinute)) return false;
   // Preserve previously stored times when toggling off. New edits produce
