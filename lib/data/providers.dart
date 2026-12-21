@@ -138,10 +138,39 @@ DateTime _throughDay(Habit habit, DateTime today) {
   return startOfDay(end);
 }
 
+// Index each database emission once and share the result between Home,
+// the real-today widget feed, historical dates and individual habit history.
+typedef _CompletionIndex = Map<int, Map<String, int>>;
+typedef _GoalIndex = Map<int, List<HabitGoal>>;
+
+_CompletionIndex _indexCompletions(List<Completion> rows) {
+  final grouped = <int, Map<String, int>>{};
+  for (final row in rows) {
+    (grouped[row.habitId] ??= {})[row.day] = row.amount;
+  }
+  return {
+    for (final entry in grouped.entries)
+      entry.key: Map<String, int>.unmodifiable(entry.value),
+  };
+}
+
+_GoalIndex _indexGoals(List<HabitGoal> rows) {
+  final grouped = <int, List<HabitGoal>>{};
+  for (final row in rows) {
+    (grouped[row.habitId] ??= []).add(row);
+  }
+  return grouped;
+}
+
+final _completionIndexProvider = Provider<AsyncValue<_CompletionIndex>>((ref) =>
+    ref.watch(completionsProvider).whenData(_indexCompletions));
+final _goalIndexProvider = Provider<AsyncValue<_GoalIndex>>((ref) =>
+    ref.watch(goalsProvider).whenData(_indexGoals));
+
 AsyncValue<List<HabitView>> _viewsFor(
   AsyncValue<List<Habit>> h,
-  AsyncValue<List<Completion>> c,
-  AsyncValue<List<HabitGoal>> g,
+  AsyncValue<_CompletionIndex> c,
+  AsyncValue<_GoalIndex> g,
   AsyncValue<List<DayProtection>> p,
   DateTime day,
 ) {
@@ -152,22 +181,14 @@ AsyncValue<List<HabitView>> _viewsFor(
   final goals = g.valueOrNull;
   final protections = p.valueOrNull;
   if (habits == null || completions == null || goals == null || protections == null) return const AsyncValue.loading();
-  final byHabit = <int, Map<String, int>>{};
-  for (final item in completions) {
-    (byHabit[item.habitId] ??= {})[item.day] = item.amount;
-  }
-  final goalsByHabit = <int, List<HabitGoal>>{};
-  for (final goal in goals) {
-    (goalsByHabit[goal.habitId] ??= []).add(goal);
-  }
   final key = dayKey(day);
   return AsyncValue.data([
     for (final habit in habits)
       // A habit doesn't exist before it started or after it ended.
       if (hasStartedBy(habit.createdAt, day) && !hasEndedBefore(habit.endDate, day))
         _view(
-          habit, timelineFor(habit, goalsByHabit[habit.id] ?? const []),
-          byHabit[habit.id] ?? const {}, day, key, protectionFor(protections, habit.id),
+          habit, timelineFor(habit, goals[habit.id] ?? const []),
+          completions[habit.id] ?? const {}, day, key, protectionFor(protections, habit.id),
         ),
   ]);
 }
@@ -183,7 +204,7 @@ Future<List<HabitView>> loadViewsOn(AppDatabase db, DateTime day) async {
     final completions = await (db.select(db.completions)..where((c) => c.habitId.isIn(ids))).get();
     final goals = await (db.select(db.habitGoals)..where((g) => g.habitId.isIn(ids))).get();
     return _viewsFor(
-      AsyncValue.data(habits), AsyncValue.data(completions), AsyncValue.data(goals),
+      AsyncValue.data(habits), AsyncValue.data(_indexCompletions(completions)), AsyncValue.data(_indexGoals(goals)),
       AsyncValue.data(await db.protectionsNow()), day,
     ).requireValue;
   });
@@ -195,8 +216,8 @@ final habitViewsProvider = Provider<AsyncValue<List<HabitView>>>((ref) {
   if (selected == currentDay()) return ref.watch(liveTodayViewsProvider);
   return _viewsFor(
     ref.watch(habitsProvider),
-    ref.watch(completionsProvider),
-    ref.watch(goalsProvider),
+    ref.watch(_completionIndexProvider),
+    ref.watch(_goalIndexProvider),
     ref.watch(protectionsProvider),
     selected,
   );
@@ -208,8 +229,8 @@ final liveTodayViewsProvider = Provider<AsyncValue<List<HabitView>>>((ref) {
   ref.watch(dayStartProvider);
   return _viewsFor(
     ref.watch(habitsProvider),
-    ref.watch(completionsProvider),
-    ref.watch(goalsProvider),
+    ref.watch(_completionIndexProvider),
+    ref.watch(_goalIndexProvider),
     ref.watch(protectionsProvider),
     currentDay(),
   );
@@ -300,16 +321,13 @@ final habitHistoryProvider = Provider.family<HabitHistory?, int>((ref, id) {
   ref.watch(dayStartProvider);
   final today = currentDay();
   final habits = ref.watch(allHabitsProvider).valueOrNull;
-  final completions = ref.watch(completionsProvider).valueOrNull;
-  final goals = ref.watch(goalsProvider).valueOrNull;
+  final completions = ref.watch(_completionIndexProvider).valueOrNull;
+  final goals = ref.watch(_goalIndexProvider).valueOrNull;
   final protections = ref.watch(protectionsProvider).valueOrNull;
   if (habits == null || completions == null || goals == null || protections == null) return null;
   final matches = habits.where((h) => h.id == id);
   if (matches.isEmpty) return null;
-  final amounts = <String, int>{
-    for (final c in completions) if (c.habitId == id) c.day: c.amount,
-  };
-  return buildHistory(matches.first, timelineFor(matches.first, goals), amounts, today,
+  return buildHistory(matches.first, timelineFor(matches.first, goals[id] ?? const []), completions[id] ?? const {}, today,
       protectedDays: protectionFor(protections, id));
 });
 

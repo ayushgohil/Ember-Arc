@@ -34,6 +34,14 @@ import 'habit_log_feedback.dart';
 import 'habit_tile.dart';
 import 'home_day_overview.dart';
 
+String _habitActionLabel(HabitView view) {
+  if (view.habit.healthMetric != 0) return strings.refreshHabitHealth;
+  if (view.habit.taskType == HabitTaskType.timed.index) return strings.logTimeFor(view.habit.name);
+  if (view.isDone) return strings.undoCompletion;
+  if (view.target <= 1) return strings.markComplete;
+  return strings.addHabitProgress(view.habit.stepSize, view.habit.unitLabel.trim());
+}
+
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -279,63 +287,82 @@ class HomeScreen extends ConsumerWidget {
     const spacing = EmberSpace.md;
     const sidePadding = EmberSpace.page;
     return SliverLayoutBuilder(
-      builder: (context, constraints) {
-        final available = constraints.crossAxisExtent - sidePadding * 2;
+      builder: (layoutContext, constraints) {
+        final available = (constraints.crossAxisExtent - sidePadding * 2).clamp(0.0, double.infinity);
         // Keep readable text and a generous tap target at large text sizes,
         // even when that means showing just one card per row.
-        final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+        final scale = MediaQuery.textScalerOf(layoutContext).scale(14) / 14;
         final minWidth = 112 * scale.clamp(1.0, 2.5);
         final columns = ((available + spacing) / (minWidth + spacing)).floor().clamp(1, 6);
         final tileWidth = (available - spacing * (columns - 1)) / columns;
-        return SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: sidePadding),
-            child: Wrap(
-              spacing: spacing,
-              runSpacing: spacing,
-              children: [
-                for (final view in list)
-                  SizedBox(
-                    // A different viewed day, target or limit mode is a
-                    // fresh visual state, not a goal completion transition.
-                    key: ValueKey((view.habit.id, dayKey(day), view.target, view.habit.limitMode)),
-                    width: tileWidth,
-                    child: HabitTile(
-                      name: view.habit.name,
-                      icon: habitIconFor(view.habit.iconKey),
-                      color: Color(view.habit.colorValue),
-                      progress: view.progress,
-                      heroTag: (habitId: view.habit.id, day: dayKey(day), origin: HabitHeroOrigin.grid),
-                      celebrateCompletion: !view.habit.limitMode,
-                      statusLabel: view.isProtected
-                          ? strings.streakProtected
-                          : !view.isDueOn(day)
-                              ? strings.offDay
-                              : view.progressText ?? (view.isDone
-                                  ? strings.completed
-                                  : view.progress > 0
-                                      ? '${(view.progress * 100).round()}%'
-                                      : strings.toDo),
-                      streakLabel: view.streak.shortLabel,
-                      streakActive: view.streak.length > 0,
-                      atRisk: view.atRisk && !view.isDone,
-                      onTap: () => _handleHabitTap(context, ref, view, day),
-                      onLongPress: () {
-                        EmberHaptics.confirmation(context);
-                        showHabitDetails(
-                          context, ref, view, day,
-                          heroTag: view.progress < 1
-                              ? (habitId: view.habit.id, day: dayKey(day), origin: HabitHeroOrigin.grid)
-                              : null,
-                        );
-                      },
-                    ),
+        // Unlike a Wrap in a SliverToBoxAdapter, this creates only the
+        // visible and nearby rows. Cards can still grow with large text.
+        final rowCount = (list.length + columns - 1) ~/ columns;
+        return SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: sidePadding),
+          sliver: SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (_, row) {
+                final first = row * columns;
+                final last = (first + columns).clamp(0, list.length);
+                return Padding(
+                  padding: EdgeInsets.only(bottom: row + 1 < rowCount ? spacing : 0),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var index = first; index < last; index++) ...[
+                        if (index > first) const SizedBox(width: spacing),
+                        _gridTile(context, ref, list[index], day, tileWidth),
+                      ],
+                    ],
                   ),
-              ],
+                );
+              },
+              childCount: rowCount,
             ),
           ),
         );
       },
+    );
+  }
+
+  Widget _gridTile(BuildContext context, WidgetRef ref, HabitView view, DateTime day, double tileWidth) {
+    return SizedBox(
+      // A different viewed day, target or limit mode is a
+      // fresh visual state, not a goal completion transition.
+      key: ValueKey((view.habit.id, dayKey(day), view.target, view.habit.limitMode)),
+      width: tileWidth,
+      child: HabitTile(
+        name: view.habit.name,
+        icon: habitIconFor(view.habit.iconKey),
+        color: Color(view.habit.colorValue),
+        progress: view.progress,
+        heroTag: (habitId: view.habit.id, day: dayKey(day), origin: HabitHeroOrigin.grid),
+        celebrateCompletion: !view.habit.limitMode,
+        actionLabel: _habitActionLabel(view),
+        statusLabel: view.isProtected
+            ? strings.streakProtected
+            : !view.isDueOn(day)
+                ? strings.offDay
+                : view.progressText ?? (view.isDone
+                    ? strings.completed
+                    : view.progress > 0
+                        ? '${(view.progress * 100).round()}%'
+                        : strings.toDo),
+        streakLabel: view.streak.shortLabel,
+        streakActive: view.streak.length > 0,
+        atRisk: view.atRisk && !view.isDone,
+        onTap: () => _handleHabitTap(context, ref, view, day),
+        onLongPress: () {
+          EmberHaptics.confirmation(context);
+          showHabitDetails(
+            context, ref, view, day,
+            heroTag: view.progress < 1
+                ? (habitId: view.habit.id, day: dayKey(day), origin: HabitHeroOrigin.grid)
+                : null,
+          );
+        },
+      ),
     );
   }
 }
@@ -552,39 +579,50 @@ class _UpNextState extends ConsumerState<_UpNext> {
       ...views.where((v) => !v.isDueOn(day) || v.isDone),
     ];
     final pending = ordered.where((v) => v.isDueOn(day) && !v.isDone).length;
+    void toggle() => ref.read(upNextFoldProvider.notifier).set(!open);
     return Padding(
       padding: const EdgeInsets.fromLTRB(EmberSpace.page, 0, EmberSpace.page, EmberSpace.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          InkWell(
-            key: const Key('up-next-toggle'),
-            borderRadius: BorderRadius.circular(8),
-            onTap: () => ref.read(upNextFoldProvider.notifier).set(!open),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(strings.upNext, style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      letterSpacing: strings == AppLanguage.en ? 1.2 : 0,
-                      fontWeight: FontWeight.w800,
-                    )),
+          Semantics(
+            button: true,
+            label: '${strings.upNext}, ${strings.remaining(pending)}',
+            value: open ? strings.habitListExpanded : strings.habitListCollapsed,
+            onTap: toggle,
+            excludeSemantics: true,
+            child: InkWell(
+              key: const Key('up-next-toggle'),
+              borderRadius: BorderRadius.circular(8),
+              onTap: toggle,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(strings.upNext, style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          letterSpacing: strings == AppLanguage.en ? 1.2 : 0,
+                          fontWeight: FontWeight.w800,
+                        )),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(strings.remaining(pending),
+                          textAlign: TextAlign.end,
+                          style: Theme.of(context).textTheme.labelMedium?.copyWith(color: EmberColors.textMuted)),
+                      ),
+                      const SizedBox(width: 4),
+                      AnimatedRotation(
+                        turns: open ? 0.5 : 0,
+                        duration: EmberMotion.duration(context, EmberMotion.standard),
+                        curve: EmberMotion.curve,
+                        child: Icon(Icons.expand_more_rounded, color: EmberColors.textMuted),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(strings.remaining(pending),
-                      textAlign: TextAlign.end,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: EmberColors.textMuted)),
-                  ),
-                  const SizedBox(width: 4),
-                  AnimatedRotation(
-                    turns: open ? 0.5 : 0,
-                    duration: EmberMotion.duration(context, EmberMotion.standard),
-                    curve: EmberMotion.curve,
-                    child: Icon(Icons.expand_more_rounded, color: EmberColors.textMuted),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -660,10 +698,18 @@ class _UpNextState extends ConsumerState<_UpNext> {
                       tag: (habitId: view.habit.id, day: dayKey(day), origin: HabitHeroOrigin.upNext),
                       icon: habitIconFor(view.habit.iconKey),
                       size: 18,
-                      color: Color(view.habit.colorValue),
+                      color: emberReadableForeground(
+                        Color(view.habit.colorValue),
+                        [Color.alphaBlend(Color(view.habit.colorValue).withValues(alpha: .16), EmberColors.surface)],
+                        minimum: 3,
+                      ),
                     ),
                   ),
-                  title: Text(view.habit.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  title: Text(
+                    view.habit.name,
+                    maxLines: MediaQuery.textScalerOf(context).scale(14) >= 21 ? null : 1,
+                    overflow: MediaQuery.textScalerOf(context).scale(14) >= 21 ? TextOverflow.visible : TextOverflow.ellipsis,
+                  ),
                   subtitle: Text(done ? strings.completed : view.isProtected ? strings.streakProtected
                       : due ? (view.progressText ?? strings.readyWhenYouAre) : view.schedule.describe(),
                       style: TextStyle(color: done ? EmberColors.glow : EmberColors.textMuted, fontSize: 12)),
@@ -671,12 +717,21 @@ class _UpNextState extends ConsumerState<_UpNext> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        tooltip: done ? strings.undoCompletion : strings.markComplete,
+                        tooltip: _habitActionLabel(view),
                         onPressed: due ? () => onTap(view) : null,
                         icon: Icon(done ? Icons.check_circle_rounded : Icons.circle_outlined,
-                            color: done ? const Color(0xFFFFD36A) : EmberColors.textMuted),
+                            color: done ? EmberColors.glow : EmberColors.textMuted),
                       ),
-                      ReorderableDragStartListener(index: index, child: Icon(Icons.drag_handle_rounded, color: EmberColors.textMuted)),
+                      ReorderableDragStartListener(
+                        index: index,
+                        child: Tooltip(
+                          message: strings.reorder,
+                          child: SizedBox.square(
+                            dimension: 48,
+                            child: Icon(Icons.drag_handle_rounded, color: EmberColors.textMuted),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                   onTap: () => onDetails(view),

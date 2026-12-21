@@ -1801,6 +1801,16 @@ enum AppLanguage {
         'दर्ज करने के लिए टैप करें। जानकारी के लिए दबाकर रखें।',
         'નોંધવા ટૅપ કરો. વિગતો માટે દબાવી રાખો.',
       );
+  String get habitListExpanded => _pick('Expanded', 'सूची खुली है', 'યાદી ખુલ્લી છે');
+  String get habitListCollapsed => _pick('Collapsed', 'सूची बंद है', 'યાદી બંધ છે');
+  String get habitDetailsAction => _pick('Habit details', 'आदत की जानकारी', 'આદતની વિગતો');
+  String get streakRiskLabel => _pick('Streak at risk', 'सिलसिला टूट सकता है', 'સળંગ નોંધ તૂટી શકે છે');
+  String get refreshHabitHealth => _pick('Refresh from Health Connect', 'Health Connect से अपडेट करें', 'Health Connectમાંથી અપડેટ કરો');
+  String addHabitProgress(int step, String unit) => _pick(
+        'Add $step${unit.isEmpty ? '' : ' $unit'}',
+        '$step${unit.isEmpty ? '' : ' $unit'} जोड़ें',
+        '$step${unit.isEmpty ? '' : ' $unit'} ઉમેરો',
+      );
   String installedVersion(String version) => _pick('Version $version', 'संस्करण $version', 'વર્ઝન $version');
   String habitProgress(int percent, String streak) => _pick('$percent% · Streak $streak', '$percent% · सिलसिला $streak', '$percent% · સળંગ $streak');
 
