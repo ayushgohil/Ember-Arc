@@ -10,12 +10,11 @@ enum ReviewOutcome { completed, partial, pending, missed, overLimit, protected, 
 /// The selected real calendar day, or Monday through the selected week's
 /// Sunday (capped to today). Never creates results for future dates.
 class ReviewWindow {
-  ReviewWindow(DateTime selected, DateTime today, ReviewMode mode)
+  ReviewWindow(DateTime selected, DateTime today, this.mode)
       : today = startOfDay(today),
         selected = startOfDay(selected).isAfter(startOfDay(today))
             ? startOfDay(today)
-            : startOfDay(selected),
-        mode = mode;
+            : startOfDay(selected);
 
   final DateTime today;
   final DateTime selected;
