@@ -1457,6 +1457,32 @@ enum AppLanguage {
       );
 
   // Timers
+  String get timerFocusMode => _pick('Focus mode', 'एकाग्रता मोड', 'એકાગ્રતા મોડ');
+  String get exitTimerFocus => _pick('Exit focus mode', 'एकाग्रता मोड से बाहर निकलें', 'એકાગ્રતા મોડમાંથી બહાર નીકળો');
+  String get timerElapsed => _pick('Elapsed time', 'बीता समय', 'વીતેલો સમય');
+  String get timerReady => _pick('Ready to start', 'शुरू करने के लिए तैयार', 'શરૂ કરવા તૈયાર');
+  String get timerPaused => _pick('Timer paused', 'टाइमर रुका है', 'ટાઇમર થોભ્યો છે');
+  String get timerPausedHint => _pick(
+        'Take a break. Paused time is not counted.',
+        'थोड़ा आराम करें। रुके हुए समय की गिनती नहीं होती।',
+        'થોડો આરામ કરો. થોભેલો સમય ગણાતો નથી.',
+      );
+  String get timerSaveToLog => _pick(
+        'Save time to add this session to your habit history.',
+        'इस सत्र को आदत के इतिहास में जोड़ने के लिए समय सहेजें।',
+        'આ સત્રને આદતના ઇતિહાસમાં ઉમેરવા માટે સમય સાચવો.',
+      );
+  String get timerLimitReached => _pick('Limit reached', 'सीमा पूरी हुई', 'મર્યાદા પહોંચી');
+  String timerSessionsCompleted(int completed, int count) => _pick(
+        '$completed of $count sessions completed',
+        '$count में से $completed सत्र पूरे',
+        '$count માંથી $completed સત્રો પૂરાં',
+      );
+  String get timerActionFailed => _pick(
+        'Could not update the timer. Check its current state and try again.',
+        'टाइमर अपडेट नहीं हुआ। उसकी मौजूदा स्थिति देखें और फिर कोशिश करें।',
+        'ટાઇમર અપડેટ ન થયો. તેની હાલની સ્થિતિ તપાસો અને ફરી પ્રયાસ કરો.',
+      );
   String get start => _pick('Start', 'शुरू करें', 'શરૂ કરો');
   String get saveAVeryLongSession => _pick(
         'Save a very long session?',

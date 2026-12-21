@@ -30,6 +30,9 @@ Future<(AppDatabase, int)> startApp(
   WidgetTester tester, {
   bool pausedTimer = false,
   int loggedSeconds = 0,
+  int sessionSeconds = 0,
+  bool limit = false,
+  bool runningTimer = false,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(411, 900);
@@ -43,6 +46,8 @@ Future<(AppDatabase, int)> startApp(
         iconKey: 'code',
         colorValue: 0xFFFF6B2C,
         taskType: Value(HabitTaskType.timed.index),
+        sessionSeconds: Value(sessionSeconds),
+        limitMode: Value(limit),
       ),
     ),
   );
@@ -51,12 +56,13 @@ Future<(AppDatabase, int)> startApp(
       () => db.setCompletion(habitId: id!, day: dayKey(DateTime.now()), amount: loggedSeconds),
     );
   }
-  if (pausedTimer) {
+  if (pausedTimer || runningTimer) {
     // Seed before the app opens: writing through a database that the running
     // app is already watching from inside runAsync stalls the test.
     await tester.runAsync(() async {
-      await db.startTimer(id!, DateTime.now().subtract(const Duration(minutes: 3)));
-      await db.pauseTimer(id, DateTime.now());
+      final now = DateTime.now();
+      await db.startTimer(id!, now.subtract(const Duration(minutes: 3)));
+      if (pausedTimer) await db.pauseTimer(id, now);
     });
   }
   await tester.pumpWidget(
@@ -195,6 +201,73 @@ void main() {
     await pumpBoth(tester);
     expect(find.text('25:00 already logged'), findsOneWidget);
     expect(find.text('Goal 30:00'), findsOneWidget);
+    await shutDown(tester, db);
+  });
+
+  testWidgets('focus mode hides secondary information without changing a paused session',
+      timeout: const Timeout(Duration(seconds: 45)), (tester) async {
+    final (db, id) = await startApp(tester, pausedTimer: true, loggedSeconds: 720, sessionSeconds: 600);
+    await tester.tap(find.byKey(Key('timer-banner-$id')));
+    await pumpBoth(tester);
+    expect(find.text('3:00'), findsOneWidget);
+    expect(find.text('Session 2 of 3'), findsOneWidget);
+    expect(find.text('1 of 3 sessions completed'), findsOneWidget);
+    expect(find.text('12:00 already logged'), findsOneWidget);
+    expect(find.byKey(const Key('timer-break-hint')), findsOneWidget);
+
+    final focus = find.byKey(const Key('timer-focus-mode'));
+    await tester.tap(focus);
+    await tester.pumpAndSettle();
+    expect(find.text('3:00'), findsOneWidget);
+    expect(find.text('Session 2 of 3'), findsOneWidget);
+    expect(find.byKey(const Key('timer-secondary-details')), findsNothing);
+    expect(find.byKey(const Key('timer-save')), findsOneWidget);
+    final timer = await tester.runAsync(() => db.getTimer(id));
+    expect(timer!.bankedSeconds, 180);
+    expect(timer.runningSince, isNull);
+
+    await tester.tap(focus);
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 3 sessions completed'), findsOneWidget);
+    expect(find.text('12:00 already logged'), findsOneWidget);
+
+    // Small phone + enlarged text: all controls remain reachable by scrolling.
+    tester.view.physicalSize = const Size(320, 640);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('timer-save')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('timer-save')).hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await shutDown(tester, db);
+  });
+
+  testWidgets('an exact time limit is reached, not exceeded',
+      timeout: const Timeout(Duration(seconds: 45)), (tester) async {
+    final (db, id) = await startApp(tester, pausedTimer: true, loggedSeconds: 1620, limit: true);
+    await tester.tap(find.byKey(Key('timer-banner-$id')));
+    await pumpBoth(tester);
+    expect(find.text('Limit reached'), findsOneWidget);
+    expect(find.text('Over the limit by 0:00'), findsNothing);
+    expect(find.byKey(const Key('timer-sessions-completed')), findsNothing);
+    await shutDown(tester, db);
+  });
+
+  testWidgets('running banner displays elapsed time and reopens the same timer',
+      timeout: const Timeout(Duration(seconds: 45)), (tester) async {
+    final (db, id) = await startApp(tester, runningTimer: true);
+    final clock = find.byKey(Key('timer-banner-clock-$id'));
+    expect(tester.widget<Text>(clock).data, startsWith('Timer running · 3:'));
+    final before = await tester.runAsync(() => db.getTimer(id));
+    await tester.tap(find.byKey(Key('timer-banner-$id')));
+    await pumpBoth(tester);
+    expect(find.text('Pause'), findsOneWidget);
+    await tester.pageBack();
+    await pumpBoth(tester);
+    expect(tester.widget<Text>(clock).data, startsWith('Timer running · 3:'));
+    final after = await tester.runAsync(() => db.getTimer(id));
+    expect(after!.runningSince, before!.runningSince);
     await shutDown(tester, db);
   });
 
