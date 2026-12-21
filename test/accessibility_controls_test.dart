@@ -1,6 +1,5 @@
 import 'package:ember/app.dart';
 import 'package:ember/core/day.dart';
-import 'package:ember/data/providers.dart';
 import 'package:ember/l10n/strings.dart';
 import 'package:ember/theme/ember_design.dart';
 import 'package:ember/theme/ember_theme.dart';
