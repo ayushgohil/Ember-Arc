@@ -10,6 +10,9 @@ import '../../core/streak.dart';
 import '../../data/providers.dart';
 import '../../health/health_sync.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_empty_state.dart';
+import '../common/ember_surface.dart';
+import '../../theme/ember_design.dart';
 import '../add_habit/add_habit_screen.dart';
 import '../appearance/appearance_sheet.dart';
 import '../notes/notes_screen.dart';
@@ -273,8 +276,8 @@ class HomeScreen extends ConsumerWidget {
   }
 
   Widget _buildGrid(BuildContext context, WidgetRef ref, List<HabitView> list, DateTime day) {
-    const spacing = 12.0;
-    const sidePadding = 20.0;
+    const spacing = EmberSpace.md;
+    const sidePadding = EmberSpace.page;
     return SliverLayoutBuilder(
       builder: (context, constraints) {
         final available = constraints.crossAxisExtent - sidePadding * 2;
@@ -395,7 +398,7 @@ class _Header extends StatelessWidget {
           child: Text(
             'Ember Arc',
             style: textTheme.titleSmall?.copyWith(
-              color: EmberColors.ember,
+              color: EmberColors.accentText,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -438,7 +441,7 @@ class _Header extends StatelessWidget {
     // independent targets rather than nested buttons inside the date target.
     final date = InkWell(
       key: const Key('home-date-picker'),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: EmberRadius.controlBorder,
       onTap: onPickDay,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
@@ -485,7 +488,7 @@ class _Header extends StatelessWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+      padding: const EdgeInsets.fromLTRB(EmberSpace.page, EmberSpace.md, EmberSpace.page, EmberSpace.md),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final stacked = constraints.maxWidth < 350 || scale > 1.25;
@@ -550,7 +553,7 @@ class _UpNextState extends ConsumerState<_UpNext> {
     ];
     final pending = ordered.where((v) => v.isDueOn(day) && !v.isDone).length;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+      padding: const EdgeInsets.fromLTRB(EmberSpace.page, 0, EmberSpace.page, EmberSpace.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -611,9 +614,8 @@ class _UpNextState extends ConsumerState<_UpNext> {
         children: [
           // A Material (not a coloured DecoratedBox) so the ListTiles can paint
           // their tap ripple instead of having it hidden behind the background.
-          Material(
-            color: EmberColors.surface,
-            borderRadius: BorderRadius.circular(18),
+          EmberSurface(
+            padding: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
             child: ReorderableListView.builder(
               shrinkWrap: true,
@@ -694,29 +696,34 @@ class _EmptyState extends StatelessWidget {
   final VoidCallback onToday;
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     return SliverFillRemaining(
       hasScrollBody: false,
       child: Stack(
         children: [
           Center(
             child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
+              padding: const EdgeInsets.all(EmberSpace.xxl),
+              child: EmberEmptyState(
+                icon: Icons.local_fire_department_rounded,
+                title: pastDay ? strings.noHabitsOnThisDay : strings.lightYourFirstEmber,
+                message: pastDay ? strings.pastDayEmpty : strings.addFirstHabit,
+                action: pastDay
+                    ? FilledButton(onPressed: onToday, child: Text(strings.backToToday))
+                    : FilledButton(onPressed: onAdd, child: Text(strings.addAHabit)),
+                illustration: ExcludeSemantics(
+                  child: Container(
                     key: const Key('empty-illustration'),
                     width: 112,
                     height: 112,
                     decoration: BoxDecoration(
                       color: EmberColors.surface,
-                      borderRadius: BorderRadius.circular(32),
+                      border: Border.all(color: EmberColors.roles.divider),
+                      borderRadius: BorderRadius.circular(EmberRadius.illustration),
                     ),
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        Icon(Icons.local_fire_department_rounded, size: 60, color: EmberColors.ember),
+                        Icon(Icons.local_fire_department_rounded, size: 60, color: EmberColors.accentText),
                         if (!pastDay)
                           Positioned(
                             right: 14,
@@ -725,27 +732,13 @@ class _EmptyState extends StatelessWidget {
                               width: 26,
                               height: 26,
                               decoration: BoxDecoration(color: EmberColors.ember, shape: BoxShape.circle),
-                              child: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
+                              child: Icon(Icons.add_rounded, size: 18, color: EmberColors.onEmber),
                             ),
                           ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  Text(pastDay ? strings.noHabitsOnThisDay : strings.lightYourFirstEmber, textAlign: TextAlign.center, style: textTheme.titleLarge),
-                  const SizedBox(height: 8),
-                  Text(
-                      pastDay
-                          ? strings.pastDayEmpty
-                          : strings.addFirstHabit,
-                      textAlign: TextAlign.center,
-                      style: textTheme.bodyMedium?.copyWith(color: EmberColors.textMuted)),
-                  const SizedBox(height: 24),
-                  if (pastDay)
-                    FilledButton(onPressed: onToday, child: Text(strings.backToToday))
-                  else
-                    FilledButton(onPressed: onAdd, child: Text(strings.addAHabit)),
-                ],
+                ),
               ),
             ),
           ),

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
+import '../../theme/ember_design.dart';
+import 'ember_empty_state.dart';
 
 class LoadingState extends StatelessWidget {
   const LoadingState({super.key});
@@ -29,25 +31,19 @@ class LoadErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.error_outline_rounded, size: 38),
-            const SizedBox(height: 12),
-            Text(strings.habitsLoadFailed, textAlign: TextAlign.center, style: text.titleMedium),
-            const SizedBox(height: 6),
-            Text(strings.retryLoadHint, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            FilledButton.tonal(
-              key: const Key('retry-habits'),
-              onPressed: onRetry,
-              child: Text(strings.tryAgain),
-            ),
-          ],
+        padding: const EdgeInsets.all(EmberSpace.xl),
+        child: EmberEmptyState(
+          error: true,
+          icon: Icons.error_outline_rounded,
+          title: strings.habitsLoadFailed,
+          message: strings.retryLoadHint,
+          action: FilledButton.tonal(
+            key: const Key('retry-habits'),
+            onPressed: onRetry,
+            child: Text(strings.tryAgain),
+          ),
         ),
       ),
     );

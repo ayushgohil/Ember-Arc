@@ -116,6 +116,7 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 
 **Look and feel**
 - 32 colour themes, light, dark and follow-the-phone modes, and almost 300 habit icons
+- Unified visual design across light and dark looks: readable text and controls, consistent cards, spacing, buttons and helpful empty states
 - Consistent interaction animations, smooth page transitions and shared habit icons, with reduced-motion and haptic feedback controls in Look and day; Android’s reduced-motion setting is always respected
 - Completing the last due goal today reveals the All sparks lit card with a short brand-mark celebration and a confirmation in the existing Undo message. Saved or historical completions remain quiet.
 - A drawn checkmark and brief, habit-coloured glow when a positive goal is reached, with distinct progress and completion feedback

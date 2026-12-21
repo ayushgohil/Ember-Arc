@@ -66,6 +66,14 @@ Schema 14 adds a category label to each habit. Older rows and JSON backups defau
 
 `HomeDayOverview` displays saved due counts and percentage independently of filters, with a shared progress tween keyed by date and reduced-motion state. A day without due habits has an explicit no-goals state instead of a misleading completion percentage. Home cards keep the existing keyed completion ring and both accessible actions; they add localized saved-status labels and a display-only contrast adjustment for habit colors on the active surface. Grid columns adapt to available width and text scale, and the header and category controls stack at compact widths. No new settings or persisted data are needed.
 
+## Visual design system
+
+`lib/theme/ember_design.dart` defines a shared 4/8/12/16/20/24/32 logical-pixel spacing scale, 12/16/20/28 dp control, field, card and sheet corners, and the platform-font text hierarchy. `emberTheme` applies these to Material buttons, cards, inputs, app bars, sheets, dialogs, list tiles and feedback. Surfaces use low elevation and a subtle edge rather than stacked shadows; the FAB retains modest elevation.
+
+All palette IDs, raw accent colors, selected habit colors and stored preferences remain intact. `EmberColorRoles` derives readable text, muted text, accent foregrounds and foregrounds on filled controls from the current palette. It blends a foreground toward black or white only where needed to reach a 4.5:1 text-contrast target across the palette's background and main surfaces. Focus and enabled field outlines target 3:1; decorative card edges do not communicate state. Use `EmberColors.accentText` for accent text/icons on surfaces, `EmberColors.ember` for brand fills and progress artwork, and `EmberColors.onEmber` on a raw accent fill.
+
+Use `EmberSurface` for panels and rows that need a shared Material surface; choose raised only for secondary emphasis, and clip interactive rows when needed for ink effects. Animated/illustrated cards keep their existing renderers but use the same corner and spacing tokens. `EmberEmptyState` provides a content-sized layout with localized caller-owned text and optional action/illustration. The caller owns scrolling and data state. Keep custom chart geometry, habit identity colors and motion behavior independent; do not introduce fixed text heights or replace localized labels with decorative copy.
+
 ## Motion and interaction
 
 Use `EmberMotion` in `lib/ui/common/ember_motion.dart` for app-controlled animation durations and curves rather than per-widget constants. Press feedback is 110 ms, quick transitions 160 ms, standard transitions 220 ms, emphasis 320 ms and progress 420 ms. The existing habit-created celebration retains its one-shot timeline. For habit rings, start at the stored progress and animate only subsequent changes; Flutter's implicit animations can retarget from the currently displayed value.

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
 import '../../theme/ember_theme.dart';
+import '../../theme/ember_design.dart';
 import '../common/ember_motion.dart';
 
 /// A persistent completed-day summary with a separate, short-lived reward.
@@ -83,7 +84,7 @@ class _DailyCompletionBannerState extends State<DailyCompletionBanner>
 
     final content = widget.visible
       ? Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+          padding: const EdgeInsets.fromLTRB(EmberSpace.page, 0, EmberSpace.page, EmberSpace.md),
           child: Semantics(
             container: true,
             liveRegion: _announce,
@@ -91,7 +92,7 @@ class _DailyCompletionBannerState extends State<DailyCompletionBanner>
               key: const Key('daily-completion-banner'),
               padding: const EdgeInsets.fromLTRB(8, 8, 14, 8),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: EmberRadius.cardBorder,
                 gradient: LinearGradient(
                   begin: Alignment.centerLeft,
                   end: Alignment.bottomRight,

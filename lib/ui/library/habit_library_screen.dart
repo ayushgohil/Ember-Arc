@@ -7,7 +7,8 @@ import '../../core/day.dart';
 import '../../core/habit_icons.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
-import '../../theme/ember_theme.dart';
+import '../common/ember_empty_state.dart';
+import '../../theme/ember_design.dart';
 import '../add_habit/add_habit_screen.dart';
 import '../common/ember_navigation.dart';
 import '../stats/habit_stats_screen.dart';
@@ -83,7 +84,10 @@ class HabitLibraryScreen extends ConsumerWidget {
             ),
             finished.when(
               data: (items) => items.isEmpty
-                  ? Center(child: Text(strings.noEndedHabits))
+                  ? Padding(
+                      padding: EmberSpace.cardPadding,
+                      child: EmberEmptyState(icon: Icons.history_rounded, title: strings.noEndedHabits),
+                    )
                   : ListView.builder(
                       itemCount: items.length,
                       itemBuilder: (context, index) {
@@ -142,13 +146,9 @@ class _HabitList extends StatelessWidget {
   @override
   Widget build(BuildContext context) => state.when(
         data: (items) => items.isEmpty
-            ? Center(
-                child: Text(
-                  empty,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: EmberColors.textMuted,
-                      ),
-                ),
+            ? Padding(
+                padding: EmberSpace.cardPadding,
+                child: EmberEmptyState(icon: icon, title: empty),
               )
             : ListView.separated(
                 padding: const EdgeInsets.all(16),

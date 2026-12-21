@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/ember_theme.dart';
+import '../../theme/ember_design.dart';
 import '../../l10n/strings.dart';
 import '../common/ember_motion.dart';
 import '../common/ember_navigation.dart';
@@ -72,14 +73,14 @@ class HabitTile extends StatelessWidget {
         child: AnimatedContainer(
           duration: EmberMotion.duration(context, EmberMotion.emphasis),
           curve: EmberMotion.curve,
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 9),
+          padding: const EdgeInsets.all(EmberSpace.sm),
           decoration: BoxDecoration(
             color: surface,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: EmberRadius.cardBorder,
             border: Border.all(
               color: done
                   ? Color.alphaBlend(ringColor.withValues(alpha: .30), EmberColors.track)
-                  : EmberColors.track,
+                  : EmberColors.roles.divider,
             ),
           ),
           child: Column(
@@ -95,7 +96,7 @@ class HabitTile extends StatelessWidget {
                   celebrateCompletion: celebrateCompletion,
                 ),
               ),
-              const SizedBox(height: 7),
+              const SizedBox(height: EmberSpace.sm),
               Text(
                 name,
                 maxLines: 2,
@@ -104,7 +105,7 @@ class HabitTile extends StatelessWidget {
                 style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
               if (statusLabel != null) ...[
-                const SizedBox(height: 3),
+                const SizedBox(height: EmberSpace.xs),
                 Text(
                   statusLabel!,
                   maxLines: 2,
@@ -113,7 +114,7 @@ class HabitTile extends StatelessWidget {
                   style: textTheme.labelSmall?.copyWith(color: EmberColors.textMuted),
                 ),
               ],
-              const SizedBox(height: 3),
+              const SizedBox(height: EmberSpace.xs),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

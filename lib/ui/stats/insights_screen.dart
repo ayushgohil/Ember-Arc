@@ -10,6 +10,8 @@ import '../../core/timer.dart';
 import '../../data/database.dart';
 import '../../data/insights.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_surface.dart';
+import '../../theme/ember_design.dart';
 import '../common/ember_motion.dart';
 import 'activity_heatmap.dart';
 import 'analytics_view.dart';
@@ -166,12 +168,12 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               Expanded(
                 child: ListView(
                   key: ValueKey((_habitId, _category)),
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                  padding: const EdgeInsets.fromLTRB(EmberSpace.lg, 0, EmberSpace.lg, EmberSpace.xxl),
                   children: [
                     _Panel(child: _WeekComparison(report, single)),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: EmberSpace.md),
                     _Panel(child: ActivityHeatmap(report: report, habits: habits)),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: EmberSpace.md),
                     _Panel(
                       child: single == null
                           ? _HabitBreakdown(report, habits, (habit) => _select(habitId: habit.id))
@@ -192,11 +194,7 @@ class _Panel extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Material(
-        color: EmberColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(padding: const EdgeInsets.all(16), child: child),
-      );
+  Widget build(BuildContext context) => EmberSurface(child: child);
 }
 
 class _SectionTitle extends StatelessWidget {

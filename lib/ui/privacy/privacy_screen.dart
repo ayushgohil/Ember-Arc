@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../security/app_lock.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_surface.dart';
+import '../../theme/ember_design.dart';
 import '../about/privacy_policy_screen.dart';
 
 /// The Android package Ember's automation actions are named after.
@@ -42,7 +44,7 @@ class PrivacyScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(strings.privacyAutomation)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        padding: EmberSpace.pagePadding,
         children: [
           ListTile(
             key: const Key('privacy-policy-open'),
@@ -93,10 +95,9 @@ class PrivacyScreen extends ConsumerWidget {
                 const SizedBox(height: 8),
                 for (final (name, what) in automationActions)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Material(
-                      color: EmberColors.surface,
-                      borderRadius: BorderRadius.circular(14),
+                    padding: const EdgeInsets.only(bottom: EmberSpace.sm),
+                    child: EmberSurface(
+                      padding: EdgeInsets.zero,
                       clipBehavior: Clip.antiAlias,
                       child: ListTile(
                         key: Key('action-$name'),

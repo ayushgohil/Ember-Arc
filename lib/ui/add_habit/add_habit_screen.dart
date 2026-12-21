@@ -18,6 +18,7 @@ import '../../data/reminder_data.dart';
 import '../../health/health_sync.dart';
 import '../../notifications/habit_notification_service.dart';
 import '../../theme/ember_theme.dart';
+import '../../theme/ember_design.dart';
 import '../../core/habit_templates.dart';
 import '../common/ember_motion.dart';
 import 'habit_created_screen.dart';
@@ -1288,12 +1289,17 @@ class _ChoiceCard extends StatelessWidget {
           curve: EmberMotion.curve,
           decoration: BoxDecoration(
             color: EmberColors.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: selected ? color : Colors.transparent, width: 2),
+            borderRadius: EmberRadius.cardBorder,
+            border: Border.all(
+              color: selected
+                  ? emberReadableForeground(color, [EmberColors.surface], minimum: 3)
+                  : EmberColors.roles.divider,
+              width: 2,
+            ),
           ),
           child: Material(
             color: Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(EmberRadius.card - 2),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: enabled ? onTap : null,

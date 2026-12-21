@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
 import '../../theme/ember_theme.dart';
+import '../../theme/ember_design.dart';
 import '../common/ember_motion.dart';
 
 /// The selected day's whole-day progress, independent of dashboard filters.
@@ -28,9 +29,9 @@ class HomeDayOverview extends StatelessWidget {
     final surface = EmberColors.surface;
     return Container(
       key: const Key('home-day-overview'),
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+      padding: const EdgeInsets.fromLTRB(EmberSpace.md, EmberSpace.md, EmberSpace.md, EmberSpace.md),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: EmberRadius.cardBorder,
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -72,13 +73,13 @@ class HomeDayOverview extends StatelessWidget {
                     return Row(
                       children: [
                         Expanded(child: summary),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: EmberSpace.md),
                         percentage,
                       ],
                     );
                   },
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: EmberSpace.sm),
                 TweenAnimationBuilder<double>(
                   key: ValueKey(reduced),
                   tween: Tween<double>(end: progress),
