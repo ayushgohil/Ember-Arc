@@ -23,13 +23,13 @@ Tap a ring after your morning walk, count the pages you read, or start a focus s
 
 ## Screenshots
 
-Expand a screen to see it up close. The [Android screenshots](docs/screenshots/README.md) use six fictional habits and twelve weeks of sample activity.
+Expand a feature to see it alongside two related screens. The [Android screenshots](docs/screenshots/README.md) use six fictional habits and twelve weeks of sample activity.
 
 <details name="screens">
 <summary><strong>Habit Library</strong> · Find and manage your routines</summary>
 
 <p align="center">
-  <img src="docs/screenshots/v0.3.0/library.webp" alt="Habit Library with status tabs, search, category filters and habits showing their progress" width="360">
+  <img src="docs/screenshots/v0.3.0/library.webp" alt="Habit Library search and filters between the Today dashboard and a focus timer" width="100%">
 </p>
 
 </details>
@@ -38,7 +38,7 @@ Expand a screen to see it up close. The [Android screenshots](docs/screenshots/R
 <summary><strong>Habit history</strong> · Follow a streak on the calendar</summary>
 
 <p align="center">
-  <img src="docs/screenshots/v0.3.0/history.webp" alt="Morning walk history with a daily goal, streak statistics and a calendar of check-ins" width="360">
+  <img src="docs/screenshots/v0.3.0/history.webp" alt="Morning walk streak and calendar between the Habit Library and Analytics" width="100%">
 </p>
 
 </details>
@@ -47,7 +47,7 @@ Expand a screen to see it up close. The [Android screenshots](docs/screenshots/R
 <summary><strong>Weekly review</strong> · See how your week went</summary>
 
 <p align="center">
-  <img src="docs/screenshots/v0.3.0/weekly.webp" alt="Weekly review showing progress for completed goal periods and a breakdown by day" width="360">
+  <img src="docs/screenshots/v0.3.0/weekly.webp" alt="Weekly review with a day-by-day breakdown between the Progress heatmap and Daily review" width="100%">
 </p>
 
 </details>
@@ -56,7 +56,7 @@ Expand a screen to see it up close. The [Android screenshots](docs/screenshots/R
 <summary><strong>Journal</strong> · Revisit a reflection</summary>
 
 <p align="center">
-  <img src="docs/screenshots/v0.3.0/journal.webp" alt="Journal timeline with a pinned entry, a search field and dated notes" width="360">
+  <img src="docs/screenshots/v0.3.0/journal.webp" alt="Journal timeline with a pinned entry between Daily review and the Today dashboard" width="100%">
 </p>
 
 </details>
@@ -65,7 +65,7 @@ Expand a screen to see it up close. The [Android screenshots](docs/screenshots/R
 <summary><strong>Milestones</strong> · See the badges you’ve earned</summary>
 
 <p align="center">
-  <img src="docs/screenshots/v0.3.0/milestones.webp" alt="Milestones with badges earned from sample habit activity" width="360">
+  <img src="docs/screenshots/v0.3.0/milestones.webp" alt="Five earned badges on the Milestones screen between Analytics and Morning walk history" width="100%">
 </p>
 
 </details>
@@ -74,7 +74,7 @@ Expand a screen to see it up close. The [Android screenshots](docs/screenshots/R
 <summary><strong>Progress cards</strong> · Choose what to share</summary>
 
 <p align="center">
-  <img src="docs/screenshots/v0.3.0/share.webp" alt="Progress card preview with square and story formats, color choices and sharing controls" width="360">
+  <img src="docs/screenshots/v0.3.0/share.webp" alt="Progress card preview and sharing options between Weekly review and Milestones" width="100%">
 </p>
 
 </details>
