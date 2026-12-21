@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../core/habit_icons.dart';
 import '../../theme/ember_theme.dart';
+import '../../theme/ember_design.dart';
 import '../common/ember_motion.dart';
 
 /// Shown once after a habit is created: a check mark that draws itself, a
@@ -82,79 +83,88 @@ class _HabitCreatedScreenState extends State<HabitCreatedScreen> with SingleTick
         ],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(28, 0, 28, 20),
-          child: Column(
-            children: [
-              const Spacer(),
-              AnimatedBuilder(
-                animation: _controller,
-                builder: (context, _) => SizedBox(
-                  width: 260,
-                  height: 220,
-                  child: CustomPaint(
-                    key: const Key('celebration'),
-                    painter: _CelebrationPainter(
-                      progress: _controller.value,
-                      color: widget.color,
-                      background: EmberColors.surface,
-                    ),
-                  ),
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  EmberSpace.xl, EmberSpace.lg, EmberSpace.xl, EmberSpace.xl,
                 ),
-              ),
-              const SizedBox(height: 12),
-              _Rise(
-                controller: _controller,
-                from: .35,
-                child: Text(strings.habitCreated, style: textTheme.headlineSmall, textAlign: TextAlign.center),
-              ),
-              const SizedBox(height: 10),
-              _Rise(
-                controller: _controller,
-                from: .45,
                 child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(habitIconFor(widget.iconKey), size: 20, color: widget.color),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            widget.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.titleMedium,
+                    AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, _) => SizedBox(
+                        width: 260,
+                        height: 220,
+                        child: CustomPaint(
+                          key: const Key('celebration'),
+                          painter: _CelebrationPainter(
+                            progress: _controller.value,
+                            color: widget.color,
+                            background: EmberColors.surface,
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${widget.scheduleText}. $firstCheckIn',
-                      textAlign: TextAlign.center,
-                      style: textTheme.bodyMedium?.copyWith(color: EmberColors.textMuted),
+                    const SizedBox(height: EmberSpace.md),
+                    _Rise(
+                      controller: _controller,
+                      from: .35,
+                      child: Text(strings.habitCreated, style: textTheme.headlineSmall, textAlign: TextAlign.center),
+                    ),
+                    const SizedBox(height: EmberSpace.sm),
+                    _Rise(
+                      controller: _controller,
+                      from: .45,
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(habitIconFor(widget.iconKey), size: 20, color: widget.color),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  widget.name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.titleMedium,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            '${widget.scheduleText}. $firstCheckIn',
+                            textAlign: TextAlign.center,
+                            style: textTheme.bodyMedium?.copyWith(color: EmberColors.textMuted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: EmberSpace.xxl),
+                    _Rise(
+                      controller: _controller,
+                      from: .55,
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          key: const Key('celebration-done'),
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            child: Text(strings.letsGo, textAlign: TextAlign.center),
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
-              const Spacer(),
-              _Rise(
-                controller: _controller,
-                from: .55,
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    key: const Key('celebration-done'),
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      child: Text(strings.letsGo),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
