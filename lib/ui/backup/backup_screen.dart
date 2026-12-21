@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../l10n/strings.dart';
+import '../home/dashboard_preferences.dart';
 import '../../data/backup.dart';
 import '../../data/csv_import.dart';
 import '../../data/providers.dart';
@@ -102,7 +103,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         final service = HabitNotificationService.instance;
         final refresh = ref.read(reminderRefreshProvider);
         final before = await db.select(db.habits).get();
+        final display = ref.read(dashboardPreferencesProvider.notifier);
         final summary = await preview.restore(db);
+        await display.clearPins();
         // Reminders and timer notifications belong to the old data.
         for (final habit in before) {
           await service.cancelHabit(habit.id);

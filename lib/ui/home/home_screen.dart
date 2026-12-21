@@ -24,6 +24,10 @@ import '../milestones/milestones_screen.dart';
 import '../stats/insights_screen.dart';
 import '../timer/running_timers_banner.dart';
 import 'dashboard.dart';
+import 'dashboard_preferences.dart';
+import 'dashboard_customize_sheet.dart';
+import 'dashboard_display.dart';
+import 'habit_row_card.dart';
 import 'daily_completion_banner.dart';
 import 'dashboard_controls.dart';
 import 'habit_details_sheet.dart';
@@ -166,6 +170,8 @@ class HomeScreen extends ConsumerWidget {
         p.endsOn.compareTo(currentDayKey()) >= 0).firstOrNull;
     final filter = ref.watch(dashboardFilterProvider);
     final grouped = ref.watch(groupRingsProvider) ?? true;
+    final preferences = ref.watch(dashboardPreferencesProvider);
+    final completedExpanded = ref.watch(completedDashboardExpandedProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -176,6 +182,8 @@ class HomeScreen extends ConsumerWidget {
               child: _Header(
                 day: selectedDay,
                 views: viewsAsync.valueOrNull,
+                showSummary: preferences.showSummary,
+                onCustomize: () => showDashboardCustomizeSheet(context),
                 onPickDay: () => _pickDay(context, ref, selectedDay),
                 onToday: () => ref.read(todayProvider.notifier).state = currentDay(),
                 onNote: () => _editDayNote(context, ref, selectedDay),
@@ -212,6 +220,7 @@ class HomeScreen extends ConsumerWidget {
                   ];
                 }
                 final dashboard = Dashboard(views, selectedDay, filter);
+                final display = DashboardDisplay(dashboard, selectedDay, preferences, grouped: grouped);
                 return [
                   SliverToBoxAdapter(
                     child: DailyCompletionBanner(
@@ -225,32 +234,47 @@ class HomeScreen extends ConsumerWidget {
                   if (dashboard.visible.isEmpty)
                     const SliverToBoxAdapter(child: NoMatchingHabits())
                   else ...[
-                    SliverToBoxAdapter(
-                      child: _UpNext(
-                        views: dashboard.visible,
-                        day: selectedDay,
-                        onTap: (view) => _handleHabitTap(context, ref, view, selectedDay),
-                        onDetails: (view) => showHabitDetails(
-                          context, ref, view, selectedDay,
-                          heroTag: (habitId: view.habit.id, day: dayKey(selectedDay), origin: HabitHeroOrigin.upNext),
-                        ),
-                        onReorder: (ids) => ref.read(habitActionsProvider).reorder(ids),
-                      ),
-                    ),
-                    if (grouped && dashboard.canGroup) ...[
-                      for (final key in dashboard.categories.keys)
-                        if (dashboard.groups.containsKey(key)) ...[
-                          SliverToBoxAdapter(
-                            child: _CategoryHeader(
-                              label: dashboard.categoryTitle(key),
-                              count: dashboard.groups[key]!.length,
-                            ),
+                    if (preferences.showUpNext && display.remaining.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: _UpNext(
+                          views: display.remaining,
+                          day: selectedDay,
+                          onTap: (view) => _handleHabitTap(context, ref, view, selectedDay),
+                          onDetails: (view) => showHabitDetails(
+                            context, ref, view, selectedDay,
+                            heroTag: (habitId: view.habit.id, day: dayKey(selectedDay), origin: HabitHeroOrigin.upNext),
                           ),
-                          _buildGrid(context, ref, dashboard.groups[key]!, selectedDay),
-                          const SliverToBoxAdapter(child: SizedBox(height: 24)),
-                        ],
-                    ] else
-                      _buildGrid(context, ref, dashboard.visible, selectedDay),
+                          onReorder: (ids) => ref.read(habitActionsProvider).reorder(ids),
+                        ),
+                      ),
+                    for (final section in display.sections) ...[
+                      if (section.title != null)
+                        SliverToBoxAdapter(
+                          key: ValueKey('header:${section.key}'),
+                          child: _CategoryHeader(label: section.title!, count: section.views.length),
+                        ),
+                      _buildHabitSection(context, ref, section, selectedDay, preferences),
+                      if (section.title != null) const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                    ],
+                    if (display.completed.isNotEmpty) ...[
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: EmberSpace.page, vertical: EmberSpace.sm),
+                          child: ListTile(
+                            key: const Key('dashboard-completed-toggle'),
+                            shape: RoundedRectangleBorder(borderRadius: EmberRadius.cardBorder),
+                            tileColor: EmberColors.surface,
+                            leading: Icon(Icons.check_circle_outline_rounded, color: EmberColors.accentText),
+                            title: Text('${strings.completed} (${display.completed.length})'),
+                            subtitle: Text(completedExpanded ? strings.habitListExpanded : strings.habitListCollapsed),
+                            trailing: Icon(completedExpanded ? Icons.expand_less_rounded : Icons.expand_more_rounded),
+                            onTap: () => ref.read(completedDashboardExpandedProvider.notifier).state = !completedExpanded,
+                          ),
+                        ),
+                      ),
+                      if (completedExpanded)
+                        _buildHabitSection(context, ref, DashboardSection('completed', null, display.completed), selectedDay, preferences),
+                    ],
                   ],
                 ];
               },
@@ -274,16 +298,49 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildGrid(BuildContext context, WidgetRef ref, List<HabitView> list, DateTime day) {
-    const spacing = EmberSpace.md;
+  Widget _buildHabitSection(BuildContext context, WidgetRef ref, DashboardSection section, DateTime day, DashboardPreferences preferences) {
+    final list = section.views;
+    final dense = preferences.density == DashboardDensity.compact;
+    final spacing = dense ? EmberSpace.sm : EmberSpace.md;
+    final sectionKey = ValueKey((section.key, preferences.layout));
+    if (preferences.layout != DashboardLayout.grid) {
+      return SliverPadding(
+        key: sectionKey,
+        padding: const EdgeInsets.symmetric(horizontal: EmberSpace.page),
+        sliver: SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (_, index) {
+              final view = list[index];
+              return Padding(
+                key: ValueKey((view.habit.id, dayKey(day), view.target, view.habit.limitMode)),
+                padding: EdgeInsets.only(bottom: index + 1 < list.length ? spacing : 0),
+                child: HabitRowCard(
+                  view: view,
+                  day: day,
+                  statusLabel: _habitStatusLabel(view, day),
+                  actionLabel: _habitActionLabel(view),
+                  detailed: preferences.layout == DashboardLayout.detailed,
+                  dense: dense,
+                  heroTag: (habitId: view.habit.id, day: dayKey(day), origin: HabitHeroOrigin.grid),
+                  onTap: () => _handleHabitTap(context, ref, view, day),
+                  onLongPress: () => _openDetails(context, ref, view, day, shareIcon: true),
+                ),
+              );
+            },
+            childCount: list.length,
+          ),
+        ),
+      );
+    }
     const sidePadding = EmberSpace.page;
     return SliverLayoutBuilder(
+      key: sectionKey,
       builder: (layoutContext, constraints) {
         final available = (constraints.crossAxisExtent - sidePadding * 2).clamp(0.0, double.infinity);
         // Keep readable text and a generous tap target at large text sizes,
         // even when that means showing just one card per row.
         final scale = MediaQuery.textScalerOf(layoutContext).scale(14) / 14;
-        final minWidth = 112 * scale.clamp(1.0, 2.5);
+        final minWidth = (dense && scale < 1.5 ? 84 : 112) * scale.clamp(1.0, 2.5);
         final columns = ((available + spacing) / (minWidth + spacing)).floor().clamp(1, 6);
         final tileWidth = (available - spacing * (columns - 1)) / columns;
         // Unlike a Wrap in a SliverToBoxAdapter, this creates only the
@@ -302,8 +359,8 @@ class HomeScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       for (var index = first; index < last; index++) ...[
-                        if (index > first) const SizedBox(width: spacing),
-                        _gridTile(context, ref, list[index], day, tileWidth),
+                        if (index > first) SizedBox(width: spacing),
+                        _gridTile(context, ref, list[index], day, tileWidth, dense),
                       ],
                     ],
                   ),
@@ -317,7 +374,7 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _gridTile(BuildContext context, WidgetRef ref, HabitView view, DateTime day, double tileWidth) {
+  Widget _gridTile(BuildContext context, WidgetRef ref, HabitView view, DateTime day, double tileWidth, bool dense) {
     return SizedBox(
       // A different viewed day, target or limit mode is a
       // fresh visual state, not a goal completion transition.
@@ -325,35 +382,40 @@ class HomeScreen extends ConsumerWidget {
       width: tileWidth,
       child: HabitTile(
         name: view.habit.name,
+        dense: dense,
         icon: habitIconFor(view.habit.iconKey),
         color: Color(view.habit.colorValue),
         progress: view.progress,
         heroTag: (habitId: view.habit.id, day: dayKey(day), origin: HabitHeroOrigin.grid),
         celebrateCompletion: !view.habit.limitMode,
         actionLabel: _habitActionLabel(view),
-        statusLabel: view.isProtected
-            ? strings.streakProtected
-            : !view.isDueOn(day)
-                ? strings.offDay
-                : view.progressText ?? (view.isDone
-                    ? strings.completed
-                    : view.progress > 0
-                        ? '${(view.progress * 100).round()}%'
-                        : strings.toDo),
+        statusLabel: _habitStatusLabel(view, day),
         streakLabel: view.streak.shortLabel,
         streakActive: view.streak.length > 0,
         atRisk: view.atRisk && !view.isDone,
         onTap: () => _handleHabitTap(context, ref, view, day),
-        onLongPress: () {
-          EmberHaptics.confirmation(context);
-          showHabitDetails(
-            context, ref, view, day,
-            heroTag: view.progress < 1
-                ? (habitId: view.habit.id, day: dayKey(day), origin: HabitHeroOrigin.grid)
-                : null,
-          );
-        },
+        onLongPress: () => _openDetails(context, ref, view, day, shareIcon: view.progress < 1),
       ),
+    );
+  }
+
+  String _habitStatusLabel(HabitView view, DateTime day) => view.isProtected
+      ? strings.streakProtected
+      : !view.isDueOn(day)
+          ? strings.offDay
+          : view.progressText ?? (view.isDone
+              ? strings.completed
+              : view.progress > 0
+                  ? '${(view.progress * 100).round()}%'
+                  : strings.toDo);
+
+  void _openDetails(BuildContext context, WidgetRef ref, HabitView view, DateTime day, {required bool shareIcon}) {
+    EmberHaptics.confirmation(context);
+    showHabitDetails(
+      context, ref, view, day,
+      heroTag: shareIcon
+          ? (habitId: view.habit.id, day: dayKey(day), origin: HabitHeroOrigin.grid)
+          : null,
     );
   }
 }
@@ -383,9 +445,11 @@ class _CategoryHeader extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.day, required this.views, required this.onPickDay, required this.onToday, required this.onNote, required this.onNotes, required this.onInsights});
+  const _Header({required this.day, required this.views, required this.showSummary, required this.onCustomize, required this.onPickDay, required this.onToday, required this.onNote, required this.onNotes, required this.onInsights});
   final DateTime day;
   final List<HabitView>? views;
+  final bool showSummary;
+  final VoidCallback onCustomize;
   final VoidCallback onPickDay;
   final VoidCallback onToday;
   final VoidCallback onNote;
@@ -423,6 +487,12 @@ class _Header extends StatelessWidget {
     );
     final tools = Wrap(
       children: [
+        IconButton(
+          key: const Key('dashboard-customize'),
+          tooltip: strings.dashboardCustomize,
+          onPressed: onCustomize,
+          icon: const Icon(Icons.tune_rounded),
+        ),
         IconButton(
           tooltip: strings.dailyNote,
           onPressed: onNote,
@@ -495,7 +565,7 @@ class _Header extends StatelessWidget {
                 Align(alignment: Alignment.centerRight, child: dayTools),
               ] else
                 Row(children: [Expanded(child: date), dayTools]),
-              if (views?.isNotEmpty ?? false) ...[
+              if (showSummary && (views?.isNotEmpty ?? false)) ...[
                 const SizedBox(height: 10),
                 HomeDayOverview(
                   key: ValueKey(dayKey(day)),

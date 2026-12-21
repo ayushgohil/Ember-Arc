@@ -7,6 +7,7 @@ import '../common/ember_empty_state.dart';
 import '../../theme/ember_design.dart';
 import '../common/ember_motion.dart';
 import 'dashboard.dart';
+import 'dashboard_preferences.dart';
 import 'up_next_fold.dart';
 
 class DashboardControls extends ConsumerWidget {
@@ -17,6 +18,7 @@ class DashboardControls extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = dashboard.filter;
     final grouped = ref.watch(groupRingsProvider) ?? true;
+    final layout = ref.watch(dashboardPreferencesProvider.select((p) => p.layout));
     final category = filter.category;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -84,7 +86,7 @@ class DashboardControls extends ConsumerWidget {
                   );
                   final groupButton = FilterChip(
                     key: const Key('group-rings'),
-                    label: Text(strings.groupRings, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    label: Text(layout == DashboardLayout.grid ? strings.groupRings : strings.dashboardGroupHabits, maxLines: 1, overflow: TextOverflow.ellipsis),
                     selected: grouped,
                     onSelected: (value) => ref.read(groupRingsProvider.notifier).set(value),
                   );

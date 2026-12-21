@@ -1366,6 +1366,28 @@ enum AppLanguage {
         '$total में से $completedDays पूरे · औसत $average%',
         '$total માંથી $completedDays પૂરાં · સરેરાશ $average%',
       );
+  String get dashboardCustomize => _pick('Customize dashboard', 'डैशबोर्ड अपने अनुसार बनाएँ', 'ડૅશબોર્ડ કસ્ટમાઇઝ કરો');
+  String get dashboardRingGrid => _pick('Ring grid', 'घेरों वाली ग्रिड', 'વર્તુળોની ગ્રિડ');
+  String get dashboardRingGridHint => _pick('The signature Ember Arc progress rings', 'Ember Arc के खास प्रगति घेरे', 'Ember Arcનાં ખાસ પ્રગતિ વર્તુળો');
+  String get dashboardCompactList => _pick('Compact checklist', 'संक्षिप्त सूची', 'ટૂંકી ચેકલિસ્ટ');
+  String get dashboardCompactListHint => _pick('See more habits in less space', 'कम जगह में ज़्यादा आदतें देखें', 'ઓછી જગ્યામાં વધુ આદતો જુઓ');
+  String get dashboardDetailedCards => _pick('Detailed cards', 'विस्तृत कार्ड', 'વિગતવાર કાર્ડ');
+  String get dashboardDetailedCardsHint => _pick('Larger progress bars, amounts and streaks', 'बड़े प्रगति बार, मात्राएँ और सिलसिले', 'મોટા પ્રગતિ બાર, માત્રા અને સળંગ નોંધ');
+  String get dashboardDensity => _pick('Card density', 'कार्ड का आकार', 'કાર્ડનું કદ');
+  String get dashboardComfortable => _pick('Comfortable', 'आरामदायक', 'આરામદાયક');
+  String get dashboardCompactDensity => _pick('Compact', 'संक्षिप्त', 'ટૂંકું');
+  String get dashboardSections => _pick('Dashboard sections', 'डैशबोर्ड के खंड', 'ડૅશબોર્ડના વિભાગો');
+  String get dashboardShowSummary => _pick('Daily progress summary', 'दैनिक प्रगति सारांश', 'દૈનિક પ્રગતિનો સારાંશ');
+  String get dashboardShowUpNext => _pick('Show Up Next', 'अगली आदतें दिखाएँ', 'આગળની આદતો બતાવો');
+  String get dashboardShowUpNextHint => _pick('Quick logging and drag to reorder', 'जल्दी दर्ज करें और खींचकर क्रम बदलें', 'ઝડપથી નોંધો અને ખેંચીને ક્રમ બદલો');
+  String get dashboardCollapseCompleted => _pick('Collapse completed habits', 'पूरी हुई आदतें समेटें', 'પૂર્ણ આદતો સંકોચો');
+  String get dashboardCollapseCompletedHint => _pick('Keep finished goals in a separate expandable section', 'पूरे लक्ष्य अलग खुलने वाले खंड में रखें', 'પૂર્ણ લક્ષ્યો અલગ ખોલી શકાય તેવા વિભાગમાં રાખો');
+  String get dashboardPinned => _pick('Pinned', 'पिन की गई', 'પિન કરેલી');
+  String get dashboardPin => _pick('Pin to dashboard', 'डैशबोर्ड पर पिन करें', 'ડૅશબોર્ડ પર પિન કરો');
+  String get dashboardUnpin => _pick('Unpin from dashboard', 'डैशबोर्ड से पिन हटाएँ', 'ડૅશબોર્ડ પરથી પિન દૂર કરો');
+  String get dashboardPinHint => _pick('Hold a habit and tap the pin to keep it at the top.', 'आदत दबाकर रखें और ऊपर रखने के लिए पिन टैप करें।', 'આદત દબાવી રાખો અને ઉપર રાખવા પિન ટૅપ કરો.');
+  String get dashboardResetDisplay => _pick('Reset display', 'दिखावट रीसेट करें', 'દેખાવ રીસેટ કરો');
+  String get dashboardGroupHabits => _pick('Group habits', 'आदतों को समूह में दिखाएँ', 'આદતો જૂથમાં બતાવો');
   String get navigationProgress => _pick('Progress', 'प्रगति', 'પ્રગતિ');
   String get navigationSettings => _pick('Settings', 'सेटिंग्स', 'સેટિંગ્સ');
   String get navigationActive => _pick('Active', 'सक्रिय', 'સક્રિય');
