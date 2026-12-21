@@ -83,6 +83,7 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 - Schedules: every day, chosen weekdays, N times a week, every N days, and weekly, fortnightly, monthly or yearly goals
 - Log past days, add a note for each day, undo, and set the hour your day starts
 - Reminders for every habit at the times you choose
+- Organized, searchable settings with localized results, direct dashboard controls, and light/dark theme previews.
 - Quick check-in: log due habits for the selected day with one-tap completion, count increments, time presets, custom amounts and undo.
 - Customizable home dashboard: signature ring grid, compact checklist or detailed progress cards, with density, pinned habits and optional summary, Up Next and completed sections
 - Habit templates, a habit library for pausing, restoring and reordering, and an Up Next list

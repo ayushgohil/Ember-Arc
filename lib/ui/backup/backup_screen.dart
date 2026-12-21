@@ -20,8 +20,11 @@ import '../common/ember_surface.dart';
 import '../../theme/ember_design.dart';
 import '../privacy/privacy_screen.dart';
 
+enum BackupFocus { all, exportBackup, restore, exportCsv, importCsv }
+
 class BackupScreen extends ConsumerStatefulWidget {
-  const BackupScreen({super.key});
+  const BackupScreen({super.key, this.focus = BackupFocus.all});
+  final BackupFocus focus;
 
   @override
   ConsumerState<BackupScreen> createState() => _BackupScreenState();
@@ -127,6 +130,8 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         _say(strings.imported(result.imported, result.habits, result.skipped, unknown));
       });
 
+  bool _show(BackupFocus focus) => widget.focus == BackupFocus.all || widget.focus == focus;
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -140,41 +145,46 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             style: text.bodyMedium?.copyWith(color: EmberColors.textMuted),
           ),
           const SizedBox(height: 20),
-          _ActionCard(
-            key: const Key('backup-export'),
-            icon: Icons.save_alt_rounded,
-            title: strings.backUpNow,
-            subtitle: strings.backupContents,
-            onTap: _busy ? null : _exportBackup,
-          ),
-          _ActionCard(
-            key: const Key('backup-restore'),
-            icon: Icons.restore_rounded,
-            title: strings.restoreFromABackup,
-            subtitle: strings.restoreHint,
-            onTap: _busy ? null : _restore,
-          ),
-          _ActionCard(
-            key: const Key('backup-csv'),
-            icon: Icons.table_chart_outlined,
-            title: strings.exportHistoryAsCsv,
-            subtitle: strings.exportCsvHint,
-            onTap: _busy ? null : _exportCsv,
-          ),
-          _ActionCard(
-            key: const Key('backup-import-csv'),
-            icon: Icons.upload_file_outlined,
-            title: strings.importHistoryFromCsv,
-            subtitle: strings.importCsvHint,
-            onTap: _busy ? null : _importCsv,
-          ),
-          _ActionCard(
-            key: const Key('privacy-open'),
-            icon: Icons.lock_outline_rounded,
-            title: strings.privacyAutomation,
-            subtitle: strings.privacyHint,
-            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyScreen())),
-          ),
+          if (_show(BackupFocus.exportBackup))
+            _ActionCard(
+              key: const Key('backup-export'),
+              icon: Icons.save_alt_rounded,
+              title: strings.backUpNow,
+              subtitle: strings.backupContents,
+              onTap: _busy ? null : _exportBackup,
+            ),
+          if (_show(BackupFocus.restore))
+            _ActionCard(
+              key: const Key('backup-restore'),
+              icon: Icons.restore_rounded,
+              title: strings.restoreFromABackup,
+              subtitle: strings.restoreHint,
+              onTap: _busy ? null : _restore,
+            ),
+          if (_show(BackupFocus.exportCsv))
+            _ActionCard(
+              key: const Key('backup-csv'),
+              icon: Icons.table_chart_outlined,
+              title: strings.exportHistoryAsCsv,
+              subtitle: strings.exportCsvHint,
+              onTap: _busy ? null : _exportCsv,
+            ),
+          if (_show(BackupFocus.importCsv))
+            _ActionCard(
+              key: const Key('backup-import-csv'),
+              icon: Icons.upload_file_outlined,
+              title: strings.importHistoryFromCsv,
+              subtitle: strings.importCsvHint,
+              onTap: _busy ? null : _importCsv,
+            ),
+          if (_show(BackupFocus.all))
+            _ActionCard(
+              key: const Key('privacy-open'),
+              icon: Icons.lock_outline_rounded,
+              title: strings.privacyAutomation,
+              subtitle: strings.privacyHint,
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyScreen())),
+            ),
           const SizedBox(height: 12),
           if (_busy) const LinearProgressIndicator(),
         ],

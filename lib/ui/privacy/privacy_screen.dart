@@ -19,8 +19,13 @@ List<(String, String)> get automationActions => [
   ('STOP', strings.stopActionHint),
 ];
 
+enum PrivacyFocus { all, lock, tile, automation }
+
 class PrivacyScreen extends ConsumerWidget {
-  const PrivacyScreen({super.key});
+  const PrivacyScreen({super.key, this.focus = PrivacyFocus.all});
+  final PrivacyFocus focus;
+
+  bool _show(PrivacyFocus section) => focus == PrivacyFocus.all || focus == section;
 
   Future<void> _toggleLock(BuildContext context, WidgetRef ref, bool on) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -46,38 +51,46 @@ class PrivacyScreen extends ConsumerWidget {
       body: ListView(
         padding: EmberSpace.pagePadding,
         children: [
-          ListTile(
-            key: const Key('privacy-policy-open'),
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.privacy_tip_outlined),
-            title: Text(strings.privacyPolicy),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen()),
+          if (focus == PrivacyFocus.all) ...[
+            ListTile(
+              key: const Key('privacy-policy-open'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: Text(strings.privacyPolicy),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen()),
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(strings.appLock, style: text.titleMedium),
-          SwitchListTile(
-            key: const Key('app-lock-switch'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(strings.askBeforeOpeningEmber),
-            subtitle: Text(strings.unlockHint),
-            value: locked,
-            onChanged: (on) => _toggleLock(context, ref, on),
-          ),
-          const SizedBox(height: 20),
-          Text(strings.quickSettingsTile, style: text.titleMedium),
-          const SizedBox(height: 4),
-          Text(
-            strings.tileInstructions,
-            style: muted,
-          ),
-          const SizedBox(height: 20),
+            const SizedBox(height: 12),
+          ],
+          if (_show(PrivacyFocus.lock)) ...[
+            Text(strings.appLock, style: text.titleMedium),
+            SwitchListTile(
+              key: const Key('app-lock-switch'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(strings.askBeforeOpeningEmber),
+              subtitle: Text(strings.unlockHint),
+              value: locked,
+              onChanged: (on) => _toggleLock(context, ref, on),
+            ),
+            const SizedBox(height: 20),
+          ],
+          if (_show(PrivacyFocus.tile)) ...[
+            Text(strings.quickSettingsTile, style: text.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              strings.tileInstructions,
+              style: muted,
+            ),
+            const SizedBox(height: 20),
+          ],
+          if (_show(PrivacyFocus.automation))
           Theme(
             data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
             child: ExpansionTile(
               key: const Key('automation-section'),
+              initiallyExpanded: focus == PrivacyFocus.automation,
               tilePadding: EdgeInsets.zero,
               childrenPadding: EdgeInsets.zero,
               shape: const Border(),
