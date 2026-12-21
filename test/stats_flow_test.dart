@@ -170,7 +170,19 @@ void main() {
     tester,
   ) async {
     final db = await startApp(tester);
+    final habit = (await tester.runAsync(() => db.select(db.habits).getSingle()))!;
     await openStats(tester);
+    final scrollable = find.byType(Scrollable).first;
+
+    Future<void> verifyStreak(int amount, String streak, String count) async {
+      expect(await tester.runAsync(() => db.loggedAmount(habit.id, currentDayKey())), amount);
+      // ensureVisible on a calendar cell may move the stats tiles outside
+      // the ListView's cached extent. Return to the top to assert the UI.
+      tester.state<ScrollableState>(scrollable).position.jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(find.text(streak), findsWidgets);
+      expect(find.text(count), findsOneWidget);
+    }
 
     expect(find.text('Current streak'), findsOneWidget);
     expect(find.text('Best streak'), findsOneWidget);
@@ -184,14 +196,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(todayCell);
     await settle(tester);
-    expect(find.text('1 day'), findsWidgets);
-    expect(find.text('1 done'), findsOneWidget);
+    await verifyStreak(1, '1 day', '1 done');
 
     // Tap again to undo.
+    await tester.ensureVisible(todayCell);
+    await tester.pumpAndSettle();
     await tester.tap(todayCell);
     await settle(tester);
-    expect(find.text('0 days'), findsWidgets);
-    expect(find.text('0 done'), findsOneWidget);
+    await verifyStreak(0, '0 days', '0 done');
 
     // Switch the chart range.
     await tester.ensureVisible(find.text('Year'));
