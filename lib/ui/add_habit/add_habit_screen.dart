@@ -21,6 +21,7 @@ import '../../theme/ember_theme.dart';
 import '../../theme/ember_design.dart';
 import '../../core/habit_templates.dart';
 import '../common/ember_motion.dart';
+import '../common/ember_surface.dart';
 import 'habit_created_screen.dart';
 import 'icon_picker.dart';
 
@@ -48,6 +49,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   final _link = TextEditingController();
   bool _writeHealth = false;
   final _step = TextEditingController(text: '1');
+  final _stepScroll = List.generate(4, (_) => ScrollController());
   List<(int, int)> _extraTimes = [];
   String _icon = habitIconEntries.first.key;
   Color _color = habitPalette.first;
@@ -66,6 +68,10 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   bool _partialNudgeEnabled = false;
   TimeOfDay _partialNudgeTime = const TimeOfDay(hour: 21, minute: 0);
   bool _saving = false;
+  bool _nameError = false;
+  bool _weekdayError = false;
+  bool _linkError = false;
+  bool _returnToReview = false;
 
   /// Which step of the form is showing, and which way the last move went.
   int _stepIndex = 0;
@@ -135,6 +141,9 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
     _unit.dispose();
     _link.dispose();
     _step.dispose();
+    for (final controller in _stepScroll) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -144,6 +153,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   /// Populate a draft without a permission request or a database write.
   void _fillTemplate(HabitTemplate t) {
     _name.text = t.name;
+    _nameError = false;
     _icon = t.iconKey;
     _color = t.color;
     _taskType = t.taskType;
@@ -218,8 +228,11 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       goalSeconds: _positive(_duration, 30, 1440) * 60,
       sessionSeconds: _sessionValue,
     );
-    final minutes = plan.sessionSeconds ~/ 60;
-    return strings.sessionsSummary(plan.count, minutes);
+    final last = plan.lengthOf(plan.count);
+    if (last == plan.sessionSeconds && plan.sessionSeconds % 60 == 0) {
+      return strings.sessionsSummary(plan.count, plan.sessionSeconds ~/ 60);
+    }
+    return strings.sessionsWithFinal(plan.count, formatClock(plan.sessionSeconds), formatClock(last));
   }
 
   Future<void> _addExtraTime() async {
@@ -253,6 +266,22 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
     return value.clamp(1, max);
   }
 
+  /// Preserve the existing normalization rules, but show what the stored
+  /// number will be rather than silently substituting a fallback or clamp.
+  String? _numberHint(TextEditingController controller, int fallback, int max) {
+    final normalized = _positive(controller, fallback, max);
+    return int.tryParse(controller.text) == normalized ? null : strings.setupSavedNumber(normalized);
+  }
+
+  void _chooseWeekdays(int mask) {
+    if (_weekdayMask == mask) return;
+    EmberHaptics.selection(context);
+    setState(() {
+      _weekdayMask = mask;
+      if (mask != 0) _weekdayError = false;
+    });
+  }
+
   Future<void> _pickReminderTime({required bool nudge}) async {
     final picked = await showTimePicker(context: context, initialTime: nudge ? _partialNudgeTime : _reminderTime);
     if (picked == null || !mounted) return;
@@ -270,7 +299,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       lastDate: DateTime(now.year + 1, now.month, now.day),
       helpText: strings.habitStartDate,
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     setState(() {
       final end = _endDate;
       final newStart = startOfDay(picked);
@@ -289,7 +318,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       lastDate: DateTime(_startDate.year + 5, _startDate.month, _startDate.day),
       helpText: strings.habitEndDate,
     );
-    if (picked != null) setState(() => _endDate = startOfDay(picked));
+    if (picked != null && mounted) setState(() => _endDate = startOfDay(picked));
   }
 
   void _say(String message) {
@@ -297,9 +326,11 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   }
 
   void _goTo(int index) {
+    if (_saving) return;
     final target = index.clamp(0, _stepNames.length - 1);
     if (target == _stepIndex) return;
     FocusScope.of(context).unfocus();
+    EmberHaptics.selection(context);
     setState(() {
       if (_stepIndex == 0) _nameAutofocus = false;
       _forward = target > _stepIndex;
@@ -307,19 +338,53 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
     });
   }
 
+  void _selectTab(int index) {
+    if (_saving) return;
+    setState(() => _returnToReview = false);
+    _goTo(index);
+  }
+
+  void _editFromReview(int index) {
+    if (_saving) return;
+    setState(() => _returnToReview = widget.habit == null);
+    _goTo(index);
+  }
+
+  void _back() {
+    if (_returnToReview) {
+      _selectTab(3);
+    } else {
+      _goTo(_stepIndex - 1);
+    }
+  }
+
+  // Invalid fields live near the top of their step. Bring them into view
+  // even if the user tried to continue from the bottom of a long form.
+  void _showInvalidStep(int index) {
+    _goTo(index);
+    final controller = _stepScroll[index];
+    if (controller.hasClients) controller.jumpTo(0);
+  }
+
   bool get _weekdaysOk => _schedule != ScheduleType.weekdays || _weekdayMask != 0;
 
   /// Moves on from the current step once what it asks for is filled in.
   void _next() {
     if (_stepIndex == 0 && _name.text.trim().isEmpty) {
-      _say(strings.giveYourHabitAName);
+      setState(() => _nameError = true);
+      _showInvalidStep(0);
       return;
     }
     if (_stepIndex == 2 && !_weekdaysOk) {
-      _say(strings.pickAtLeastOneDay);
+      setState(() => _weekdayError = true);
+      _showInvalidStep(2);
       return;
     }
-    _goTo(_stepIndex + 1);
+    if (_returnToReview) {
+      _selectTab(3);
+    } else {
+      _goTo(_stepIndex + 1);
+    }
   }
 
   Schedule get _scheduleValue => Schedule(
@@ -338,11 +403,11 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       return m % 60 == 0 ? strings.hoursValue(m ~/ 60) : strings.hoursMinutes(m ~/ 60, m % 60);
     }
 
-    if (_health != HealthMetric.none) return strings.healthSource(_health.label);
+    if (_health == HealthMetric.steps) return '${_positive(_target, 1, _targetMax)} ${_health.goalUnit}';
     switch (_taskType) {
       case HabitTaskType.timed:
         final m = _positive(_duration, 30, 1440);
-        return _limit ? strings.underLimit(minutes(m)) : minutes(m);
+        return _limitValue ? strings.underLimit(minutes(m)) : minutes(m);
       case HabitTaskType.negative:
         return strings.avoidIt;
       case HabitTaskType.normal:
@@ -353,14 +418,31 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
     }
   }
 
-  List<(IconData, String)> _summaryChips(BuildContext context) => [
-        if (_category.text.trim().isNotEmpty) (Icons.folder_outlined, categoryLabel(_category.text)),
-        (Icons.flag_rounded, _goalText()),
-        (Icons.repeat_rounded, _scheduleValue.describe()),
-        if (dayKey(_startDate) != currentDayKey()) (Icons.event_rounded, strings.startsOn(DateFormat('d MMM').format(_startDate))),
-        if (_endDate != null) (Icons.event_busy_rounded, strings.endsOn(DateFormat('d MMM').format(_endDate!))),
-        if (_reminderEnabled) (Icons.notifications_active_rounded,
-            _smartValue ? strings.smartFallback(_reminderTime.format(context)) : _reminderTime.format(context)),
+  List<String> _goalDetails() => [
+        _goalText(),
+        if (_countsInUnits && (_stepValue > 1 || _unitValue.isNotEmpty))
+          '${strings.eachTapAdds}: $_stepValue${_unitValue.isEmpty ? '' : ' $_unitValue'}',
+        if (_sessionValue > 0) _sessionSummary(),
+        if (_health != HealthMetric.none) strings.healthSource(_health.label),
+        if (_writeHealthValue) strings.saveToHealthConnect,
+        if (_taskType == HabitTaskType.negative && _twoDayRule) strings.applyTheDayRule,
+      ];
+
+  List<String> _scheduleDetails(BuildContext context) => [
+        _scheduleValue.describe(),
+        strings.startsOn(DateFormat.yMMMd().format(_startDate)),
+        if (_endDate == null)
+          strings.noEndDateSet
+        else
+          strings.endsOn(DateFormat.yMMMd().format(_endDate!)),
+        if (!_reminderEnabled)
+          strings.noRemindersSet
+        else ...[
+          '${strings.reminders}: ${_smartValue ? strings.smartFallback(_reminderTime.format(context)) : _reminderTime.format(context)}',
+          if (_extraTimes.isNotEmpty)
+            _extraTimes.map((time) => TimeOfDay(hour: time.$1, minute: time.$2).format(context)).join(', '),
+          if (_partialNudgeEnabled) '${strings.nudgeTime}: ${_partialNudgeTime.format(context)}',
+        ],
       ];
 
   Future<bool?> _confirm({required String title, required String message, required String action}) {
@@ -378,15 +460,22 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     final name = _name.text.trim();
     if (name.isEmpty) {
-      _goTo(0);
-      _say(strings.giveYourHabitAName);
+      setState(() {
+        _nameError = true;
+        _returnToReview = false;
+      });
+      _showInvalidStep(0);
       return;
     }
     if (!_weekdaysOk) {
-      _goTo(2);
-      _say(strings.pickAtLeastOneDay);
+      setState(() {
+        _weekdayError = true;
+        _returnToReview = false;
+      });
+      _showInvalidStep(2);
       return;
     }
     if (_endDate != null && _endDate!.isBefore(_startDate)) {
@@ -395,10 +484,25 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       return;
     }
     if (_linkValue == null) {
-      _goTo(3);
-      _say(strings.invalidLink);
+      setState(() {
+        _linkError = true;
+        _returnToReview = false;
+      });
+      _showInvalidStep(3);
       return;
     }
+    FocusScope.of(context).unfocus();
+    // Lock the draft before permissions or historical-goal dialogs. Duplicate
+    // taps must not start another save or create two habits.
+    setState(() => _saving = true);
+    try {
+      await _saveDraft(name);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _saveDraft(String name) async {
     if (_reminderEnabled) {
       final granted = await HabitNotificationService.instance.requestPermission();
       if (!granted && mounted) {
@@ -407,6 +511,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         );
       }
     }
+    if (!mounted) return;
     final schedule = _scheduleValue;
     final newTarget = _taskType == HabitTaskType.timed
         ? _positive(_duration, 30, 1440) * 60
@@ -447,7 +552,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         wholeHistory = choice == _GoalChange.allDays;
       }
     }
-    setState(() => _saving = true);
+    if (!mounted) return;
     final actions = ref.read(habitActionsProvider);
     late final int savedHabitId;
     if (widget.habit == null) {
@@ -514,6 +619,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         endDate: _endDate,
       );
     }
+    if (!mounted) return;
     final db = ref.read(databaseProvider);
     final savedHabit = await (db.select(db.habits)
           ..where((row) => row.id.equals(savedHabitId)))
@@ -521,6 +627,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
     await HabitNotificationService.instance.syncHabit(
       savedHabit, protections: await db.protectionsNow(), progress: await ReminderData.forHabit(db, savedHabitId),
     );
+    if (!mounted) return;
     if (_health != HealthMetric.none) {
       // Fill in today from Health Connect right away; never blocks saving.
       ref.read(healthSyncProvider).syncNow();
@@ -573,41 +680,51 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   Widget build(BuildContext context) {
     final editing = widget.habit != null;
     final last = _stepIndex == _stepNames.length - 1;
+    final stepHeight = (MediaQuery.textScalerOf(context).scale(12) * 2 + 32).clamp(56.0, 105.0).toDouble();
     return PopScope(
       // While creating, Back goes to the previous step before it leaves.
-      canPop: editing || _stepIndex == 0,
+      canPop: !_saving && (editing || (_stepIndex == 0 && !_returnToReview)),
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _goTo(_stepIndex - 1);
+        if (!didPop && !_saving) _back();
       },
       child: Scaffold(
         appBar: AppBar(
           title: Text(editing ? strings.editHabit : strings.newHabit),
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(46),
-            child: _StepTabs(labels: _stepNames, current: _stepIndex, color: _color, onTap: _goTo),
-          ),
-        ),
-        body: AnimatedSwitcher(
-          duration: EmberMotion.duration(context, EmberMotion.standard),
-          switchInCurve: EmberMotion.curve,
-          transitionBuilder: (child, animation) => FadeTransition(
-            opacity: animation,
-            child: SlideTransition(
-              position: Tween<Offset>(begin: Offset(_forward ? .06 : -.06, 0), end: Offset.zero).animate(animation),
-              child: child,
+            preferredSize: Size.fromHeight(stepHeight),
+            child: _StepTabs(
+              labels: _stepNames,
+              current: _stepIndex,
+              color: _color,
+              height: stepHeight,
+              onTap: _saving ? null : _selectTab,
             ),
           ),
-          child: KeyedSubtree(key: ValueKey(_stepIndex), child: _stepBody(context)),
+        ),
+        body: AbsorbPointer(
+          absorbing: _saving,
+          child: AnimatedSwitcher(
+            duration: EmberMotion.duration(context, EmberMotion.standard),
+            switchInCurve: EmberMotion.curve,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(begin: Offset(_forward ? .06 : -.06, 0), end: Offset.zero).animate(animation),
+                child: child,
+              ),
+            ),
+            child: KeyedSubtree(key: ValueKey(_stepIndex), child: _stepBody(context)),
+          ),
         ),
         bottomNavigationBar: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+            padding: const EdgeInsets.fromLTRB(EmberSpace.page, EmberSpace.sm, EmberSpace.page, EmberSpace.lg),
             child: Row(
               children: [
-                if (!editing && _stepIndex > 0) ...[
+                if (!editing && (_stepIndex > 0 || _returnToReview)) ...[
                   OutlinedButton(
                     key: const Key('step-back'),
-                    onPressed: () => _goTo(_stepIndex - 1),
+                    onPressed: _saving ? null : _back,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
                       child: Text(strings.back),
@@ -621,7 +738,14 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                     onPressed: _saving ? null : (editing || last ? _save : _next),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      child: Text(editing ? strings.saveChanges : (last ? strings.createHabit : strings.continueLabel)),
+                      child: Text(
+                        _saving ? strings.savingHabit
+                            : editing ? strings.saveChanges
+                            : last ? strings.createHabit
+                            : _returnToReview ? strings.returnToReview
+                            : strings.continueLabel,
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
                 ),
@@ -641,9 +765,13 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       _ => _reviewStep(context),
     };
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      controller: _stepScroll[_stepIndex],
+      padding: const EdgeInsets.fromLTRB(EmberSpace.page, EmberSpace.lg, EmberSpace.page, EmberSpace.xl),
       children: [
-        _StepHeading(title: _stepTitles[_stepIndex], hint: _stepHints[_stepIndex]),
+        _StepHeading(
+          title: widget.habit != null && _stepIndex == 3 ? strings.reviewChanges : _stepTitles[_stepIndex],
+          hint: widget.habit != null && _stepIndex == 3 ? strings.reviewChangesHint : _stepHints[_stepIndex],
+        ),
         ...children,
       ],
     );
@@ -662,12 +790,17 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
     return [
       const SizedBox(height: 16),
       TextField(
+        key: const Key('habit-name'),
         controller: _name,
         autofocus: _nameAutofocus,
         maxLength: 60,
         textCapitalization: TextCapitalization.sentences,
-        onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(labelText: strings.habitName),
+        onChanged: (_) => setState(() => _nameError = false),
+        decoration: InputDecoration(
+          labelText: strings.habitName,
+          errorText: _nameError ? strings.giveYourHabitAName : null,
+          errorMaxLines: 3,
+        ),
       ),
       const SizedBox(height: 4),
       _HabitPreview(
@@ -675,23 +808,29 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         name: _name.text.trim(),
         iconKey: _icon,
         color: _color,
-        chips: const [],
+        details: [
+          _goalText(),
+          _scheduleValue.describe(),
+          if (_category.text.trim().isNotEmpty) categoryLabel(_category.text),
+        ],
       ),
       if (!editing) ...[
         _Label(strings.quickStart),
         SizedBox(
-          height: 44,
+          height: (MediaQuery.textScalerOf(context).scale(13) * 3 + 44).clamp(84.0, 152.0).toDouble(),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: templates.length,
             separatorBuilder: (_, __) => const SizedBox(width: 8),
             itemBuilder: (context, i) {
               final t = templates[i];
-              return ActionChip(
+              return _TemplateCard(
                 key: Key('template-${t.id}'),
-                avatar: Icon(habitIconFor(t.iconKey), size: 18, color: t.color),
-                label: Text(t.name),
-                onPressed: () => _applyTemplate(t),
+                template: t,
+                onTap: () {
+                  EmberHaptics.selection(context);
+                  _applyTemplate(t);
+                },
               );
             },
           ),
@@ -739,29 +878,23 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       IconPicker(selected: _icon, color: _color, onChanged: (key) => setState(() => _icon = key)),
       _Label(strings.colour),
       Wrap(
-        spacing: 12,
-        runSpacing: 12,
+        spacing: EmberSpace.sm,
+        runSpacing: EmberSpace.sm,
         children: [
           for (var i = 0; i < habitPalette.length; i++)
-            InkWell(
+            _ColorSwatch(
               key: Key('colour-$i'),
-              customBorder: const CircleBorder(),
-              onTap: () => setState(() => _color = habitPalette[i]),
-              child: AnimatedContainer(
-                duration: EmberMotion.duration(context, EmberMotion.quick),
-                curve: EmberMotion.curve,
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: habitPalette[i],
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: _color == habitPalette[i] ? EmberColors.text : Colors.transparent,
-                    width: 3,
-                  ),
-                ),
-              ),
+              color: habitPalette[i],
+              selected: _color == habitPalette[i],
+              onTap: () {
+                if (_color == habitPalette[i]) return;
+                EmberHaptics.selection(context);
+                setState(() => _color = habitPalette[i]);
+              },
             ),
+          // A starter or restored habit may use a color outside the palette.
+          if (!habitPalette.contains(_color))
+            _ColorSwatch(key: const Key('colour-custom'), color: _color, selected: true, onTap: () {}),
         ],
       ),
     ];
@@ -785,7 +918,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         ? (!fromHealth ? (_limit ? strings.dailyTimeLimit : strings.dailyTimeTarget) : _health.goalLabel)
         : (!fromHealth ? strings.dailyCompletionTarget : _health.goalLabel);
     return [
-      _Section(1, strings.type),
+      _Section(strings.type),
       for (final (type, icon, title, subtitle) in _typeChoices)
         _ChoiceCard(
           key: Key('type-${type.name}'),
@@ -807,7 +940,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
           value: _twoDayRule,
           onChanged: (v) => setState(() => _twoDayRule = v),
         ),
-      _Section(2, targetTitle),
+      _Section(targetTitle),
       if (_taskType == HabitTaskType.timed) ...[
         if (!fromHealth)
           Wrap(
@@ -825,10 +958,15 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
           ),
         const SizedBox(height: 8),
         TextField(
+          key: const Key('habit-duration'),
           controller: _duration,
           keyboardType: TextInputType.number,
           onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(suffixText: strings.minutes),
+          decoration: InputDecoration(
+            suffixText: strings.minutes,
+            helperText: _numberHint(_duration, 30, 1440),
+            helperMaxLines: 3,
+          ),
         ),
         if (!fromHealth)
           SwitchListTile(
@@ -859,11 +997,14 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
         ],
       ] else ...[
         TextField(
+          key: const Key('habit-target'),
           controller: _target,
           keyboardType: TextInputType.number,
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
-            suffixText: fromHealth ? _health.goalUnit : (_unit.text.trim().isEmpty ? 'completions' : _unit.text.trim()),
+            suffixText: fromHealth ? _health.goalUnit : (_unitValue.isEmpty ? strings.completionUnits : _unitValue),
+            helperText: _numberHint(_target, 1, _targetMax),
+            helperMaxLines: 3,
           ),
         ),
         if (!fromHealth && _taskType != HabitTaskType.negative) ...[
@@ -880,7 +1021,12 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
             key: const Key('step-field'),
             controller: _step,
             keyboardType: TextInputType.number,
-            decoration: InputDecoration(suffixText: _unit.text.trim().isEmpty ? null : _unit.text.trim()),
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              suffixText: _unitValue.isEmpty ? null : _unitValue,
+              helperText: _numberHint(_step, 1, _targetMax),
+              helperMaxLines: 3,
+            ),
           ),
           if (countsInMillilitres(_unit.text))
             SwitchListTile(
@@ -902,7 +1048,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
             ),
         ],
       ],
-      _Section(3, strings.fillInAutomatically, optional: true),
+      _Section(strings.fillInAutomatically, optional: true),
       DropdownButtonFormField<HealthMetric>(
         key: const Key('health-metric'),
         isExpanded: true,
@@ -939,17 +1085,42 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       case ScheduleType.weekdays:
         return Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: Wrap(
-            spacing: 6,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (var i = 0; i < 7; i++)
-                FilterChip(
-                  label: Text(weekdayShortNames[i]),
-                  selected: (_weekdayMask & (1 << i)) != 0,
-                  onSelected: (on) => setState(() {
-                    _weekdayMask = on ? _weekdayMask | (1 << i) : _weekdayMask & ~(1 << i);
-                  }),
-                ),
+              Wrap(
+                spacing: EmberSpace.sm,
+                runSpacing: EmberSpace.xs,
+                children: [
+                  for (final (mask, label) in [
+                    (31, strings.selectWeekdays),
+                    (96, strings.selectWeekend),
+                    (Schedule.allDaysMask, strings.selectAllDays),
+                  ])
+                    ChoiceChip(
+                      key: Key('weekday-preset-$mask'),
+                      label: Text(label),
+                      selected: _weekdayMask == mask,
+                      onSelected: (_) => _chooseWeekdays(mask),
+                    ),
+                ],
+              ),
+              Wrap(
+                spacing: EmberSpace.xs,
+                children: [
+                  for (var i = 0; i < 7; i++)
+                    FilterChip(
+                      key: Key('weekday-$i'),
+                      label: Text(weekdayShortNames[i]),
+                      selected: (_weekdayMask & (1 << i)) != 0,
+                      onSelected: (on) => _chooseWeekdays(
+                        on ? _weekdayMask | (1 << i) : _weekdayMask & ~(1 << i),
+                      ),
+                    ),
+                ],
+              ),
+              if (_weekdayError && _weekdayMask == 0)
+                Text(strings.pickAtLeastOneDay, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ],
           ),
         );
@@ -986,7 +1157,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   List<Widget> _scheduleStep(BuildContext context) {
     final end = _endDate;
     return [
-      _Section(1, strings.repeat),
+      _Section(strings.repeat),
       for (final (type, title, subtitle) in _scheduleChoices) ...[
         _ChoiceCard(
           key: Key('schedule-${type.name}'),
@@ -1004,7 +1175,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
           child: _schedule == type ? _scheduleDetail(type) : const SizedBox(width: double.infinity),
         ),
       ],
-      _Section(2, strings.dates),
+      _Section(strings.dates),
       ListTile(
         key: const Key('start-date'),
         contentPadding: EdgeInsets.zero,
@@ -1030,7 +1201,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
           subtitle: Text(strings.endDateSummary(_lengthText(end))),
           onTap: _pickEndDate,
         ),
-      _Section(3, strings.reminders),
+      _Section(strings.reminders),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(strings.dailyReminder),
@@ -1135,24 +1306,52 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
 
   List<Widget> _reviewStep(BuildContext context) {
     return [
-      const SizedBox(height: 16),
+      const SizedBox(height: EmberSpace.lg),
       _HabitPreview(
         key: const Key('habit-preview'),
         name: _name.text.trim(),
         iconKey: _icon,
         color: _color,
-        chips: _summaryChips(context),
+        details: const [],
       ),
       _Label(strings.linkOptional),
       TextField(
         key: const Key('link-field'),
         controller: _link,
         keyboardType: TextInputType.url,
+        onChanged: (_) => setState(() => _linkError = false),
         decoration: InputDecoration(
           hintText: strings.linkExample,
           helperText: strings.linkHint,
+          helperMaxLines: 3,
+          errorText: _linkError ? strings.invalidLink : null,
+          errorMaxLines: 3,
           prefixIcon: const Icon(Icons.link_rounded),
         ),
+      ),
+      const SizedBox(height: EmberSpace.lg),
+      _ReviewRow(
+        key: const Key('review-edit-basics'),
+        title: strings.basics,
+        icon: Icons.palette_outlined,
+        details: [
+          _category.text.trim().isEmpty ? strings.noCategorySet : categoryLabel(_category.text),
+        ],
+        onTap: () => _editFromReview(0),
+      ),
+      _ReviewRow(
+        key: const Key('review-edit-goal'),
+        title: strings.goal,
+        icon: Icons.flag_outlined,
+        details: _goalDetails(),
+        onTap: () => _editFromReview(1),
+      ),
+      _ReviewRow(
+        key: const Key('review-edit-schedule'),
+        title: strings.schedule,
+        icon: Icons.date_range_rounded,
+        details: _scheduleDetails(context),
+        onTap: () => _editFromReview(2),
       ),
     ];
   }
@@ -1178,94 +1377,127 @@ class _StepHeading extends StatelessWidget {
   }
 }
 
-/// The step names under the app bar. Tap one to jump to it.
+/// A numbered, responsive step navigator. Numbers indicate position, not
+/// completion: steps may still be visited in any order.
 class _StepTabs extends StatelessWidget {
-  const _StepTabs({required this.labels, required this.current, required this.color, required this.onTap});
+  const _StepTabs({
+    required this.labels,
+    required this.current,
+    required this.color,
+    required this.height,
+    required this.onTap,
+  });
   final List<String> labels;
   final int current;
   final Color color;
-  final ValueChanged<int> onTap;
+  final double height;
+  final ValueChanged<int>? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final text = Theme.of(context).textTheme;
+    final accent = emberReadableForeground(color, [EmberColors.background, EmberColors.surface], minimum: 3);
+    final onAccent = emberReadableForeground(EmberColors.onEmber, [accent]);
     return SizedBox(
-      height: 46,
-      child: Row(
-        children: [
-          for (var i = 0; i < labels.length; i++)
-            Expanded(
-              child: Semantics(
-                selected: i == current,
-                button: true,
-                child: InkWell(
-                  key: Key('step-tab-$i'),
-                  onTap: () => onTap(i),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: Center(
-                          child: Text(
-                            labels[i],
-                            style: (i == current ? textTheme.titleSmall : textTheme.bodyMedium)?.copyWith(
-                              color: i == current ? EmberColors.text : EmberColors.textMuted,
-                              fontWeight: i == current ? FontWeight.w700 : null,
+      height: height,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: EmberSpace.md),
+        child: Row(
+          children: [
+            for (var i = 0; i < labels.length; i++)
+              Expanded(
+                child: Semantics(
+                  label: strings.setupStep(i + 1, labels.length, labels[i]),
+                  selected: i == current,
+                  button: true,
+                  enabled: onTap != null,
+                  onTap: onTap == null ? null : () => onTap!(i),
+                  excludeSemantics: true,
+                  child: InkWell(
+                    key: Key('step-tab-$i'),
+                    borderRadius: EmberRadius.controlBorder,
+                    onTap: onTap == null ? null : () => onTap!(i),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: EmberSpace.xs),
+                      child: Column(
+                        children: [
+                          AnimatedContainer(
+                            duration: EmberMotion.duration(context, EmberMotion.quick),
+                            width: 22,
+                            height: 22,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: i == current ? accent : EmberColors.surfaceHigh,
+                              border: Border.all(color: i == current ? accent : EmberColors.roles.divider),
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                '${i + 1}',
+                                style: text.labelSmall?.copyWith(
+                                  color: i == current ? onAccent : EmberColors.textMuted,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                          const SizedBox(height: 2),
+                          Expanded(
+                            child: Center(
+                              child: Text(
+                                labels[i],
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: text.labelMedium?.copyWith(
+                                  color: i == current ? EmberColors.text : EmberColors.textMuted,
+                                  fontWeight: i == current ? FontWeight.w700 : null,
+                                ),
+                              ),
+                            ),
+                          ),
+                          AnimatedContainer(
+                            duration: EmberMotion.duration(context, EmberMotion.standard),
+                            curve: EmberMotion.curve,
+                            height: 3,
+                            decoration: BoxDecoration(
+                              color: i == current ? accent : EmberColors.track,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                        ],
                       ),
-                      AnimatedContainer(
-                        duration: EmberMotion.duration(context, EmberMotion.standard),
-                        curve: EmberMotion.curve,
-                        height: 3,
-                        decoration: BoxDecoration(
-                          color: i == current ? color : (i < current ? color.withValues(alpha: .4) : Colors.transparent),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-/// A numbered section title, like "01  TYPE".
+/// The steps already show the wizard's position; section headings just
+/// describe what the controls below them are for.
 class _Section extends StatelessWidget {
-  const _Section(this.number, this.title, {this.optional = false});
-  final int number;
+  const _Section(this.title, {this.optional = false});
   final String title;
   final bool optional;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.only(top: 28, bottom: 12),
+      padding: const EdgeInsets.only(top: EmberSpace.xl, bottom: EmberSpace.md),
       child: Row(
         children: [
-          Container(
-            width: 28,
-            height: 28,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: EmberColors.track, width: 1.5),
-            ),
-            child: Text('0$number', style: textTheme.labelSmall?.copyWith(color: EmberColors.textMuted)),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              title.toUpperCase(),
-              style: textTheme.labelMedium?.copyWith(color: EmberColors.textMuted, letterSpacing: strings == AppLanguage.en ? 1.3 : 0),
-            ),
-          ),
-          if (optional) Text(strings.optional, style: textTheme.labelSmall?.copyWith(color: EmberColors.textMuted)),
+          Expanded(child: Text(title, style: text.titleMedium)),
+          if (optional) ...[
+            const SizedBox(width: EmberSpace.sm),
+            Text(strings.optional, style: text.labelSmall?.copyWith(color: EmberColors.textMuted)),
+          ],
         ],
       ),
     );
@@ -1296,21 +1528,26 @@ class _ChoiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Opacity(
-      opacity: enabled ? 1 : .5,
+    final accent = emberReadableForeground(color, [EmberColors.surface], minimum: 3);
+    final fill = selected
+        ? Color.alphaBlend(accent.withValues(alpha: .08), EmberColors.surface)
+        : EmberColors.surface;
+    final readable = emberReadableForeground(accent, [fill], minimum: 3);
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: enabled,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: AnimatedContainer(
           duration: EmberMotion.duration(context, EmberMotion.quick),
           curve: EmberMotion.curve,
           decoration: BoxDecoration(
-            color: EmberColors.surface,
+            color: fill,
             borderRadius: EmberRadius.cardBorder,
             border: Border.all(
-              color: selected
-                  ? emberReadableForeground(color, [EmberColors.surface], minimum: 3)
-                  : EmberColors.roles.divider,
-              width: 2,
+              color: selected ? readable : EmberColors.roles.divider,
+              width: 1.5,
             ),
           ),
           child: Material(
@@ -1318,12 +1555,15 @@ class _ChoiceCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(EmberRadius.card - 2),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: enabled ? onTap : null,
+              onTap: enabled ? () {
+                if (!selected) EmberHaptics.selection(context);
+                onTap();
+              } : null,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 child: Row(
                   children: [
-                    Icon(icon, color: selected ? color : EmberColors.textMuted),
+                    Icon(icon, color: selected ? readable : EmberColors.textMuted),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -1338,7 +1578,7 @@ class _ChoiceCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Icon(
                       selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                      color: selected ? color : EmberColors.textMuted,
+                      color: selected ? readable : EmberColors.textMuted,
                       size: 22,
                     ),
                   ],
@@ -1352,84 +1592,232 @@ class _ChoiceCard extends StatelessWidget {
   }
 }
 
-/// How the habit will look, in its own colour. It follows the form as you type.
+/// The draft uses the same quiet surfaces and habit accent as Home. It
+/// shows configuration only — no invented streak or completed progress.
 class _HabitPreview extends StatelessWidget {
-  const _HabitPreview({super.key, required this.name, required this.iconKey, required this.color, required this.chips});
+  const _HabitPreview({super.key, required this.name, required this.iconKey, required this.color, required this.details});
   final String name;
   final String iconKey;
   final Color color;
-  final List<(IconData, String)> chips;
+  final List<String> details;
 
   @override
   Widget build(BuildContext context) {
-    final dark = ThemeData.estimateBrightnessForColor(color) == Brightness.dark;
-    final on = dark ? Colors.white : const Color(0xFF1B1B1B);
-    final textTheme = Theme.of(context).textTheme;
+    final fill = Color.alphaBlend(color.withValues(alpha: .06), EmberColors.surface);
+    final accent = emberReadableForeground(color, [fill], minimum: 3);
+    final foreground = emberReadableForeground(EmberColors.text, [fill]);
+    final muted = emberReadableForeground(EmberColors.textMuted, [fill]);
+    final iconFill = Color.alphaBlend(accent.withValues(alpha: .12), fill);
+    final text = Theme.of(context).textTheme;
     return AnimatedContainer(
       duration: EmberMotion.duration(context, EmberMotion.standard),
       curve: EmberMotion.curve,
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(EmberSpace.md),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [color, Color.lerp(color, Colors.black, .22)!],
-        ),
-        borderRadius: BorderRadius.circular(22),
+        color: fill,
+        borderRadius: EmberRadius.cardBorder,
+        border: Border.all(color: EmberColors.roles.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(strings.habitPreview, style: text.labelSmall?.copyWith(color: muted)),
+          const SizedBox(height: EmberSpace.sm),
           Row(
             children: [
               Container(
                 width: 48,
                 height: 48,
-                decoration: BoxDecoration(color: on.withValues(alpha: .16), borderRadius: BorderRadius.circular(14)),
-                child: Icon(habitIconFor(iconKey), color: on, size: 26),
+                decoration: BoxDecoration(
+                  color: iconFill,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: accent, width: 2),
+                ),
+                child: Icon(habitIconFor(iconKey), color: emberReadableForeground(accent, [iconFill], minimum: 3), size: 25),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: EmberSpace.md),
               Expanded(
-                child: Text(
-                  name.isEmpty ? strings.yourHabit : name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleLarge?.copyWith(color: on, fontWeight: FontWeight.w700),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name.isEmpty ? strings.yourHabit : name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleMedium?.copyWith(color: foreground, fontWeight: FontWeight.w700),
+                    ),
+                    if (details.isNotEmpty) ...[
+                      const SizedBox(height: EmberSpace.xs),
+                      Text(
+                        details.join(' · '),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodySmall?.copyWith(color: muted),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
           ),
-          if (chips.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+        ],
+      ),
+    );
+  }
+}
+
+class _TemplateCard extends StatelessWidget {
+  const _TemplateCard({super.key, required this.template, required this.onTap});
+  final HabitTemplate template;
+  final VoidCallback onTap;
+
+  String get _detail {
+    final t = template;
+    if (t.taskType == HabitTaskType.timed) return strings.minutesValue(t.target);
+    if (t.taskType == HabitTaskType.negative) return strings.avoidIt;
+    if (t.health != HealthMetric.none) return '${t.target} ${t.health.goalUnit}';
+    return t.unit.isNotEmpty ? '${t.target} ${t.unit}' : t.target == 1 ? strings.once : strings.timesValue(t.target);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final accent = emberReadableForeground(template.color, [EmberColors.surface], minimum: 3);
+    final detail = template.health == HealthMetric.none ? _detail : '$_detail · ${strings.healthSource(template.health.label)}';
+    return SizedBox(
+      width: 156,
+      child: EmberSurface(
+        padding: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(EmberSpace.sm),
+            child: Row(
               children: [
-                for (final (icon, text) in chips)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(color: on.withValues(alpha: .16), borderRadius: BorderRadius.circular(20)),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                Icon(habitIconFor(template.iconKey), color: accent, size: 22),
+                const SizedBox(width: EmberSpace.sm),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Flexible(child: Text(template.name, style: text.titleSmall, maxLines: 2, overflow: TextOverflow.ellipsis)),
+                      const SizedBox(height: EmberSpace.xs),
+                      Flexible(child: Text(detail, style: text.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ColorSwatch extends StatelessWidget {
+  const _ColorSwatch({super.key, required this.color, required this.selected, required this.onTap});
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final hex = (color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase();
+    final label = strings.setupColor('#$hex');
+    return Semantics(
+      label: label,
+      selected: selected,
+      button: true,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(
+              child: AnimatedContainer(
+                duration: EmberMotion.duration(context, EmberMotion.quick),
+                curve: EmberMotion.curve,
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: selected
+                        ? emberReadableForeground(EmberColors.text, [color], minimum: 3)
+                        : EmberColors.roles.divider,
+                    width: selected ? 2 : 1,
+                  ),
+                ),
+                child: selected
+                    ? Icon(Icons.check_rounded, color: emberReadableForeground(Colors.white, [color]), size: 22)
+                    : null,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A review section is an explicit shortcut back to the corresponding draft
+/// step; it never commits edits or opens any permission dialog.
+class _ReviewRow extends StatelessWidget {
+  const _ReviewRow({super.key, required this.title, required this.icon, required this.details, required this.onTap});
+  final String title;
+  final IconData icon;
+  final List<String> details;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: EmberSpace.sm),
+      child: EmberSurface(
+        padding: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: Semantics(
+          button: true,
+          label: '${strings.editSetupSection(title)}: ${details.join(', ')}',
+          onTap: onTap,
+          excludeSemantics: true,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(EmberSpace.md),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(icon, color: EmberColors.accentText, size: 22),
+                  const SizedBox(width: EmberSpace.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(icon, size: 15, color: on),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            text,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.labelMedium?.copyWith(color: on),
-                          ),
-                        ),
+                        Text(title, style: text.titleSmall),
+                        const SizedBox(height: EmberSpace.xs),
+                        Text(details.join('\n'), style: text.bodySmall),
                       ],
                     ),
                   ),
-              ],
+                  const SizedBox(width: EmberSpace.sm),
+                  Icon(Icons.edit_outlined, size: 18, color: EmberColors.textMuted),
+                ],
+              ),
             ),
-          ],
-        ],
+          ),
+        ),
       ),
     );
   }
@@ -1440,14 +1828,8 @@ class _Label extends StatelessWidget {
   final String value;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 24, bottom: 10),
-        child: Text(
-          value.toUpperCase(),
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: EmberColors.textMuted,
-                letterSpacing: strings == AppLanguage.en ? 1.3 : 0,
-              ),
-        ),
+        padding: const EdgeInsets.only(top: EmberSpace.xl, bottom: EmberSpace.sm),
+        child: Text(value, style: Theme.of(context).textTheme.titleSmall),
       );
 }
 
