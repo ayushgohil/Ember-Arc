@@ -2,6 +2,11 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:ember/app.dart';
 import 'package:ember/core/day.dart';
+import 'package:ember/core/protected_days.dart';
+import 'package:ember/core/history.dart';
+import 'package:ember/ui/stats/habit_day_summary.dart';
+import 'package:ember/ui/timer/timer_screen.dart';
+import 'package:ember/ui/add_habit/add_habit_screen.dart';
 import 'package:ember/core/streak.dart';
 import 'package:ember/data/database.dart';
 import 'package:ember/data/providers.dart';
@@ -70,6 +75,96 @@ Future<void> openStats(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('detail check-in shows saved progress and resets with the configured step',
+      timeout: const Timeout(Duration(seconds: 45)), (tester) async {
+    final db = await startApp(tester, quantity: true);
+    final habit = (await tester.runAsync(() => db.select(db.habits).getSingle()))!;
+    await openStats(tester);
+    final progress = find.byKey(const Key('habit-day-progress'));
+    final status = find.byKey(const Key('habit-day-status'));
+    final log = find.byKey(const Key('habit-detail-log'));
+    expect(tester.widget<Text>(progress).data, '0 / 500 ml');
+    for (final amount in [250, 500, 0]) {
+      await tester.tap(log);
+      await settle(tester);
+      expect(tester.widget<Text>(progress).data, '$amount / 500 ml');
+      expect(await tester.runAsync(() => db.loggedAmount(habit.id, currentDayKey())), amount);
+      expect(tester.widget<Text>(status).data, amount == 500 ? 'Completed' : amount == 250 ? 'Partial' : 'To do');
+    }
+    await tester.tap(find.byKey(const Key('habit-detail-edit')));
+    await settle(tester);
+    expect(find.byType(AddHabitScreen), findsOneWidget);
+    await tester.pageBack();
+    await settle(tester);
+    expect(progress, findsOneWidget);
+    await shutDown(tester, db);
+  });
+
+  testWidgets('details respect the Home date and its historical goal',
+      timeout: const Timeout(Duration(seconds: 45)), (tester) async {
+    final today = currentDay();
+    final yesterday = addDays(today, -1);
+    final db = await startApp(tester, quantity: true, createdAt: yesterday, seed: (db, id) async {
+      await db.setCompletion(habitId: id, day: dayKey(yesterday), amount: 250);
+      await db.update(db.habits).write(const HabitsCompanion(dailyTarget: Value(750)));
+      await db.recordGoalFrom(id, dayKey(today));
+    });
+    final container = ProviderScope.containerOf(tester.element(find.byType(EmberApp)));
+    container.read(todayProvider.notifier).state = yesterday;
+    await settle(tester);
+    await openStats(tester);
+    final progress = find.byKey(const Key('habit-day-progress'));
+    expect(tester.widget<Text>(progress).data, '250 / 500 ml');
+    await tester.tap(find.byKey(const Key('habit-detail-today')));
+    await settle(tester);
+    expect(tester.widget<Text>(progress).data, '0 / 750 ml');
+    final habit = (await tester.runAsync(() => db.select(db.habits).getSingle()))!;
+    expect(await tester.runAsync(() => db.loggedAmount(habit.id, dayKey(yesterday))), 250);
+    await shutDown(tester, db);
+  });
+
+  testWidgets('timed detail opens the timer and works on a narrow display',
+      timeout: const Timeout(Duration(seconds: 45)), (tester) async {
+    final db = await startApp(tester, timed: true);
+    await openStats(tester);
+    tester.view.physicalSize = const Size(320, 780);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final timer = find.byKey(const Key('habit-detail-timer'));
+    await tester.ensureVisible(timer);
+    await tester.tap(timer);
+    await settle(tester);
+    expect(find.byType(TimerScreen), findsOneWidget);
+    await shutDown(tester, db);
+  });
+
+  test('daily detail distinguishes limits, protection and read-only health data', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final day = currentDay();
+    await db.insertHabit(HabitsCompanion.insert(
+      name: 'Screen time', iconKey: 'phone', colorValue: 0xFFFF6B2C,
+      createdAt: Value(day),
+      taskType: Value(HabitTaskType.timed.index),
+      targetDurationSeconds: const Value(3600),
+      limitMode: const Value(true),
+    ));
+    final habit = await db.select(db.habits).getSingle();
+    HabitDaySummary summary(int amount, {bool protected = false, Habit? override}) {
+      final h = override ?? habit;
+      final history = buildHistory(h, timelineFor(h, const []), {dayKey(day): amount}, day,
+          protectedDays: protected ? ProtectedDays(freezes: {dayKey(day)}) : const ProtectedDays());
+      return HabitDaySummary(history, day, through: day);
+    }
+    expect(summary(1800).fraction, .5);
+    expect(summary(1800).state, DayState.done);
+    expect(summary(3601).fraction, 1);
+    expect(summary(3601).state, DayState.missed);
+    expect(summary(0, protected: true).state, DayState.protected);
+    expect(summary(0, protected: true).canLog, isFalse);
+    expect(summary(0, override: habit.copyWith(healthMetric: 1)).canLog, isFalse);
+  });
+
   testWidgets('calendar taps use the configured quantity step and reset after completion',
       timeout: const Timeout(Duration(seconds: 45)), (tester) async {
     final db = await startApp(tester, quantity: true);

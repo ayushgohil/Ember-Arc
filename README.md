@@ -105,6 +105,7 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 - A session that crosses midnight is credited to each day it ran on
 
 **Streaks and stats**
+- Open a habit’s details to see its saved daily progress, historical goal, streaks and calendar together. Check in, log time, open its timer or edit the habit without returning to Home.
 - Open **Progress** for the current day, or Insights beside the Home date or from a habit’s stats to explore 12 weeks of activity. Tap a day for amounts and targets, or compare the latest seven days with the previous seven.
 - Switch between all habits, a category and a single habit. Insights run on your phone.
 - Open **Insights → Analytics** for 7, 30, 90, 365-day or custom ranges (up to 3,660 days), consistency scores, trends against the previous range, strongest weekdays, monthly summaries, and local suggestions. Scores use whole, closed schedule periods, including flexible quotas; today and incomplete boundary periods are excluded.

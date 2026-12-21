@@ -12,7 +12,11 @@ import '../../core/streak.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
 import '../../theme/ember_theme.dart';
+import '../add_habit/add_habit_screen.dart';
+import '../common/ember_motion.dart';
 import '../common/ember_surface.dart';
+import '../timer/timer_screen.dart';
+import 'habit_day_summary.dart';
 import '../../theme/ember_design.dart';
 import '../common/text_dialogs.dart';
 import '../common/ember_navigation.dart';
@@ -24,10 +28,11 @@ import 'insight_progress.dart';
 enum _Range { week, month, year }
 
 class HabitStatsScreen extends ConsumerStatefulWidget {
-  const HabitStatsScreen({super.key, required this.habitId, this.heroTag, this.initialHabit});
+  const HabitStatsScreen({super.key, required this.habitId, this.heroTag, this.initialHabit, this.initialDay});
   final int habitId;
   final HabitHeroTag? heroTag;
   final Habit? initialHabit;
+  final DateTime? initialDay;
 
   @override
   ConsumerState<HabitStatsScreen> createState() => _HabitStatsScreenState();
@@ -35,6 +40,8 @@ class HabitStatsScreen extends ConsumerStatefulWidget {
 
 class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
   DateTime? _month;
+  late DateTime? _selectedDay = widget.initialDay;
+  bool _saving = false;
   _Range _range = _Range.week;
 
   Widget _title(Habit habit) => HabitNavigationTitle(
@@ -59,9 +66,24 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
     final now = currentDay();
     final today = hasEndedBefore(habit.endDate, now) ? startOfDay(habit.endDate!) : now;
 
+    final requested = _selectedDay ?? today;
+    final selected = requested.isAfter(today) ||
+        !hasStartedBy(habit.createdAt, requested) ? today : startOfDay(requested);
+    final summary = HabitDaySummary(history, selected, through: today);
+    final timer = ref.watch(timersProvider).valueOrNull?.where((t) => t.habitId == habit.id).firstOrNull;
+    final timerActive = timer?.day == dayKey(selected);
+
     return Scaffold(
       appBar: AppBar(
         actions: [
+          IconButton(
+            key: const Key('habit-detail-edit'),
+            tooltip: strings.editHabit,
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => AddHabitScreen(habit: habit),
+            )),
+          ),
           IconButton(
             tooltip: strings.habitInsights,
             icon: const Icon(Icons.insights_rounded),
@@ -72,35 +94,161 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
         ],
         title: _title(habit),
       ),
-      body: ListView(
+      body: SingleChildScrollView(
         padding: EmberSpace.pagePadding,
-        children: [
-          _StatsGrid(history: history, color: color),
-          const SizedBox(height: EmberSpace.xl),
-          HabitCalendar(
-            history: history,
-            month: _month ?? DateTime(today.year, today.month),
-            today: today,
-            color: color,
-            onMonthChanged: (m) => setState(() => _month = m),
-            onDayTap: (day) => _onDayTap(history, day),
-          ),
-          const SizedBox(height: EmberSpace.xl),
-          _ChartCard(
-            history: history,
-            range: _range,
-            today: today,
-            color: color,
-            onRange: (r) => setState(() => _range = r),
-          ),
-        ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            HabitDayProgressCard(
+              summary: summary,
+              actions: _detailActions(summary, timerActive: timerActive,
+                  canOpenTimer: summary.active && summary.timed && habit.healthMetric == 0 &&
+                      (selected == now || timerActive) &&
+                      (summary.canLog || timerActive),
+                  canReturnToToday: selected != now && today == now),
+            ),
+            const SizedBox(height: EmberSpace.lg),
+            _StatsGrid(history: history, color: color),
+            const SizedBox(height: EmberSpace.xl),
+            HabitCalendar(
+              history: history,
+              month: _month ?? DateTime(selected.year, selected.month),
+              today: today,
+              color: color,
+              onMonthChanged: (m) => setState(() => _month = m),
+              onDayTap: (day) => _onDayTap(history, day),
+            ),
+            const SizedBox(height: EmberSpace.xl),
+            _ChartCard(
+              history: history,
+              range: _range,
+              today: today,
+              color: color,
+              onRange: (r) => setState(() => _range = r),
+            ),
+          ],
+        ),
       ),
     );
   }
 
+  Widget? _detailActions(HabitDaySummary summary, {
+    required bool timerActive,
+    required bool canOpenTimer,
+    required bool canReturnToToday,
+  }) {
+    final habit = summary.history.habit;
+    final done = summary.amount >= summary.target;
+    final binary = summary.target == 1 && habit.stepSize == 1 && habit.unitLabel.trim().isEmpty;
+    final label = summary.timed
+        ? strings.habitDetailLogTime
+        : done
+            ? (binary ? strings.undoCompletion : strings.quickCheckReset)
+            : binary
+                ? strings.markComplete
+                : '+${summary.amountLabel(habit.stepSize)}';
+    final children = <Widget>[
+      if (summary.canLog && !timerActive)
+        FilledButton.icon(
+          key: const Key('habit-detail-log'),
+          onPressed: _saving ? null : () => _quickLog(summary),
+          icon: Icon(summary.timed ? Icons.edit_calendar_outlined :
+              done ? Icons.undo_rounded : Icons.add_rounded),
+          label: Text(label),
+        ),
+      if (canOpenTimer)
+        OutlinedButton.icon(
+          key: const Key('habit-detail-timer'),
+          onPressed: _saving ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(
+            // The shared icon belongs to the original Home/library route.
+            builder: (_) => TimerScreen(habitId: habit.id, initialHabit: habit),
+          )),
+          icon: const Icon(Icons.timer_outlined),
+          label: Text(strings.timer),
+        ),
+      if (canReturnToToday)
+        TextButton.icon(
+          key: const Key('habit-detail-today'),
+          onPressed: _saving ? null : () => setState(() {
+            _selectedDay = null;
+            _month = null;
+          }),
+          icon: const Icon(Icons.today_rounded),
+          label: Text(strings.backToToday),
+        ),
+    ];
+    final hint = habit.healthMetric != 0
+        ? strings.quickCheckHealthReadOnly
+        : habit.archivedAt != null
+            ? strings.archived
+            : habit.pausedAt != null
+                ? strings.paused
+                : timerActive
+                    ? strings.quickCheckTimerActive
+                    : null;
+    if (children.isEmpty && hint == null) return null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (children.isNotEmpty)
+          Wrap(spacing: EmberSpace.sm, runSpacing: EmberSpace.xs, children: children),
+        if (hint != null)
+          Text(hint, style: Theme.of(context).textTheme.bodySmall),
+      ],
+    );
+  }
+
+  /// The displayed summary is a snapshot. Resolve the latest view again after
+  /// any dialog so a widget, timer or Health Connect update isn't overwritten.
+  Future<void> _quickLog(HabitDaySummary summary) async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      final db = ref.read(databaseProvider);
+      int? minutes;
+      if (summary.timed) {
+        minutes = await showLogTimeDialog(context, habitName: summary.history.habit.name,
+            canClear: summary.amount > 0);
+        if (minutes == null || !mounted) return;
+      }
+      final day = summary.day;
+      final fresh = (await loadViewsOn(db, day))
+          .where((v) => v.habit.id == widget.habitId).firstOrNull;
+      if (!mounted) return;
+      final hasTimer = summary.timed && (await db.getTimer(widget.habitId))?.day == dayKey(day);
+      if (!mounted) return;
+      if (fresh == null || hasTimer || day.isAfter(currentDay()) ||
+          !fresh.isDueOn(day) || fresh.habit.healthMetric != 0 ||
+          fresh.countToday != summary.amount || fresh.target != summary.target ||
+          fresh.habit.taskType != summary.history.habit.taskType ||
+          fresh.habit.stepSize != summary.history.habit.stepSize ||
+          fresh.habit.limitMode != summary.limit) {
+        _showMessage(strings.quickCheckUnavailable);
+        return;
+      }
+      final amount = minutes == null
+          ? fresh.amountAfterTap
+          : minutes == clearLoggedTime ? 0 : fresh.countToday + minutes * 60;
+      if (amount < 0 || amount > 0x7fffffff) {
+        _showMessage(strings.quickCheckInvalidAmount);
+        return;
+      }
+      await ref.read(habitActionsProvider).setAmount(fresh, day, amount);
+      if (mounted) EmberHaptics.selection(context);
+    } catch (_) {
+      if (mounted) _showMessage(strings.saveFailed);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   Future<void> _onDayTap(HabitHistory history, DateTime day) async {
     final today = currentDay();
-    if (day.isAfter(today) ||
+    if (_saving || history.habit.healthMetric != 0 || day.isAfter(today) ||
         day.isBefore(startOfDay(history.habit.createdAt)) ||
         hasEndedBefore(history.habit.endDate, day)) {
       return;
@@ -109,12 +257,18 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
     final current = history.amounts[dayKey(day)] ?? 0;
     final timed = history.habit.taskType == HabitTaskType.timed.index;
     if (timed) {
+      final timer = await ref.read(databaseProvider).getTimer(history.habit.id);
+      if (!mounted) return;
+      if (timer?.day == dayKey(day)) {
+        _showMessage(strings.quickCheckTimerActive);
+        return;
+      }
       final minutes = await showLogTimeDialog(
         context,
         habitName: history.habit.name,
         canClear: current > 0,
       );
-      if (minutes == null) return;
+      if (minutes == null || !mounted) return;
       await actions.setDayAmount(
         history.habit.id,
         day,
