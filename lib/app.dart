@@ -49,6 +49,9 @@ class _EmberAppState extends ConsumerState<EmberApp>
     _syncHealth();
     HomeScreenWidget.instance.registerTaps();
     ref.listenManual<EmberPalette>(activePaletteProvider, (_, __) => _repaintEverything());
+    ref.listenManual<InteractionPreferences>(interactionPreferencesProvider, (previous, next) {
+      if (previous?.highContrast != next.highContrast) _repaintEverything();
+    });
     ref.listenManual<AsyncValue<List<HabitView>>>(
       liveTodayViewsProvider,
       (_, next) => _onTodayChanged(next),
@@ -77,6 +80,14 @@ class _EmberAppState extends ConsumerState<EmberApp>
   @override
   void didChangePlatformBrightness() {
     ref.read(systemBrightnessProvider.notifier).state = WidgetsBinding.instance.platformDispatcher.platformBrightness;
+  }
+
+  @override
+  void didChangeAccessibilityFeatures() {
+    // The Android contrast preference can change while a route stays open.
+    if (!mounted) return;
+    setState(() {});
+    _repaintEverything();
   }
 
   /// Colours are read as widgets build, so after the look changes every widget
@@ -208,7 +219,9 @@ class _EmberAppState extends ConsumerState<EmberApp>
   Widget build(BuildContext context) {
     final palette = ref.watch(activePaletteProvider);
     final interaction = ref.watch(interactionPreferencesProvider);
-    EmberColors.use(palette);
+    final highContrast = interaction.highContrast ||
+        WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.highContrast;
+    EmberColors.use(palette, highContrast: highContrast);
     final reduceNavigation = interaction.reduceMotion || EmberMotion.reduced(context);
     return MaterialApp(
       navigatorKey: _navigatorKey,
@@ -221,7 +234,7 @@ class _EmberAppState extends ConsumerState<EmberApp>
       theme: emberTheme(palette).copyWith(
         pageTransitionsTheme: emberPageTransitionsTheme(reduceMotion: reduceNavigation),
       ),
-      themeAnimationDuration: reduceNavigation ? Duration.zero : EmberMotion.standard,
+      themeAnimationDuration: reduceNavigation || highContrast ? Duration.zero : EmberMotion.standard,
       themeAnimationCurve: EmberMotion.curve,
       builder: (context, child) => EmberInteractionScope(
         preferences: interaction,

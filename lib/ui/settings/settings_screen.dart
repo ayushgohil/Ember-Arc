@@ -16,6 +16,7 @@ import '../home/dashboard_customize_sheet.dart';
 import '../home/dashboard_preferences.dart';
 import '../privacy/privacy_screen.dart';
 import 'settings_search.dart';
+import 'accessibility_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -57,6 +58,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         showAppearanceSheet(context, section: AppearanceSection.day);
       case SettingsTarget.dashboard:
         showDashboardCustomizeSheet(context);
+      case SettingsTarget.accessibility:
+        push(const AccessibilityScreen());
       case SettingsTarget.backup:
         push(const BackupScreen());
       case SettingsTarget.backupExport:
@@ -88,6 +91,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     SettingsTarget.motion => Icons.vibration_rounded,
     SettingsTarget.day => Icons.schedule_rounded,
     SettingsTarget.dashboard => Icons.dashboard_outlined,
+    SettingsTarget.accessibility => Icons.accessibility_new_rounded,
     SettingsTarget.backup || SettingsTarget.backupExport => Icons.save_alt_rounded,
     SettingsTarget.backupRestore => Icons.restore_rounded,
     SettingsTarget.csvExport || SettingsTarget.csvImport => Icons.table_chart_outlined,
@@ -240,6 +244,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               title: strings.lookAndDay, subtitle: '$themeSummary · $languageSummary\n${strings.navigationAppearanceHint}'),
                           _tile(id: 'settings-dashboard', target: SettingsTarget.dashboard,
                               title: strings.dashboardCustomize, subtitle: '$layoutName · $density'),
+                          _tile(id: 'settings-accessibility', target: SettingsTarget.accessibility,
+                              title: strings.accessibilityControls, subtitle: strings.accessibilityControlsHint),
                         ]),
                         _group(context, strings.settingsDataPrivacy, [
                           _tile(id: 'settings-backup', target: SettingsTarget.backup,

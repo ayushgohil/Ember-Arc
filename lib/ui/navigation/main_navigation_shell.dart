@@ -5,23 +5,26 @@ import '../../core/day.dart';
 import '../../data/providers.dart';
 import '../../l10n/strings.dart';
 import '../../theme/ember_theme.dart';
+import '../../theme/interaction_controller.dart';
+import '../../theme/ember_design.dart';
 import '../add_habit/add_habit_screen.dart';
 import '../common/ember_motion.dart';
 import '../home/home_screen.dart';
+import '../home/quick_check_in_sheet.dart';
 import '../library/habit_library_screen.dart';
 import '../settings/settings_screen.dart';
 import '../stats/insights_screen.dart';
 
 /// The four main destinations share one root route. Secondary screens and
 /// sheets still use the app's navigator, including its lock and transitions.
-class MainNavigationShell extends StatefulWidget {
+class MainNavigationShell extends ConsumerStatefulWidget {
   const MainNavigationShell({super.key});
 
   @override
-  State<MainNavigationShell> createState() => _MainNavigationShellState();
+  ConsumerState<MainNavigationShell> createState() => _MainNavigationShellState();
 }
 
-class _MainNavigationShellState extends State<MainNavigationShell>
+class _MainNavigationShellState extends ConsumerState<MainNavigationShell>
     with SingleTickerProviderStateMixin {
   int _selected = 0;
   final _visited = <int>{0};
@@ -92,7 +95,31 @@ class _MainNavigationShellState extends State<MainNavigationShell>
 
   @override
   Widget build(BuildContext context) {
-    final largeText = MediaQuery.textScalerOf(context).scale(12) > 18;
+    final scaledLabel = MediaQuery.textScalerOf(context).scale(12);
+    final navHeight = scaledLabel > 18 ? (72 + scaledLabel - 12).clamp(86.0, 108.0).toDouble() : 72.0;
+    final reach = ref.watch(interactionPreferencesProvider.select((p) => p.reachableActions));
+    final reachable = reach != ReachableActions.standard;
+    final views = _selected == 0 && reachable ? ref.watch(habitViewsProvider).valueOrNull : null;
+    final day = _selected == 0 && reachable ? ref.watch(todayProvider) : null;
+    final add = FloatingActionButton(
+      key: const Key('main-add-habit'),
+      tooltip: strings.addAHabit,
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const AddHabitScreen()),
+      ),
+      child: const Icon(Icons.add_rounded),
+    );
+    final quick = views == null || views.isEmpty || day == null
+        ? null
+        : FloatingActionButton(
+            key: const Key('home-quick-check'),
+            heroTag: null,
+            tooltip: strings.quickCheckIn,
+            backgroundColor: EmberColors.roles.primaryContainer,
+            foregroundColor: EmberColors.roles.onPrimaryContainer,
+            onPressed: () => showQuickCheckIn(context, day, views),
+            child: const Icon(Icons.playlist_add_check_rounded),
+          );
     return PopScope(
       // Back from a primary destination returns to Today; only a second
       // Back from Today is handed to Android. Pushed routes pop normally.
@@ -111,16 +138,18 @@ class _MainNavigationShellState extends State<MainNavigationShell>
             _page(3, const SettingsScreen()),
           ],
         ),
-        floatingActionButton: _selected < 2
-            ? FloatingActionButton(
-                key: const Key('main-add-habit'),
-                tooltip: strings.addAHabit,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const AddHabitScreen()),
-                ),
-                child: const Icon(Icons.add_rounded),
-              )
-            : null,
+        floatingActionButtonLocation: reach == ReachableActions.left
+            ? FloatingActionButtonLocation.startFloat : FloatingActionButtonLocation.endFloat,
+        floatingActionButton: _selected >= 2
+            ? null
+            : quick == null
+                ? add
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: reach == ReachableActions.left
+                        ? [quick, const SizedBox(width: EmberSpace.sm), add]
+                        : [add, const SizedBox(width: EmberSpace.sm), quick],
+                  ),
         bottomNavigationBar: DecoratedBox(
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(
@@ -130,7 +159,7 @@ class _MainNavigationShellState extends State<MainNavigationShell>
             key: const Key('main-navigation-bar'),
             selectedIndex: _selected,
             onDestinationSelected: _select,
-            height: largeText ? 86 : 72,
+            height: navHeight,
             animationDuration: EmberMotion.duration(context, EmberMotion.quick),
             backgroundColor: EmberColors.surface,
             surfaceTintColor: Colors.transparent,
