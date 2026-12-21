@@ -14,7 +14,8 @@ import '../common/ember_navigation.dart';
 import '../stats/habit_stats_screen.dart';
 
 class HabitLibraryScreen extends ConsumerWidget {
-  const HabitLibraryScreen({super.key});
+  const HabitLibraryScreen({super.key, this.mainTab = false});
+  final bool mainTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,11 +33,14 @@ class HabitLibraryScreen extends ConsumerWidget {
       length: 4,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(strings.habitLibrary),
+          automaticallyImplyLeading: !mainTab,
+          title: Text(mainTab ? strings.habits : strings.habitLibrary),
           bottom: TabBar(
+            isScrollable: MediaQuery.sizeOf(context).width < 360 ||
+                MediaQuery.textScalerOf(context).scale(14) > 18,
             labelPadding: const EdgeInsets.symmetric(horizontal: 4),
             tabs: [
-              Tab(text: strings.reorder),
+              Tab(text: mainTab ? strings.navigationActive : strings.reorder),
               Tab(text: strings.paused),
               Tab(text: strings.archived),
               Tab(text: strings.ended),
@@ -46,8 +50,17 @@ class HabitLibraryScreen extends ConsumerWidget {
         body: TabBarView(
           children: [
             active.when(
-              data: (items) => ReorderableListView.builder(
-                padding: const EdgeInsets.all(16),
+              data: (items) => items.isEmpty
+                  ? Padding(
+                      padding: EmberSpace.cardPadding,
+                      child: EmberEmptyState(
+                        icon: Icons.checklist_rounded,
+                        title: strings.navigationEmptyHabits,
+                      ),
+                    )
+                  : ReorderableListView.builder(
+                key: const PageStorageKey('active-habits'),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                 itemCount: items.length,
                 onReorderItem: (oldIndex, newIndex) async {
                   final reordered = [...items];
@@ -62,6 +75,9 @@ class HabitLibraryScreen extends ConsumerWidget {
                     leading: const Icon(Icons.drag_handle),
                     title: Text(habit.name),
                     subtitle: Text(habit.category.isEmpty ? strings.dragToChangeDashboardOrder : habit.category),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => AddHabitScreen(habit: habit),
+                    )),
                   );
                 },
               ),
@@ -151,7 +167,7 @@ class _HabitList extends StatelessWidget {
                 child: EmberEmptyState(icon: icon, title: empty),
               )
             : ListView.separated(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                 itemCount: items.length,
                 separatorBuilder: (_, __) => const Divider(height: 1),
                 itemBuilder: (context, index) {

@@ -15,7 +15,7 @@ import '../backup/backup_screen.dart';
 import '../common/ember_motion.dart';
 import '../common/ember_surface.dart';
 import '../common/loading_state.dart';
-import '../home/home_screen.dart';
+import '../navigation/main_navigation_shell.dart';
 import 'welcome_demo.dart';
 import 'welcome_state.dart';
 
@@ -26,11 +26,11 @@ class WelcomeGate extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(welcomePendingProvider)) return const HomeScreen();
+    if (!ref.watch(welcomePendingProvider)) return const MainNavigationShell();
     return ref.watch(welcomeNeededProvider).when(
       loading: () => const Scaffold(body: LoadingState()),
-      error: (_, __) => const HomeScreen(),
-      data: (needed) => needed ? const WelcomeScreen() : const HomeScreen(),
+      error: (_, __) => const MainNavigationShell(),
+      data: (needed) => needed ? const WelcomeScreen() : const MainNavigationShell(),
     );
   }
 }

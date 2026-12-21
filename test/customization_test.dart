@@ -60,6 +60,8 @@ void main() {
   testWidgets('choosing a look changes the colours and is remembered', (tester) async {
     final db = await start(tester);
     expect(EmberColors.palette.id, 'ember');
+    await tester.tap(find.byKey(const Key('main-nav-settings')));
+    await settle(tester);
     await tester.tap(find.byKey(const Key('appearance-button')));
     await settle(tester);
     await tester.tap(find.byKey(const Key('theme-ocean')));

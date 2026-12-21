@@ -314,6 +314,24 @@ ThemeData emberTheme([EmberPalette? palette]) {
       elevation: 0,
       scrolledUnderElevation: 0,
     ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: p.surface,
+      indicatorColor: roles.primaryContainer,
+      iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
+        color: states.contains(WidgetState.selected)
+            ? roles.onPrimaryContainer
+            : roles.secondaryText,
+      )),
+      labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+        color: states.contains(WidgetState.selected)
+            ? roles.primary
+            : roles.secondaryText,
+        fontSize: 12,
+        fontWeight: states.contains(WidgetState.selected)
+            ? FontWeight.w700
+            : FontWeight.w500,
+      )),
+    ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: p.accent,
       foregroundColor: roles.onBrand,

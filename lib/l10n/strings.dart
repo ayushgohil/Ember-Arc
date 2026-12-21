@@ -1366,6 +1366,14 @@ enum AppLanguage {
         '$total में से $completedDays पूरे · औसत $average%',
         '$total માંથી $completedDays પૂરાં · સરેરાશ $average%',
       );
+  String get navigationProgress => _pick('Progress', 'प्रगति', 'પ્રગતિ');
+  String get navigationSettings => _pick('Settings', 'सेटिंग्स', 'સેટિંગ્સ');
+  String get navigationActive => _pick('Active', 'सक्रिय', 'સક્રિય');
+  String get navigationEmptyHabits => _pick('No active habits yet', 'अभी कोई सक्रिय आदत नहीं है', 'હજુ કોઈ સક્રિય આદત નથી');
+  String get navigationAppearanceHint => _pick('Themes, language, motion and day start', 'थीम, भाषा, एनिमेशन और दिन की शुरुआत', 'થીમ, ભાષા, એનિમેશન અને દિવસની શરૂઆત');
+  String get navigationBackupHint => _pick('Local files and CSV history', 'स्थानीय फ़ाइलें और CSV इतिहास', 'સ્થાનિક ફાઇલો અને CSV ઇતિહાસ');
+  String get navigationPrivacyHint => _pick('App lock, Quick Settings and automation', 'ऐप लॉक, क्विक सेटिंग्स और ऑटोमेशन', 'ઍપ લૉક, ક્વિક સેટિંગ્સ અને ઑટોમેશન');
+  String get navigationAboutHint => _pick('Version, privacy policy and source code', 'संस्करण, निजता नीति और सोर्स कोड', 'વર્ઝન, ગોપનીયતા નીતિ અને સોર્સ કોડ');
   String get progressPerDay => _pick('Progress per day', 'रोज़ की प्रगति', 'રોજની પ્રગતિ');
   String yearSummary(String dayCount) => _pick(
         '$dayCount done in the last 12 months',

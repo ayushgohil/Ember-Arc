@@ -13,16 +13,18 @@ import '../../theme/ember_theme.dart';
 import '../common/ember_surface.dart';
 import '../../theme/ember_design.dart';
 import '../common/ember_motion.dart';
+import '../milestones/milestones_screen.dart';
 import 'activity_heatmap.dart';
 import 'analytics_view.dart';
 import 'insight_progress.dart';
 
 class InsightsScreen extends ConsumerStatefulWidget {
-  const InsightsScreen({super.key, required this.through, this.habitId, this.category});
+  const InsightsScreen({super.key, required this.through, this.habitId, this.category, this.mainTab = false});
 
   final DateTime through;
   final int? habitId;
   final String? category;
+  final bool mainTab;
 
   @override
   ConsumerState<InsightsScreen> createState() => _InsightsScreenState();
@@ -97,8 +99,18 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             Tab(text: strings.weeklyOverview),
             Tab(key: const Key('analytics-tab'), text: strings.advancedAnalytics),
           ]),
-          title: Text(strings.insights),
+          automaticallyImplyLeading: !widget.mainTab,
+          title: Text(widget.mainTab ? strings.navigationProgress : strings.insights),
           actions: [
+            if (widget.mainTab)
+              IconButton(
+                key: const Key('progress-milestones'),
+                tooltip: strings.milestones,
+                icon: Icon(Icons.emoji_events_outlined, color: EmberColors.glow),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const MilestonesScreen(),
+                )),
+              ),
             IconButton(
               tooltip: strings.howInsightsWork,
               icon: const Icon(Icons.info_outline_rounded),
@@ -168,7 +180,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             else
               Expanded(
                 child: ListView(
-                  key: ValueKey((_habitId, _category)),
+                  key: PageStorageKey((_habitId, _category)),
                   padding: const EdgeInsets.fromLTRB(EmberSpace.lg, 0, EmberSpace.lg, EmberSpace.xxl),
                   children: [
                     _Panel(child: _WeekComparison(report, single)),

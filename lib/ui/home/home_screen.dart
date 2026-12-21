@@ -14,15 +14,12 @@ import '../common/ember_empty_state.dart';
 import '../common/ember_surface.dart';
 import '../../theme/ember_design.dart';
 import '../add_habit/add_habit_screen.dart';
-import '../appearance/appearance_sheet.dart';
 import '../notes/notes_screen.dart';
 import 'up_next_fold.dart';
 import '../common/text_dialogs.dart';
 import '../common/ember_motion.dart';
 import '../common/ember_navigation.dart';
 import '../common/loading_state.dart';
-import '../backup/backup_screen.dart';
-import '../library/habit_library_screen.dart';
 import '../milestones/milestones_screen.dart';
 import '../stats/insights_screen.dart';
 import '../timer/running_timers_banner.dart';
@@ -47,10 +44,6 @@ class HomeScreen extends ConsumerWidget {
 
   void _openAddHabit(BuildContext context) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AddHabitScreen()));
-  }
-
-  void _openLibrary(BuildContext context) {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HabitLibraryScreen()));
   }
 
   Future<void> _pickDay(BuildContext context, WidgetRef ref, DateTime selected) async {
@@ -175,9 +168,9 @@ class HomeScreen extends ConsumerWidget {
     final grouped = ref.watch(groupRingsProvider) ?? true;
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton(tooltip: strings.addAHabit, onPressed: () => _openAddHabit(context), child: const Icon(Icons.add_rounded)),
       body: SafeArea(
         child: CustomScrollView(
+          key: const PageStorageKey('today-dashboard'),
           slivers: [
             SliverToBoxAdapter(
               child: _Header(
@@ -186,12 +179,10 @@ class HomeScreen extends ConsumerWidget {
                 onPickDay: () => _pickDay(context, ref, selectedDay),
                 onToday: () => ref.read(todayProvider.notifier).state = currentDay(),
                 onNote: () => _editDayNote(context, ref, selectedDay),
-                onLibrary: () => _openLibrary(context),
                 onInsights: () => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => InsightsScreen(through: selectedDay, category: filter.category),
                 )),
                 onNotes: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen())),
-                onBackup: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BackupScreen())),
               ),
             ),
             if (activeVacation != null && selectedDay == currentDay())
@@ -392,16 +383,14 @@ class _CategoryHeader extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.day, required this.views, required this.onPickDay, required this.onToday, required this.onNote, required this.onLibrary, required this.onNotes, required this.onInsights, required this.onBackup});
+  const _Header({required this.day, required this.views, required this.onPickDay, required this.onToday, required this.onNote, required this.onNotes, required this.onInsights});
   final DateTime day;
   final List<HabitView>? views;
   final VoidCallback onPickDay;
   final VoidCallback onToday;
   final VoidCallback onNote;
-  final VoidCallback onLibrary;
   final VoidCallback onNotes;
   final VoidCallback onInsights;
-  final VoidCallback onBackup;
 
   @override
   Widget build(BuildContext context) {
@@ -435,32 +424,9 @@ class _Header extends StatelessWidget {
     final tools = Wrap(
       children: [
         IconButton(
-          tooltip: strings.milestones,
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => const MilestonesScreen(),
-          )),
-          icon: Icon(Icons.emoji_events_outlined, color: EmberColors.glow),
-        ),
-        IconButton(
           tooltip: strings.dailyNote,
           onPressed: onNote,
           icon: const Icon(Icons.note_alt_outlined),
-        ),
-        IconButton(
-          tooltip: strings.habitLibrary,
-          onPressed: onLibrary,
-          icon: const Icon(Icons.inventory_2_outlined),
-        ),
-        IconButton(
-          key: const Key('appearance-button'),
-          tooltip: strings.lookAndDay,
-          onPressed: () => showAppearanceSheet(context),
-          icon: const Icon(Icons.palette_outlined),
-        ),
-        IconButton(
-          tooltip: strings.backUpRestore,
-          onPressed: onBackup,
-          icon: const Icon(Icons.cloud_upload_outlined),
         ),
       ],
     );
@@ -522,11 +488,7 @@ class _Header extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (stacked) ...[
-                brand,
-                Align(alignment: Alignment.centerRight, child: tools),
-              ] else
-                Row(children: [Expanded(child: brand), tools]),
+              Row(children: [Expanded(child: brand), tools]),
               const SizedBox(height: 10),
               if (stacked || (!isToday && constraints.maxWidth < 430)) ...[
                 date,
