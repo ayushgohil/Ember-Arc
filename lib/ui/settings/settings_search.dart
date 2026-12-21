@@ -11,7 +11,7 @@ enum SettingsTarget {
 /// toggles a preference, opens a file picker, or performs a destructive action.
 class SettingsSearchItem {
   const SettingsSearchItem(
-    this.id, this.target, this.title, this.subtitle, this.keywords, {this.paletteId},
+    this.id, this.target, this.title, this.subtitle, this.keywords, {this.paletteId}
   );
   final String id;
   final SettingsTarget target;
