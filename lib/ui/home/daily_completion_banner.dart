@@ -81,89 +81,95 @@ class _DailyCompletionBannerState extends State<DailyCompletionBanner>
     final surface = EmberColors.surface;
     final theme = Theme.of(context).textTheme;
 
-    return AnimatedSize(
-      duration: EmberMotion.duration(context, EmberMotion.emphasis),
-      curve: EmberMotion.curve,
-      alignment: Alignment.topCenter,
-      child: widget.visible
-          ? Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
-              child: Semantics(
-                container: true,
-                liveRegion: _announce,
-                child: Container(
-                  key: const Key('daily-completion-banner'),
-                  padding: const EdgeInsets.fromLTRB(8, 8, 14, 8),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    gradient: LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color.alphaBlend(gold.withValues(alpha: dark ? .16 : .09), surface),
-                        surface,
-                      ],
-                    ),
-                    border: Border.all(
-                      color: Color.alphaBlend(gold.withValues(alpha: .48), EmberColors.track),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      ExcludeSemantics(
-                        child: SizedBox.square(
-                          dimension: 70,
-                          child: RepaintBoundary(
-                            child: CustomPaint(
-                              foregroundPainter: DailySparkPainter(
-                                animation: _effect,
-                                color: gold,
+    final content = widget.visible
+      ? Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+          child: Semantics(
+            container: true,
+            liveRegion: _announce,
+            child: Container(
+              key: const Key('daily-completion-banner'),
+              padding: const EdgeInsets.fromLTRB(8, 8, 14, 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color.alphaBlend(gold.withValues(alpha: dark ? .16 : .09), surface),
+                    surface,
+                  ],
+                ),
+                border: Border.all(
+                  color: Color.alphaBlend(gold.withValues(alpha: .48), EmberColors.track),
+                ),
+              ),
+              child: Row(
+                children: [
+                  ExcludeSemantics(
+                    child: SizedBox.square(
+                      dimension: 70,
+                      child: RepaintBoundary(
+                        child: CustomPaint(
+                          foregroundPainter: DailySparkPainter(
+                            animation: _effect,
+                            color: gold,
+                          ),
+                          child: Center(
+                            child: AnimatedBuilder(
+                              animation: _effect,
+                              child: Image.asset(
+                                'assets/branding/ember_arc_basic_dark.png',
+                                width: 46,
+                                height: 46,
+                                excludeFromSemantics: true,
                               ),
-                              child: Center(
-                                child: AnimatedBuilder(
-                                  animation: _effect,
-                                  child: Image.asset(
-                                    'assets/branding/ember_arc_basic_dark.png',
-                                    width: 46,
-                                    height: 46,
-                                    excludeFromSemantics: true,
-                                  ),
-                                  builder: (context, child) => Transform.scale(
-                                    scale: 1 + .10 * math.sin(math.pi * _effect.value),
-                                    child: child,
-                                  ),
-                                ),
+                              builder: (context, child) => Transform.scale(
+                                scale: 1 + .10 * math.sin(math.pi * _effect.value),
+                                child: child,
                               ),
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              strings.allSparksLit,
-                              style: theme.titleMedium?.copyWith(
-                                color: gold,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              strings.allDueComplete,
-                              style: theme.bodyMedium?.copyWith(color: EmberColors.text),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          strings.allSparksLit,
+                          style: theme.titleMedium?.copyWith(
+                            color: gold,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          strings.allDueComplete,
+                          style: theme.bodyMedium?.copyWith(color: EmberColors.text),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            )
-          : const SizedBox.shrink(),
+            ),
+          ),
+        )
+      : const SizedBox.shrink();
+
+    // A zero-duration RenderAnimatedSize can notify during layout when its
+    // child changes size. Bypass that render object entirely when motion is
+    // disabled or the route is hidden; the card settles immediately.
+    if (_reduced || !_tickerEnabled) return content;
+    return AnimatedSize(
+      duration: EmberMotion.emphasis,
+      curve: EmberMotion.curve,
+      alignment: Alignment.topCenter,
+      child: content,
     );
   }
 }
