@@ -220,8 +220,10 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                       ),
                       const SizedBox(height: EmberSpace.lg),
                       Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 290),
+                        child: AnimatedContainer(
+                          duration: EmberMotion.duration(context, EmberMotion.standard),
+                          curve: EmberMotion.curve,
+                          constraints: BoxConstraints(maxWidth: _focus ? 340 : 290),
                           child: FocusTimerDial(
                             elapsed: elapsed,
                             progress: progress,
@@ -284,8 +286,20 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                             style: text.bodySmall,
                           ),
                         ),
-                      // Focus mode removes secondary information, not the
-                      // clock, state, active goal or the save/discard controls.
+                      // The ring includes previously logged time. Keep that
+                      // context in focus mode so its progress is never ambiguous.
+                      if (logged > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(top: EmberSpace.sm),
+                          child: Text(
+                            strings.timeLoggedAlready(formatClock(logged)),
+                            key: const Key('timer-logged'),
+                            textAlign: TextAlign.center,
+                            style: text.bodySmall,
+                          ),
+                        ),
+                      // Focus mode expands the clock and removes the session
+                      // breakdown, not the goal or the save/discard controls.
                       AnimatedSize(
                         duration: EmberMotion.duration(context, EmberMotion.standard),
                         curve: EmberMotion.curve,
@@ -294,16 +308,6 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                             : Column(
                                 key: const Key('timer-secondary-details'),
                                 children: [
-                                  if (logged > 0)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: EmberSpace.sm),
-                                      child: Text(
-                                        strings.timeLoggedAlready(formatClock(logged)),
-                                        key: const Key('timer-logged'),
-                                        textAlign: TextAlign.center,
-                                        style: text.bodySmall,
-                                      ),
-                                    ),
                                   if (split) ...[
                                     const SizedBox(height: EmberSpace.lg),
                                     FocusSessions(plan: plan, total: total, color: color),

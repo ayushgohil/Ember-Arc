@@ -53,7 +53,7 @@ Future<(AppDatabase, int)> startApp(
   );
   if (loggedSeconds > 0) {
     await tester.runAsync(
-      () => db.setCompletion(habitId: id!, day: dayKey(DateTime.now()), amount: loggedSeconds),
+      () => db.setCompletion(habitId: id!, day: currentDayKey(), amount: loggedSeconds),
     );
   }
   if (pausedTimer || runningTimer) {
@@ -221,6 +221,7 @@ void main() {
     expect(find.text('3:00'), findsOneWidget);
     expect(find.text('Session 2 of 3'), findsOneWidget);
     expect(find.byKey(const Key('timer-secondary-details')), findsNothing);
+    expect(find.text('12:00 already logged'), findsOneWidget);
     expect(find.byKey(const Key('timer-save')), findsOneWidget);
     final timer = await tester.runAsync(() => db.getTimer(id));
     expect(timer!.bankedSeconds, 180);
