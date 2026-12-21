@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:ember/core/day.dart';
 import 'package:ember/data/database.dart';
+import 'package:ember/l10n/strings.dart';
 import 'package:ember/ui/review/review_screen.dart';
 import 'package:ember/ui/stats/habit_stats_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,6 +57,39 @@ void main() {
     final stats = tester.widget<HabitStatsScreen>(find.byType(HabitStatsScreen));
     expect(stats.habitId, id);
     expect(stats.initialDay, today);
+    expect(tester.takeException(), isNull);
+    await shutDown(tester, db);
+  });
+
+  testWidgets('a stale quick reflection keeps the draft and the newer pinned note',
+      timeout: const Timeout(Duration(seconds: 60)), (tester) async {
+    final today = currentDay();
+    final db = await startApp(tester, seed: (db) async {
+      await db.insertHabit(HabitsCompanion.insert(
+        name: 'Read', iconKey: 'book', colorValue: 0xFFFF7848,
+        createdAt: Value(addDays(today, -1)),
+      ));
+      await db.setDayNote(day: dayKey(today), note: 'Original note');
+      await db.setNotePinned(day: dayKey(today), pinned: true);
+    });
+    await _tap(tester, 'home-review');
+    await _tap(tester, 'review-edit-reflection');
+    await tester.enterText(find.byType(TextField), 'Unsaved reflection');
+    await tester.runAsync(() => db.setDayNote(day: dayKey(today), note: 'Newer note'));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await settle(tester);
+    expect(find.text(strings.quickNoteConflict), findsOneWidget);
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Unsaved reflection');
+    final saved = (await tester.runAsync(() => db.select(db.dayNotes).getSingle()))!;
+    expect(saved.note, 'Newer note');
+    expect(saved.pinned, isTrue);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await settle(tester);
+    await _tap(tester, 'review-edit-reflection');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Newer note');
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await settle(tester);
     expect(tester.takeException(), isNull);
     await shutDown(tester, db);
   });

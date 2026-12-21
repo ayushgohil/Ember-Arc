@@ -216,6 +216,14 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await settle(tester);
     expect(tester.takeException(), isNull);
+    await tester.pageBack();
+    await settle(tester);
+    expect(_key('progress-more'), findsOneWidget);
+    expect(_key('progress-recovery'), findsNothing);
+    await _tap(tester, 'progress-more');
+    await _tap(tester, 'progress-recovery-menu');
+    expect(find.byType(RecoveryScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await shutDown(tester, db);
   });
 }

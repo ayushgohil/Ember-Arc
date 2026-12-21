@@ -1462,6 +1462,11 @@ enum AppLanguage {
   String get journalDelete => _pick('Delete this entry?', 'यह प्रविष्टि मिटाएँ?', 'આ નોંધ કાઢી નાખવી છે?');
   String get journalDeleteHint => _pick('Only this journal entry will be removed. Habit logs are unchanged.', 'केवल यह डायरी प्रविष्टि मिटेगी। आदत रिकॉर्ड नहीं बदलेंगे।', 'માત્ર આ ડાયરી નોંધ કાઢી નખાશે. આદત નોંધો બદલાશે નહીં.');
   String get journalChanged => _pick('Entry changed elsewhere', 'प्रविष्टि कहीं और बदल गई', 'નોંધ બીજે બદલાઈ છે');
+  String get quickNoteConflict => _pick(
+    'This note changed elsewhere. Your draft is still here. Copy it or cancel and reopen the note before saving again.',
+    'यह नोट कहीं और बदल गया है। आपका मसौदा यहीं है। उसे कॉपी करें या रद्द करके नोट फिर खोलें।',
+    'આ નોંધ બીજે બદલાઈ છે. તમારો ડ્રાફ્ટ અહીં જ છે. તેને કૉપી કરો અથવા રદ કરીને નોંધ ફરી ખોલો.',
+  );
   String get journalChangedHint => _pick('The saved entry has changed. Reload it to avoid overwriting your writing, or keep your draft open.', 'सहेजी गई प्रविष्टि बदल गई है। उसे फिर लोड करें ताकि लेखन न मिटे, या अपना मसौदा खुला रखें।', 'સાચવેલી નોંધ બદલાઈ છે. લખાણ ન ભૂંસાય તે માટે ફરી લોડ કરો અથવા ડ્રાફ્ટ ખુલ્લો રાખો.');
   String get journalReload => _pick('Reload entry', 'प्रविष्टि फिर लोड करें', 'નોંધ ફરી લોડ કરો');
   String get journalOpen => _pick('Open in journal', 'डायरी में खोलें', 'ડાયરીમાં ખોલો');

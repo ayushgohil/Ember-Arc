@@ -247,7 +247,7 @@ class _HabitLibraryScreenState extends ConsumerState<HabitLibraryScreen> {
           ],
           bottom: TabBar(
             onTap: (_) => FocusScope.of(context).unfocus(),
-            isScrollable: _filtered || MediaQuery.sizeOf(context).width < 360 || scale > 1.28,
+            isScrollable: _filtered || strings != AppLanguage.en || MediaQuery.sizeOf(context).width < 360 || scale > 1.28,
             labelPadding: const EdgeInsets.symmetric(horizontal: 4),
             tabs: [
               for (final status in LibraryStatus.values)

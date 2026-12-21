@@ -150,13 +150,13 @@ class HomeScreen extends ConsumerWidget {
     final actions = ref.read(habitActionsProvider);
     final existing = await actions.loadNote(day);
     if (!context.mounted) return;
-    final note = await showNoteDialog(
+    await showNoteDialog(
       context,
       title: strings.datedNote(DateFormat('d MMM yyyy').format(day)),
       initialText: existing ?? '',
+      onSave: (draft) => actions.saveNoteIfUnchanged(day, existing ?? '', draft),
       hintText: strings.whatHappenedToday,
     );
-    if (note != null) await actions.saveNote(day, note);
   }
 
   bool _allDueDone(List<HabitView> views, DateTime day) {

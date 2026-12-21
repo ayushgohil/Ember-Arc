@@ -165,6 +165,41 @@ void main() {
     await shutDown(tester, database);
   });
 
+  testWidgets('management search survives switching views and can be cleared',
+      timeout: const Timeout(Duration(seconds: 60)), (tester) async {
+    late int read;
+    late int walk;
+    final database = await startApp(tester, seed: (db) async {
+      read = await _habit(db, 'Read books', addDays(currentDay(), -1));
+      walk = await _habit(db, 'Walk outdoors', addDays(currentDay(), -1));
+    });
+    tester.view.physicalSize = const Size(411, 1400);
+    await settle(tester);
+    Finder key(String value) => find.byKey(Key(value));
+    Future<void> tap(String value) async {
+      await tester.ensureVisible(key(value));
+      await tester.tap(key(value));
+      await settle(tester);
+    }
+    await tap('main-nav-habits');
+    await tap('library-reminders');
+    await tap('reminder-manage');
+    await tester.enterText(key('reminder-search'), '  books   READ  ');
+    await settle(tester);
+    expect(key('reminder-toggle-$read'), findsOneWidget);
+    expect(key('reminder-toggle-$walk'), findsNothing);
+    await tap('reminder-upcoming');
+    await tap('reminder-manage');
+    expect(tester.widget<TextField>(key('reminder-search')).controller!.text, '  books   READ  ');
+    expect(key('reminder-toggle-$walk'), findsNothing);
+    await tap('reminder-clear-search');
+    expect(tester.widget<TextField>(key('reminder-search')).controller!.text, isEmpty);
+    expect(key('reminder-toggle-$read'), findsOneWidget);
+    expect(key('reminder-toggle-$walk'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await shutDown(tester, database);
+  });
+
   testWidgets('permission is checked without prompting and requests only on explicit action',
       (tester) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());

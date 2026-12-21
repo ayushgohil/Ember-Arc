@@ -293,17 +293,27 @@ class ProgressCardArtwork extends StatelessWidget {
               if (data.status != null) Text(data.status!, maxLines: 2, overflow: TextOverflow.ellipsis,
                   style: _text(11, color: muted)),
               Expanded(
-                child: story
-                    ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        _art(130),
-                        const SizedBox(height: 16),
-                        _metric(40),
-                      ])
-                    : Row(children: [
-                        Expanded(child: _metric(37)),
-                        const SizedBox(width: 12),
-                        _art(84),
-                      ]),
+                // Long translated labels and optional dates/names can reduce
+                // the available height. Scale the hero as a unit, rather than
+                // clipping the metric or distorting its progress ring.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: SizedBox(
+                    width: story ? 308 : 316,
+                    child: story
+                        ? Column(mainAxisSize: MainAxisSize.min, children: [
+                            _art(130),
+                            const SizedBox(height: 16),
+                            _metric(40),
+                          ])
+                        : Row(children: [
+                            Expanded(child: _metric(37)),
+                            const SizedBox(width: 12),
+                            _art(84),
+                          ]),
+                  ),
+                ),
               ),
               Container(
                 width: double.infinity,

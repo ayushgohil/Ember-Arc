@@ -79,10 +79,10 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         context,
         title: strings.reviewReflection,
         initialText: existing ?? '',
+        onSave: (draft) => actions.saveNoteIfUnchanged(day, existing ?? '', draft),
         hintText: strings.reviewReflectionPrompt,
       );
       if (answer == null || !mounted) return;
-      await actions.saveNote(day, answer);
       if (mounted) EmberHaptics.selection(context);
     } catch (_) {
       if (mounted) {

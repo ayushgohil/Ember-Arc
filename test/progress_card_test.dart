@@ -141,6 +141,34 @@ void main() {
     });
   }
 
+  testWidgets('card artwork fits long localized text with optional name and dates',
+      (tester) async {
+    for (final language in AppLanguage.values) {
+      for (final format in ProgressCardFormat.values) {
+        for (final style in ProgressCardStyle.values) {
+          await tester.pumpWidget(MaterialApp(home: Scaffold(body: Center(
+            child: FittedBox(child: ProgressCardArtwork(
+              data: ProgressCardData(
+                kind: ProgressCardKind.weekly,
+                title: '${language.reviewWeekly} ${language.reviewClosedGoals}',
+                value: '100%',
+                label: language.reviewClosedGoals,
+                detail: '${language.reviewOpenWeek} ${language.reviewOpenWeek}',
+                status: language.reviewOpenWeek,
+                habitName: List.filled(5, language.reviewWeekly).join(' '),
+                start: monday, end: wednesday, rate: 1,
+              ),
+              format: format, style: style, includeName: true, includeDate: true,
+            )),
+          ))));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const Key('share-card-exported-name')), findsOneWidget);
+          expect(tester.takeException(), isNull, reason: '$language / $format / $style');
+        }
+      }
+    }
+  });
+
   testWidgets('composer requires explicit sharing, previews the chosen style and hides names by default',
       timeout: _timeout, (tester) async {
     tester.view.devicePixelRatio = 1;

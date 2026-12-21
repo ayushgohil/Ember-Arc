@@ -91,14 +91,29 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     );
   }
 
+  void _showHelp() => showDialog<void>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      scrollable: true,
+      title: Text(strings.howInsightsWork),
+      content: Text('${strings.insightsHelp}\n\n${strings.analysisHelp}'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialog), child: Text(strings.close)),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(insightsProvider(widget.through));
+    final compact = MediaQuery.sizeOf(context).width < 380 ||
+        MediaQuery.textScalerOf(context).scale(14) > 18;
+    final useMenu = compact && widget.mainTab;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          bottom: TabBar(tabs: [
+          bottom: TabBar(isScrollable: compact || strings != AppLanguage.en, tabs: [
             Tab(text: strings.weeklyOverview),
             Tab(key: const Key('analytics-tab'), text: strings.advancedAnalytics),
           ]),
@@ -113,7 +128,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                 builder: (_) => ReviewScreen(initialDay: widget.through, initialMode: ReviewMode.weekly),
               )),
             ),
-            if (widget.mainTab)
+            if (widget.mainTab && !useMenu)
               IconButton(
                 key: const Key('progress-recovery'),
                 tooltip: strings.recoveryTitle,
@@ -129,23 +144,35 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   builder: (_) => const MilestonesScreen(),
                 )),
               ),
-            IconButton(
-              tooltip: strings.howInsightsWork,
-              icon: const Icon(Icons.info_outline_rounded),
-              onPressed: () => showDialog<void>(
-                context: context,
-                builder: (dialog) => AlertDialog(
-                  scrollable: true,
-                  title: Text(strings.howInsightsWork),
-                  content: Text(
-                    '${strings.insightsHelp}\n\n${strings.analysisHelp}',
+            if (useMenu)
+              PopupMenuButton<bool>(
+                key: const Key('progress-more'),
+                tooltip: strings.more,
+                onSelected: (recovery) {
+                  if (recovery) {
+                    openRecoveryScreen(context);
+                  } else {
+                    _showHelp();
+                  }
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: true,
+                    key: const Key('progress-recovery-menu'),
+                    child: Text(strings.recoveryTitle),
                   ),
-                  actions: [
-                    TextButton(onPressed: () => Navigator.pop(dialog), child: Text(strings.close)),
-                  ],
-                ),
+                  PopupMenuItem(
+                    value: false,
+                    child: Text(strings.howInsightsWork),
+                  ),
+                ],
+              )
+            else
+              IconButton(
+                tooltip: strings.howInsightsWork,
+                icon: const Icon(Icons.info_outline_rounded),
+                onPressed: _showHelp,
               ),
-            ),
           ],
         ),
         body: SafeArea(

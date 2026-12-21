@@ -39,6 +39,7 @@ class _ReminderCenterScreenState extends ConsumerState<ReminderCenterScreen>
   bool _checking = true;
   bool _manage = false;
   bool _todayOnly = true;
+  final _search = TextEditingController();
   String _query = '';
   _Filter _filter = _Filter.all;
   final _saving = <int>{};
@@ -57,6 +58,7 @@ class _ReminderCenterScreenState extends ConsumerState<ReminderCenterScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _clock?.cancel();
+    _search.dispose();
     super.dispose();
   }
 
@@ -70,6 +72,7 @@ class _ReminderCenterScreenState extends ConsumerState<ReminderCenterScreen>
     bool? allowed;
     try {
       if (request) await ref.read(reminderPermissionRequestProvider)();
+      if (!mounted) return;
       allowed = await ref.read(reminderPermissionCheckProvider)();
     } catch (_) {
       allowed = null;
@@ -183,30 +186,31 @@ class _ReminderCenterScreenState extends ConsumerState<ReminderCenterScreen>
   String _slot(PlannedReminder reminder) => reminder.nudge ? strings.partialProgressNudge
       : reminder.extra ? strings.reminderExtraTime : strings.dailyReminder;
 
-  List<Widget> _forecast(ReminderCenterPlan plan) {
-    final entries = _todayOnly ? plan.today : plan.entries;
-    DateTime? last;
-    return [
-      Wrap(spacing: 8, runSpacing: 4, children: [
-        _choice(strings.todayOnly, 'reminder-today', _todayOnly, () => setState(() => _todayOnly = true)),
-        _choice(strings.reminderNextDays(reminderHorizonDays), 'reminder-horizon', !_todayOnly,
-            () => setState(() => _todayOnly = false)),
-      ]),
-      Text(strings.reminderForecastHint, style: Theme.of(context).textTheme.bodySmall),
-      const SizedBox(height: 12),
-      if (entries.isEmpty) EmberSurface(child: Text(strings.reminderNothingPlanned)),
-      for (final entry in entries) ...[
-        if (last != currentDay(entry.reminder.when)) ...[
+  List<Widget> _forecastControls() => [
+    Wrap(spacing: 8, runSpacing: 4, children: [
+      _choice(strings.todayOnly, 'reminder-today', _todayOnly, () => setState(() => _todayOnly = true)),
+      _choice(strings.reminderNextDays(reminderHorizonDays), 'reminder-horizon', !_todayOnly,
+          () => setState(() => _todayOnly = false)),
+    ]),
+    Text(strings.reminderForecastHint, style: Theme.of(context).textTheme.bodySmall),
+    const SizedBox(height: 12),
+  ];
+
+  Widget _forecastEntry(List<ReminderCenterEntry> entries, int index, DateTime now) {
+    final entry = entries[index];
+    final day = currentDay(entry.reminder.when);
+    final newDay = index == 0 || currentDay(entries[index - 1].reminder.when) != day;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (newDay)
           Padding(
             padding: const EdgeInsets.only(top: 12, bottom: 8),
             child: Text(
-              (last = currentDay(entry.reminder.when)) == currentDay(plan.now)
-                  ? strings.today
-                  : MaterialLocalizations.of(context).formatFullDate(currentDay(entry.reminder.when)),
+              day == currentDay(now) ? strings.today : MaterialLocalizations.of(context).formatFullDate(day),
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ),
-        ],
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: EmberSurface(
@@ -215,7 +219,7 @@ class _ReminderCenterScreenState extends ConsumerState<ReminderCenterScreen>
                   color: Theme.of(context).colorScheme.primary),
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(_when(entry.reminder.when, logicalDay: currentDay(entry.reminder.when)),
+                Text(_when(entry.reminder.when, logicalDay: day),
                     style: Theme.of(context).textTheme.titleMedium),
                 Text(entry.habit.name),
                 Text(_slot(entry.reminder), style: Theme.of(context).textTheme.bodySmall),
@@ -224,7 +228,7 @@ class _ReminderCenterScreenState extends ConsumerState<ReminderCenterScreen>
           ),
         ),
       ],
-    ];
+    );
   }
 
   bool _matches(ReminderHabitPlan row) {
@@ -234,12 +238,12 @@ class _ReminderCenterScreenState extends ConsumerState<ReminderCenterScreen>
       _Filter.disabled => row.editable && !row.habit.reminderEnabled,
       _Filter.inactive => !row.editable,
     };
-    final query = _query.trim().toLowerCase();
-    return filter && '${row.habit.name} ${row.habit.category}'.toLowerCase().contains(query);
+    final query = _query.trim().toLowerCase().split(RegExp(r'\s+'));
+    final haystack = '${row.habit.name} ${row.habit.category}'.toLowerCase();
+    return filter && query.every(haystack.contains);
   }
 
-  List<Widget> _management(ReminderCenterPlan plan) {
-    final rows = plan.rows.where(_matches).toList();
+  List<Widget> _managementControls() {
     final labels = {
       _Filter.all: strings.all,
       _Filter.enabled: strings.reminderOn,
@@ -249,8 +253,21 @@ class _ReminderCenterScreenState extends ConsumerState<ReminderCenterScreen>
     return [
       TextField(
         key: const Key('reminder-search'),
+        controller: _search,
         onChanged: (query) => setState(() => _query = query),
-        decoration: InputDecoration(prefixIcon: const Icon(Icons.search_rounded), hintText: strings.librarySearch),
+        decoration: InputDecoration(
+          prefixIcon: const Icon(Icons.search_rounded),
+          hintText: strings.librarySearch,
+          suffixIcon: _query.isEmpty ? null : IconButton(
+            key: const Key('reminder-clear-search'),
+            tooltip: strings.journalClearSearch,
+            onPressed: () {
+              _search.clear();
+              setState(() => _query = '');
+            },
+            icon: const Icon(Icons.close_rounded),
+          ),
+        ),
       ),
       const SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 4, children: [
@@ -258,12 +275,6 @@ class _ReminderCenterScreenState extends ConsumerState<ReminderCenterScreen>
           _choice(labels[f]!, 'reminder-filter-${f.name}', _filter == f, () => setState(() => _filter = f)),
       ]),
       const SizedBox(height: 12),
-      if (rows.isEmpty) EmberSurface(child: Text(strings.noHabitsMatchTheseFilters)),
-      for (final row in rows)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: _habitCard(row, plan.now),
-        ),
     ];
   }
 
@@ -330,23 +341,51 @@ class _ReminderCenterScreenState extends ConsumerState<ReminderCenterScreen>
                   habits: habits.requireValue, completions: logs.requireValue,
                   protections: protections.requireValue, now: DateTime.now(),
                 );
-                return ListView(
-                  key: const PageStorageKey('reminder-center-scroll'),
-                  padding: EmberSpace.pagePadding,
-                  children: [
-                    _summary(plan),
-                    const SizedBox(height: 12),
-                    _permissionCard(),
-                    const SizedBox(height: 12),
-                    Wrap(spacing: 8, runSpacing: 4, children: [
-                      _choice(strings.reminderUpcoming, 'reminder-upcoming', !_manage,
-                          () => setState(() { _manage = false; _query = ''; })),
-                      _choice(strings.reminderManage, 'reminder-manage', _manage,
-                          () => setState(() => _manage = true)),
-                    ]),
-                    const SizedBox(height: 12),
-                    if (_manage) ..._management(plan) else ..._forecast(plan),
-                  ],
+                final rows = _manage ? plan.rows.where(_matches).toList() : <ReminderHabitPlan>[];
+                final entries = _todayOnly ? plan.today : plan.entries;
+                final headers = <Widget>[
+                  _summary(plan),
+                  const SizedBox(height: 12),
+                  _permissionCard(),
+                  const SizedBox(height: 12),
+                  Wrap(spacing: 8, runSpacing: 4, children: [
+                    _choice(strings.reminderUpcoming, 'reminder-upcoming', !_manage,
+                        () {
+                          FocusScope.of(context).unfocus();
+                          setState(() => _manage = false);
+                        }),
+                    _choice(strings.reminderManage, 'reminder-manage', _manage,
+                        () => setState(() => _manage = true)),
+                  ]),
+                  const SizedBox(height: 12),
+                  if (_manage) ..._managementControls() else ..._forecastControls(),
+                ];
+                final count = _manage ? rows.length : entries.length;
+                return Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 620),
+                    child: ListView.builder(
+                      key: const PageStorageKey('reminder-center-scroll'),
+                      padding: EmberSpace.pagePadding,
+                      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                      itemCount: headers.length + (count == 0 ? 1 : count),
+                      itemBuilder: (_, index) {
+                        if (index < headers.length) return headers[index];
+                        final row = index - headers.length;
+                        if (count == 0) {
+                          return EmberSurface(child: Text(_manage
+                              ? strings.noHabitsMatchTheseFilters : strings.reminderNothingPlanned));
+                        }
+                        if (!_manage) return _forecastEntry(entries, row, plan.now);
+                        return Padding(
+                          key: ValueKey(rows[row].habit.id),
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: _habitCard(rows[row], plan.now),
+                        );
+                      },
+                    ),
+                  ),
                 );
               }),
       ),

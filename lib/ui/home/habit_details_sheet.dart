@@ -176,14 +176,14 @@ Future<void> showHabitDetails(
                   onTap: () async {
                     final existing = await actions.loadNote(day);
                     if (!sheetContext.mounted) return;
-                    final note = await showNoteDialog(
+                    await showNoteDialog(
                       sheetContext,
                       title: strings.dailyNote,
                       initialText: existing ?? '',
+                      onSave: (draft) => actions.saveNoteIfUnchanged(day, existing ?? '', draft),
                       hintText: strings.howDidThisDayGo,
                       maxLength: 500,
                     );
-                    if (note != null) await actions.saveNote(day, note);
                     if (sheetContext.mounted) Navigator.of(sheetContext).pop();
                   },
                 ),
