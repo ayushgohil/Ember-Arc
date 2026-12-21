@@ -47,10 +47,17 @@ class _FocusTimerDialState extends State<FocusTimerDial>
     value: 1,
   );
 
+  bool _tickerEnabled = true;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (EmberMotion.reduced(context)) _reward.value = 1;
+    // valuesOf is newer than the declared minimum Flutter SDK (3.27).
+    // ignore: deprecated_member_use
+    _tickerEnabled = TickerMode.of(context);
+    if ((EmberMotion.reduced(context) || !_tickerEnabled) && _reward.value != 1) {
+      _reward.value = 1;
+    }
   }
 
   @override
@@ -71,7 +78,7 @@ class _FocusTimerDialState extends State<FocusTimerDial>
         boundary &&
         (lifecycle == null || lifecycle == AppLifecycleState.resumed) &&
         (ModalRoute.of(context)?.isCurrent ?? true) &&
-        TickerMode.of(context)) {
+        _tickerEnabled) {
       if (!EmberMotion.reduced(context)) _reward.forward(from: 0);
       EmberHaptics.confirmation(context);
     }

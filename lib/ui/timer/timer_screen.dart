@@ -98,6 +98,8 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
 
     final row = timers.where((t) => t.habitId == widget.habitId).firstOrNull;
     final state = row == null ? const TimerState() : AppDatabase.stateOf(row);
+    // Keep compatibility with the minimum Flutter SDK (3.27).
+    // ignore: deprecated_member_use
     _syncTicker(state.isRunning && TickerMode.of(context));
 
     final now = DateTime.now();

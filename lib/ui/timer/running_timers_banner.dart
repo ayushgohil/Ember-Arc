@@ -111,6 +111,8 @@ class _RunningTimersBannerState extends ConsumerState<RunningTimersBanner> {
         ),
       );
     }
+    // Keep compatibility with the minimum Flutter SDK (3.27).
+    // ignore: deprecated_member_use
     _syncTicker(running && TickerMode.of(context));
     if (rows.isEmpty) return const SizedBox.shrink();
     return Padding(
