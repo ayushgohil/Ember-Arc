@@ -6,7 +6,8 @@ import '../../l10n/strings.dart';
 
 /// The same persisted language selection is used in Settings and Welcome.
 class LanguageChoices extends ConsumerWidget {
-  const LanguageChoices({super.key});
+  const LanguageChoices({super.key, this.showTitle = true});
+  final bool showTitle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -14,8 +15,10 @@ class LanguageChoices extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(strings.language, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 4),
+        if (showTitle) ...[
+          Text(strings.language, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 4),
+        ],
         Wrap(
           spacing: 8,
           runSpacing: 4,

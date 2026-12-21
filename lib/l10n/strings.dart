@@ -808,9 +808,9 @@ enum AppLanguage {
       );
   String get matchMyPhone => _pick('Match my phone', 'फ़ोन के अनुसार', 'ફોન પ્રમાણે');
   String get automaticThemeInfo => _pick(
-        'Uses your chosen dark look at night and your light look by day.',
-        'रात में आपका गहरा और दिन में हल्का रूप दिखता है।',
-        'રાત્રે તમારો ઘેરો અને દિવસે આછો દેખાવ વપરાય છે.',
+        'Uses your chosen dark or light look when the phone changes appearance.',
+        'फ़ोन का रूप बदलने पर आपकी चुनी गहरी या हल्की थीम लागू होती है।',
+        'ફોનનો દેખાવ બદલાય ત્યારે તમારી પસંદ કરેલી ઘેરી કે આછી થીમ લાગુ પડે છે.',
       );
   String get automaticThemeHint => _pick(
         'Switch between a dark and a light look with the phone.',
@@ -1403,6 +1403,19 @@ enum AppLanguage {
   String get navigationSettings => _pick('Settings', 'सेटिंग्स', 'સેટિંગ્સ');
   String get navigationActive => _pick('Active', 'सक्रिय', 'સક્રિય');
   String get navigationEmptyHabits => _pick('No active habits yet', 'अभी कोई सक्रिय आदत नहीं है', 'હજુ કોઈ સક્રિય આદત નથી');
+  String get settingsPersonalize => _pick('Personalization', 'व्यक्तिगत पसंद', 'વ્યક્તિગત પસંદગી');
+  String get settingsDataPrivacy => _pick('Data & privacy', 'डेटा और निजता', 'ડેટા અને ગોપનીયતા');
+  String get settingsHelp => _pick('Help & about', 'मदद और जानकारी', 'મદદ અને માહિતી');
+  String get settingsSearch => _pick('Search settings', 'सेटिंग्स खोजें', 'સેટિંગ્સ શોધો');
+  String get settingsClearSearch => _pick('Clear search', 'खोज मिटाएँ', 'શોધ સાફ કરો');
+  String get settingsNoResults => _pick('No matching settings', 'कोई मेल खाती सेटिंग नहीं', 'મેળ ખાતી સેટિંગ્સ નથી');
+  String get settingsThemes => _pick('Themes', 'थीम', 'થીમ');
+  String get settingsSearchThemes => _pick('Find a theme', 'थीम खोजें', 'થીમ શોધો');
+  String get settingsNoThemes => _pick('No matching themes', 'कोई मेल खाती थीम नहीं', 'મેળ ખાતી થીમ નથી');
+  String get settingsLockEnabled => _pick('App lock enabled', 'ऐप लॉक चालू है', 'ઍપ લૉક ચાલુ છે');
+  String get settingsChooseLanguage => _pick('Choose language', 'भाषा चुनें', 'ભાષા પસંદ કરો');
+  String get settingsDayStart => _pick('Day start', 'दिन शुरू होने का समय', 'દિવસ શરૂ થવાનો સમય');
+  String get settingsSelectedTheme => _pick('Selected theme', 'चुनी हुई थीम', 'પસંદ કરેલી થીમ');
   String get navigationAppearanceHint => _pick('Themes, language, motion and day start', 'थीम, भाषा, एनिमेशन और दिन की शुरुआत', 'થીમ, ભાષા, એનિમેશન અને દિવસની શરૂઆત');
   String get navigationBackupHint => _pick('Local files and CSV history', 'स्थानीय फ़ाइलें और CSV इतिहास', 'સ્થાનિક ફાઇલો અને CSV ઇતિહાસ');
   String get navigationPrivacyHint => _pick('App lock, Quick Settings and automation', 'ऐप लॉक, क्विक सेटिंग्स और ऑटोमेशन', 'ઍપ લૉક, ક્વિક સેટિંગ્સ અને ઑટોમેશન');
