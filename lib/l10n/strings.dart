@@ -788,6 +788,20 @@ enum AppLanguage {
 
   // Appearance
   String get lookAndDay => _pick('Look and day', 'रूप और दिन', 'દેખાવ અને દિવસ');
+  String get accessibilityControls => _pick('Accessibility & controls', 'सुलभता और नियंत्रण', 'સુલભતા અને નિયંત્રણો');
+  String get accessibilityControlsHint => _pick('Contrast, one-handed actions and gesture alternatives', 'कॉन्ट्रास्ट, एक हाथ से इस्तेमाल और जेस्चर के विकल्प', 'કોન્ટ્રાસ્ટ, એક હાથે ઉપયોગ અને હાવભાવના વિકલ્પો');
+  String get higherContrast => _pick('Higher contrast', 'ज़्यादा कॉन्ट्रास्ट', 'વધુ કોન્ટ્રાસ્ટ');
+  String get higherContrastHint => _pick('Make text and control outlines easier to distinguish. Also respects your phone’s contrast setting.', 'टेक्स्ट और नियंत्रणों की सीमाएँ स्पष्ट करें। फ़ोन की कॉन्ट्रास्ट सेटिंग का भी पालन करता है।', 'લખાણ અને નિયંત્રણોની કિનારીઓ વધુ સ્પષ્ટ બનાવો. ફોનની કોન્ટ્રાસ્ટ સેટિંગનું પણ પાલન કરે છે.');
+  String get reachableActions => _pick('One-handed actions', 'एक हाथ से नियंत्रण', 'એક હાથે નિયંત્રણો');
+  String get reachableActionsHint => _pick('Move Add habit and Quick check-in near your thumb on the Today screen.', 'आज की स्क्रीन पर आदत जोड़ना और तुरंत दर्ज करना अंगूठे के पास रखें।', 'આજની સ્ક્રીન પર આદત ઉમેરવા અને ઝટપટ નોંધવાના બટન અંગૂઠાની નજીક રાખો.');
+  String get reachStandard => _pick('Standard', 'सामान्य', 'સામાન્ય');
+  String get reachLeft => _pick('Left hand', 'बायाँ हाथ', 'ડાબો હાથ');
+  String get reachRight => _pick('Right hand', 'दायाँ हाथ', 'જમણો હાથ');
+  String get visibleHabitMenus => _pick('Visible habit menu buttons', 'आदत मेनू के स्पष्ट बटन', 'આદત મેનૂનાં દેખાતાં બટન');
+  String get visibleHabitMenusHint => _pick('Show a dedicated details button on every habit card instead of requiring a long press.', 'लंबे समय तक दबाने के बजाय हर आदत कार्ड पर जानकारी का अलग बटन दिखाएँ।', 'લાંબું દબાવવાને બદલે દરેક આદત કાર્ડ પર વિગતોનું અલગ બટન બતાવો.');
+  String habitDetailsFor(String name) => _pick('Habit details: $name', 'आदत की जानकारी: $name', 'આદતની વિગતો: $name');
+  String habitStreakOnly(String streak) => _pick('Streak $streak', 'सिलसिला $streak', 'સળંગ $streak');
+
   String get motionAndFeedback => _pick('Motion and feedback', 'एनिमेशन और स्पर्श प्रतिक्रिया', 'એનિમેશન અને સ્પર્શ પ્રતિસાદ');
   String get reduceMotion => _pick('Reduce motion', 'एनिमेशन कम करें', 'એનિમેશન ઘટાડો');
   String get reduceMotionHint => _pick(
@@ -2049,6 +2063,7 @@ enum AppLanguage {
   String get calendarPreviousMonth => _pick('Previous month', 'पिछला महीना', 'અગાઉનો મહિનો');
   String get calendarNextMonth => _pick('Next month', 'अगला महीना', 'આગળનો મહિનો');
   String get calendarLatestMonth => _pick('Latest month', 'नवीनतम महीना', 'તાજેતરનો મહિનો');
+  String get calendarListView => _pick('List view', 'सूची दृश्य', 'યાદી દૃશ્ય');
   String get calendarReviewDays => _pick('Review days', 'दिनों की समीक्षा', 'દિવસો તપાસો');
   String get calendarReviewHint => _pick('Tap a day to review without changing your log.', 'रिकॉर्ड बदले बिना दिन देखने के लिए टैप करें।', 'નોંધ બદલ્યા વિના દિવસ જોવા ટેપ કરો.');
   String get calendarQuickLogHint => _pick('Tap to log or reset. Hold a day to review.', 'दर्ज करने या रीसेट करने के लिए टैप करें। दिन देखने के लिए दबाए रखें।', 'નોંધવા અથવા રીસેટ કરવા ટેપ કરો. દિવસ જોવા દબાવી રાખો.');

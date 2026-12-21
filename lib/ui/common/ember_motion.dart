@@ -60,6 +60,7 @@ class EmberInteractionScope extends StatelessWidget {
       child: MediaQuery(
         data: media.copyWith(
           disableAnimations: media.disableAnimations || preferences.reduceMotion,
+          highContrast: media.highContrast || preferences.highContrast,
         ),
         child: child,
       ),

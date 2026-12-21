@@ -62,6 +62,7 @@ class HabitCalendar extends StatefulWidget {
 
 class _HabitCalendarState extends State<HabitCalendar> {
   bool _review = false;
+  bool _listView = false;
 
   void _inspect(DateTime day) {
     EmberHaptics.selection(context);
@@ -102,6 +103,48 @@ class _HabitCalendarState extends State<HabitCalendar> {
     final localizations = MaterialLocalizations.of(context);
     final theme = Theme.of(context);
     final labelStyle = theme.textTheme.labelMedium?.copyWith(color: EmberColors.textMuted);
+    void tap(DateTime day) {
+      if (review) {
+        _inspect(day);
+      } else {
+        EmberHaptics.selection(context);
+        widget.onDayTap(day);
+      }
+    }
+    final controls = Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: EmberSpace.sm,
+      runSpacing: EmberSpace.xs,
+      children: [
+        FilterChip(
+          key: const Key('calendar-list-mode'),
+          avatar: const Icon(Icons.view_list_rounded, size: 18),
+          label: Text(strings.calendarListView),
+          selected: _listView,
+          onSelected: (value) {
+            EmberHaptics.selection(context);
+            setState(() => _listView = value);
+          },
+        ),
+        FilterChip(
+          key: const Key('calendar-review-mode'),
+          avatar: const Icon(Icons.event_note_rounded, size: 18),
+          label: Text(strings.calendarReviewDays),
+          selected: review,
+          onSelected: readOnly ? null : (value) {
+            EmberHaptics.selection(context);
+            setState(() => _review = value);
+          },
+        ),
+        TextButton.icon(
+          key: const Key('calendar-latest'),
+          onPressed: canGoForward ? () => _navigate(latest) : null,
+          icon: const Icon(Icons.today_rounded, size: 18),
+          label: Text(strings.calendarLatestMonth),
+        ),
+      ],
+    );
 
     return EmberSurface(
       padding: const EdgeInsets.all(EmberSpace.md),
@@ -157,54 +200,69 @@ class _HabitCalendarState extends State<HabitCalendar> {
             ],
           ),
           const SizedBox(height: EmberSpace.md),
-          Row(
-            children: [
-              for (final name in strings.dayInitials)
-                Expanded(
-                  child: Center(child: Text(name, style: theme.textTheme.labelSmall)),
-                ),
-            ],
+          controls,
+          Text(
+            review ? strings.calendarReviewHint : strings.calendarQuickLogHint,
+            style: theme.textTheme.bodySmall,
           ),
-          const SizedBox(height: EmberSpace.xs),
-          // Replace the month immediately for hit testing. Only the incoming
-          // month fades, so a fast tap cannot land on an outgoing date.
+          const SizedBox(height: EmberSpace.sm),
+          if (!_listView) ...[
+            Row(
+              children: [
+                for (final name in strings.dayInitials)
+                  Expanded(
+                    child: Center(child: Text(name, style: theme.textTheme.labelSmall)),
+                  ),
+              ],
+            ),
+            const SizedBox(height: EmberSpace.xs),
+          ],
+          // The list and grid use identical day states and actions. List rows
+          // provide a full-width alternative to the seven small calendar cells.
           TweenAnimationBuilder<double>(
-            key: ValueKey(month),
+            key: ValueKey((month, _listView)),
             tween: Tween(begin: 0, end: 1),
             duration: EmberMotion.duration(context, EmberMotion.standard),
             curve: EmberMotion.curve,
             builder: (_, opacity, child) => Opacity(opacity: opacity, child: child),
-            child: Column(
-              children: [
-                for (final week in grid)
-                  Row(
+            child: _listView
+                ? Column(
                     children: [
-                      for (final day in week)
-                        Expanded(
-                          child: day == null
-                              ? const SizedBox(height: 48)
-                              : _DayCell(
-                                  day: day,
-                                  state: states[day]!,
-                                  status: _status(states[day]!, history, day),
-                                  isToday: day == currentDay(),
-                                  color: widget.color,
-                                  review: review,
-                                  onTap: () {
-                                    if (review) {
-                                      _inspect(day);
-                                    } else {
-                                      EmberHaptics.selection(context);
-                                      widget.onDayTap(day);
-                                    }
-                                  },
-                                  onInspect: () => _inspect(day),
-                                ),
+                      for (final day in states.keys.where((day) => !_inactive(states[day]!)))
+                        _DayListRow(
+                          day: day,
+                          summary: HabitDaySummary(history, day, through: widget.today),
+                          color: widget.color,
+                          review: review,
+                          onTap: () => tap(day),
+                          onInspect: () => _inspect(day),
+                        ),
+                    ],
+                  )
+                : Column(
+                    children: [
+                      for (final week in grid)
+                        Row(
+                          children: [
+                            for (final day in week)
+                              Expanded(
+                                child: day == null
+                                    ? const SizedBox(height: 48)
+                                    : _DayCell(
+                                        day: day,
+                                        state: states[day]!,
+                                        status: _status(states[day]!, history, day),
+                                        isToday: day == currentDay(),
+                                        color: widget.color,
+                                        review: review,
+                                        onTap: () => tap(day),
+                                        onInspect: () => _inspect(day),
+                                      ),
+                              ),
+                          ],
                         ),
                     ],
                   ),
-              ],
-            ),
           ),
           const SizedBox(height: EmberSpace.sm),
           Wrap(
@@ -219,41 +277,11 @@ class _HabitCalendarState extends State<HabitCalendar> {
                 _LegendItem(icon: Icons.circle_outlined, label: strings.toDo),
               if (states.containsValue(DayState.none))
                 _LegendItem(label: strings.calendarNoLog),
-              if (month == _monthOf(currentDay()))
+              if (!_listView && month == _monthOf(currentDay()))
                 _LegendItem(icon: Icons.crop_square_rounded, label: strings.today),
-              if (states.values.any(_inactive))
+              if (!_listView && states.values.any(_inactive))
                 Text(strings.calendarUnavailableHint, style: labelStyle, textAlign: TextAlign.center),
             ],
-          ),
-          const SizedBox(height: EmberSpace.sm),
-          const Divider(height: 1),
-          const SizedBox(height: EmberSpace.sm),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: EmberSpace.sm,
-            children: [
-              FilterChip(
-                key: const Key('calendar-review-mode'),
-                avatar: const Icon(Icons.event_note_rounded, size: 18),
-                label: Text(strings.calendarReviewDays),
-                selected: review,
-                onSelected: readOnly ? null : (value) {
-                  EmberHaptics.selection(context);
-                  setState(() => _review = value);
-                },
-              ),
-              TextButton.icon(
-                key: const Key('calendar-latest'),
-                onPressed: canGoForward ? () => _navigate(latest) : null,
-                icon: const Icon(Icons.today_rounded, size: 18),
-                label: Text(strings.calendarLatestMonth),
-              ),
-            ],
-          ),
-          Text(
-            review ? strings.calendarReviewHint : strings.calendarQuickLogHint,
-            style: theme.textTheme.bodySmall,
           ),
         ],
       ),
@@ -301,6 +329,51 @@ class _LegendItem extends StatelessWidget {
           Flexible(child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: EmberColors.textMuted))),
         ],
       );
+}
+
+class _DayListRow extends StatelessWidget {
+  const _DayListRow({
+    required this.day,
+    required this.summary,
+    required this.color,
+    required this.review,
+    required this.onTap,
+    required this.onInspect,
+  });
+
+  final DateTime day;
+  final HabitDaySummary summary;
+  final Color color;
+  final bool review;
+  final VoidCallback onTap;
+  final VoidCallback onInspect;
+
+  @override
+  Widget build(BuildContext context) {
+    final formatted = MaterialLocalizations.of(context).formatFullDate(day);
+    final date = day == currentDay() ? '${strings.today} · $formatted' : formatted;
+    final status = '${summary.status} · ${summary.progressLabel}';
+    return Semantics(
+      button: true,
+      label: '$date · $status',
+      hint: review ? strings.calendarReviewHint : strings.calendarQuickLogHint,
+      onTap: onTap,
+      onLongPress: onInspect,
+      excludeSemantics: true,
+      child: ListTile(
+        key: Key('day-${dayKey(day)}'),
+        minTileHeight: 56,
+        contentPadding: const EdgeInsets.symmetric(horizontal: EmberSpace.sm),
+        leading: Icon(_marker(summary.state) ?? Icons.event_outlined,
+            color: _markerColor(summary.state, color)),
+        title: Text(date),
+        subtitle: Text(status),
+        trailing: Icon(review ? Icons.chevron_right_rounded : Icons.edit_calendar_outlined),
+        onTap: onTap,
+        onLongPress: onInspect,
+      ),
+    );
+  }
 }
 
 class _DayCell extends StatelessWidget {

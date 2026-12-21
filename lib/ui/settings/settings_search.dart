@@ -2,7 +2,7 @@ import '../../l10n/strings.dart';
 import '../../theme/ember_theme.dart';
 
 enum SettingsTarget {
-  appearance, themes, language, motion, day, dashboard,
+  appearance, themes, language, motion, day, dashboard, accessibility,
   backup, backupExport, backupRestore, csvExport, csvImport,
   privacy, lock, quickTile, automation, policy, about,
 }
@@ -30,6 +30,9 @@ List<SettingsSearchItem> settingsSearchCatalog(AppLanguage l) => [
       l.lookAndDay, 'language locale English Hindi Gujarati हिंदी हिन्दी ગુજરાતી ${l.followPhone}'),
   SettingsSearchItem('motion', SettingsTarget.motion, l.motionAndFeedback,
       l.lookAndDay, 'motion animation animations accessibility reduce motion haptic haptics vibration feedback ${l.reduceMotion} ${l.hapticFeedback}'),
+  SettingsSearchItem('accessibility', SettingsTarget.accessibility, l.accessibilityControls,
+      l.settingsPersonalize, 'accessibility high contrast text touch target talkback one handed left right menu details gesture '
+          '${l.higherContrast} ${l.reachableActions} ${l.reachLeft} ${l.reachRight} ${l.visibleHabitMenus}'),
   SettingsSearchItem('day', SettingsTarget.day, l.dayStartsAt,
       l.lookAndDay, 'day start morning midnight schedule reset time ${l.midnight}'),
   SettingsSearchItem('dashboard', SettingsTarget.dashboard, l.dashboardCustomize,

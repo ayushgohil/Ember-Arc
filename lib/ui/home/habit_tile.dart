@@ -27,6 +27,8 @@ class HabitTile extends StatelessWidget {
     this.actionLabel,
     this.heroTag,
     this.celebrateCompletion = true,
+    this.showMenuButton = false,
+    this.announceProgress = true,
     required this.onTap,
     required this.onLongPress,
   });
@@ -50,6 +52,8 @@ class HabitTile extends StatelessWidget {
 
   /// Limit-based goals show their state without a positive-goal celebration.
   final bool celebrateCompletion;
+  final bool showMenuButton;
+  final bool announceProgress;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
@@ -61,13 +65,15 @@ class HabitTile extends StatelessWidget {
         ? Color.alphaBlend(color.withValues(alpha: .08), EmberColors.surface)
         : EmberColors.surface;
     final ringColor = emberReadableForeground(color, [surface], minimum: 3);
-    final semanticProgress = strings.habitProgress((progress * 100).round(), streakLabel);
+    final semanticProgress = announceProgress
+        ? strings.habitProgress((progress * 100).round(), streakLabel)
+        : strings.habitStreakOnly(streakLabel);
     final expandedText = MediaQuery.textScalerOf(context).scale(14) >= 21;
     final muted = emberReadableForeground(EmberColors.textMuted, [surface]);
     final streakColor = emberReadableForeground(EmberColors.glow, [surface]);
     final riskColor = emberReadableForeground(const Color(0xFFFF5A5F), [surface], minimum: 3);
 
-    return Semantics(
+    final card = Semantics(
       button: true,
       label: name,
       value: [
@@ -158,6 +164,25 @@ class HabitTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+    // A separate semantic and pointer target: never nest it inside the
+    // check-in gesture, where opening details could accidentally log a habit.
+    if (!showMenuButton) return card;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        card,
+        Center(
+          child: IconButton(
+            key: const Key('habit-visible-menu'),
+            tooltip: strings.habitDetailsFor(name),
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            icon: const Icon(Icons.more_horiz_rounded),
+            onPressed: onLongPress,
+          ),
+        ),
+      ],
     );
   }
 }

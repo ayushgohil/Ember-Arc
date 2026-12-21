@@ -26,6 +26,7 @@ class HabitRowCard extends StatelessWidget {
     required this.heroTag,
     required this.onTap,
     required this.onLongPress,
+    this.showMenuButton = false,
   });
 
   final HabitView view;
@@ -37,6 +38,7 @@ class HabitRowCard extends StatelessWidget {
   final HabitHeroTag heroTag;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
+  final bool showMenuButton;
 
   String? get _amount {
     if (view.habit.limitMode || view.target <= 1) return null;
@@ -73,11 +75,13 @@ class HabitRowCard extends StatelessWidget {
                     ? Icons.add_circle_outline_rounded
                     : Icons.radio_button_unchecked_rounded;
     final iconBackground = Color.alphaBlend(color.withValues(alpha: .13), surface);
-    return Semantics(
+    final card = Semantics(
       button: true,
       label: habit.name,
       value: [
-        strings.habitProgress((view.progress * 100).round(), view.streak.shortLabel),
+        habit.limitMode || !view.isDueOn(day)
+            ? strings.habitStreakOnly(view.streak.shortLabel)
+            : strings.habitProgress((view.progress * 100).round(), view.streak.shortLabel),
         status,
         if (risk) strings.streakRiskLabel,
       ].join(' · '),
@@ -165,6 +169,19 @@ class HabitRowCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (!showMenuButton) return card;
+    return Row(
+      children: [
+        Expanded(child: card),
+        IconButton(
+          key: const Key('habit-visible-menu'),
+          tooltip: strings.habitDetailsFor(habit.name),
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          icon: const Icon(Icons.more_vert_rounded),
+          onPressed: onLongPress,
+        ),
+      ],
     );
   }
 }

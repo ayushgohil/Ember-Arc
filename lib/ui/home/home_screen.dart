@@ -10,6 +10,7 @@ import '../../core/streak.dart';
 import '../../data/providers.dart';
 import '../../health/health_sync.dart';
 import '../../theme/ember_theme.dart';
+import '../../theme/interaction_controller.dart';
 import '../common/ember_empty_state.dart';
 import '../common/ember_surface.dart';
 import '../../theme/ember_design.dart';
@@ -172,6 +173,7 @@ class HomeScreen extends ConsumerWidget {
     final filter = ref.watch(dashboardFilterProvider);
     final grouped = ref.watch(groupRingsProvider) ?? true;
     final preferences = ref.watch(dashboardPreferencesProvider);
+    final interaction = ref.watch(interactionPreferencesProvider);
     final completedExpanded = ref.watch(completedDashboardExpandedProvider);
 
     return Scaffold(
@@ -184,7 +186,8 @@ class HomeScreen extends ConsumerWidget {
                 day: selectedDay,
                 views: viewsAsync.valueOrNull,
                 showSummary: preferences.showSummary,
-                onQuickCheck: viewsAsync.valueOrNull?.isNotEmpty == true
+                onQuickCheck: interaction.reachableActions == ReachableActions.standard &&
+                    viewsAsync.valueOrNull?.isNotEmpty == true
                     ? () => showQuickCheckIn(context, selectedDay, viewsAsync.valueOrNull!)
                     : null,
                 onCustomize: () => showDashboardCustomizeSheet(context),
@@ -218,6 +221,7 @@ class HomeScreen extends ConsumerWidget {
                       // Habits only exist from their start date, so an empty
                       // past day doesn't mean the person has no habits.
                       pastDay: dayKey(selectedDay) != currentDayKey(),
+                      showArrow: interaction.reachableActions != ReachableActions.left,
                       onAdd: () => _openAddHabit(context),
                       onToday: () => ref.read(todayProvider.notifier).state = currentDay(),
                     ),
@@ -257,7 +261,7 @@ class HomeScreen extends ConsumerWidget {
                           key: ValueKey('header:${section.key}'),
                           child: _CategoryHeader(label: section.title!, count: section.views.length),
                         ),
-                      _buildHabitSection(context, ref, section, selectedDay, preferences),
+                      _buildHabitSection(context, ref, section, selectedDay, preferences, interaction.visibleHabitMenus),
                       if (section.title != null) const SliverToBoxAdapter(child: SizedBox(height: 24)),
                     ],
                     if (display.completed.isNotEmpty) ...[
@@ -277,7 +281,7 @@ class HomeScreen extends ConsumerWidget {
                         ),
                       ),
                       if (completedExpanded)
-                        _buildHabitSection(context, ref, DashboardSection('completed', null, display.completed), selectedDay, preferences),
+                        _buildHabitSection(context, ref, DashboardSection('completed', null, display.completed), selectedDay, preferences, interaction.visibleHabitMenus),
                     ],
                   ],
                 ];
@@ -302,7 +306,7 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildHabitSection(BuildContext context, WidgetRef ref, DashboardSection section, DateTime day, DashboardPreferences preferences) {
+  Widget _buildHabitSection(BuildContext context, WidgetRef ref, DashboardSection section, DateTime day, DashboardPreferences preferences, bool showMenuButton) {
     final list = section.views;
     final dense = preferences.density == DashboardDensity.compact;
     final spacing = dense ? EmberSpace.sm : EmberSpace.md;
@@ -324,6 +328,7 @@ class HomeScreen extends ConsumerWidget {
                   statusLabel: _habitStatusLabel(view, day),
                   actionLabel: _habitActionLabel(view),
                   detailed: preferences.layout == DashboardLayout.detailed,
+                  showMenuButton: showMenuButton,
                   dense: dense,
                   heroTag: (habitId: view.habit.id, day: dayKey(day), origin: HabitHeroOrigin.grid),
                   onTap: () => _handleHabitTap(context, ref, view, day),
@@ -364,7 +369,7 @@ class HomeScreen extends ConsumerWidget {
                     children: [
                       for (var index = first; index < last; index++) ...[
                         if (index > first) SizedBox(width: spacing),
-                        _gridTile(context, ref, list[index], day, tileWidth, dense),
+                        _gridTile(context, ref, list[index], day, tileWidth, dense, showMenuButton),
                       ],
                     ],
                   ),
@@ -378,7 +383,7 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _gridTile(BuildContext context, WidgetRef ref, HabitView view, DateTime day, double tileWidth, bool dense) {
+  Widget _gridTile(BuildContext context, WidgetRef ref, HabitView view, DateTime day, double tileWidth, bool dense, bool showMenuButton) {
     return SizedBox(
       // A different viewed day, target or limit mode is a
       // fresh visual state, not a goal completion transition.
@@ -392,6 +397,8 @@ class HomeScreen extends ConsumerWidget {
         progress: view.progress,
         heroTag: (habitId: view.habit.id, day: dayKey(day), origin: HabitHeroOrigin.grid),
         celebrateCompletion: !view.habit.limitMode,
+        showMenuButton: showMenuButton,
+        announceProgress: !view.habit.limitMode && view.isDueOn(day),
         actionLabel: _habitActionLabel(view),
         statusLabel: _habitStatusLabel(view, day),
         streakLabel: view.streak.shortLabel,
@@ -514,32 +521,39 @@ class _Header extends StatelessWidget {
     );
     // Only the date area opens the picker; adjacent actions have their own
     // independent targets rather than nested buttons inside the date target.
-    final date = InkWell(
-      key: const Key('home-date-picker'),
-      borderRadius: EmberRadius.controlBorder,
+    final date = Semantics(
+      button: true,
+      label: MaterialLocalizations.of(context).formatFullDate(day),
+      hint: strings.reviewDayHint,
       onTap: onPickDay,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isToday ? DateFormat('EEEE').format(day) : DateFormat('EEEE, d MMM').format(day),
-                    style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  Text(
-                    isToday ? DateFormat('d MMMM').format(day) : strings.pastDayEditYourHistory,
-                    style: textTheme.bodyMedium?.copyWith(color: EmberColors.textMuted),
-                  ),
-                ],
+      excludeSemantics: true,
+      child: InkWell(
+        key: const Key('home-date-picker'),
+        borderRadius: EmberRadius.controlBorder,
+        onTap: onPickDay,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isToday ? DateFormat('EEEE').format(day) : DateFormat('EEEE, d MMM').format(day),
+                      style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      isToday ? DateFormat('d MMMM').format(day) : strings.pastDayEditYourHistory,
+                      style: textTheme.bodyMedium?.copyWith(color: EmberColors.textMuted),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 4),
-            Icon(Icons.calendar_month_rounded, color: EmberColors.glow, size: 20),
-          ],
+              const SizedBox(width: 4),
+              Icon(Icons.calendar_month_rounded, color: EmberColors.glow, size: 20),
+            ],
+          ),
         ),
       ),
     );
@@ -570,7 +584,11 @@ class _Header extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(children: [Expanded(child: brand), tools]),
+              if (constraints.maxWidth < 280 || scale > 1.5) ...[
+                brand,
+                Align(alignment: Alignment.centerRight, child: tools),
+              ] else
+                Row(children: [Expanded(child: brand), tools]),
               const SizedBox(height: 10),
               if (stacked || (!isToday && constraints.maxWidth < 430)) ...[
                 date,
@@ -789,8 +807,9 @@ class _UpNextState extends ConsumerState<_UpNext> {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.pastDay, required this.onAdd, required this.onToday});
+  const _EmptyState({required this.pastDay, required this.onAdd, required this.onToday, required this.showArrow});
   final bool pastDay;
+  final bool showArrow;
   final VoidCallback onAdd;
   final VoidCallback onToday;
   @override
@@ -841,7 +860,7 @@ class _EmptyState extends StatelessWidget {
               ),
             ),
           ),
-          if (!pastDay && MediaQuery.sizeOf(context).height >= 700 && MediaQuery.textScalerOf(context).scale(16) <= 20)
+          if (showArrow && !pastDay && MediaQuery.sizeOf(context).height >= 700 && MediaQuery.textScalerOf(context).scale(16) <= 20)
             Positioned(
               right: 30,
               bottom: 96,

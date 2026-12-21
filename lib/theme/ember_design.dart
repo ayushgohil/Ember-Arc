@@ -72,21 +72,23 @@ class EmberColorRoles {
     required Color text,
     required Color muted,
     required Color onAccent,
+    bool highContrast = false,
   }) {
     final surfaces = [background, surface, surfaceHigh];
-    primary = emberReadableForeground(accent, surfaces);
-    highlight = emberReadableForeground(glow, surfaces);
-    secondaryText = emberReadableForeground(muted, surfaces);
-    foreground = emberReadableForeground(text, surfaces);
+    final minimumText = highContrast ? 7.0 : 4.5;
+    primary = emberReadableForeground(accent, surfaces, minimum: minimumText);
+    highlight = emberReadableForeground(glow, surfaces, minimum: minimumText);
+    secondaryText = emberReadableForeground(muted, surfaces, minimum: minimumText);
+    foreground = emberReadableForeground(text, surfaces, minimum: minimumText);
     onBrand = emberReadableForeground(onAccent, [accent]);
     onPrimary = emberReadableForeground(onAccent, [primary]);
     primaryContainer = Color.alphaBlend(accent.withValues(alpha: .12), surface);
     onPrimaryContainer = emberReadableForeground(primary, [primaryContainer]);
     secondaryContainer = Color.alphaBlend(glow.withValues(alpha: .13), surface);
     onSecondaryContainer = emberReadableForeground(highlight, [secondaryContainer]);
-    outline = emberReadableForeground(muted, surfaces, minimum: 3);
+    outline = emberReadableForeground(muted, surfaces, minimum: highContrast ? 4.5 : 3);
     // Decorative card edges, not the sole indicator of an interactive state.
-    divider = Color.alphaBlend(foreground.withValues(alpha: .15), surface);
+    divider = highContrast ? outline : Color.alphaBlend(foreground.withValues(alpha: .15), surface);
   }
 
   late final Color primary;

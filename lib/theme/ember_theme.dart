@@ -35,9 +35,12 @@ class EmberPalette {
   final Color textMuted;
   final bool dark;
 
-  EmberColorRoles get roles => EmberColorRoles(
+  EmberColorRoles get roles => colorRoles();
+
+  EmberColorRoles colorRoles({bool highContrast = false}) => EmberColorRoles(
     background: background, surface: surface, surfaceHigh: surfaceHigh,
     accent: accent, glow: glow, text: text, muted: textMuted, onAccent: onAccent,
+    highContrast: highContrast,
   );
 
   /// A dark look worked out from a background and two accent colours: the
@@ -218,13 +221,16 @@ class EmberColors {
   static EmberPalette _palette = emberPalettes.first;
 
   static EmberColorRoles _roles = _palette.roles;
+  static bool _highContrast = false;
 
   static EmberPalette get palette => _palette;
   static EmberColorRoles get roles => _roles;
-  static void use(EmberPalette palette) {
-    if (identical(_palette, palette)) return;
+  static bool get highContrast => _highContrast;
+  static void use(EmberPalette palette, {bool highContrast = false}) {
+    if (identical(_palette, palette) && _highContrast == highContrast) return;
     _palette = palette;
-    _roles = palette.roles;
+    _highContrast = highContrast;
+    _roles = palette.colorRoles(highContrast: highContrast);
   }
 
   static Color get background => _palette.background;
@@ -303,6 +309,8 @@ ThemeData emberTheme([EmberPalette? palette]) {
 
   final theme = ThemeData(
     useMaterial3: true,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
+    visualDensity: VisualDensity.standard,
     pageTransitionsTheme: emberPageTransitionsTheme(),
     brightness: p.dark ? Brightness.dark : Brightness.light,
     colorScheme: colors,
@@ -371,18 +379,18 @@ ThemeData emberTheme([EmberPalette? palette]) {
     filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
       shape: buttonShape,
       padding: const EdgeInsets.symmetric(horizontal: EmberSpace.lg, vertical: EmberSpace.md),
-      minimumSize: const Size(48, 40),
+      minimumSize: const Size(48, 48),
     )),
     outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(
       shape: buttonShape,
       side: BorderSide(color: roles.outline),
-      minimumSize: const Size(48, 40),
+      minimumSize: const Size(48, 48),
     )),
-    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(shape: buttonShape)),
+    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(shape: buttonShape, minimumSize: const Size(48, 48))),
     elevatedButtonTheme: ElevatedButtonThemeData(style: ElevatedButton.styleFrom(
       shape: buttonShape,
       elevation: 1,
-      minimumSize: const Size(48, 40),
+      minimumSize: const Size(48, 48),
     )),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: colors.inverseSurface,
