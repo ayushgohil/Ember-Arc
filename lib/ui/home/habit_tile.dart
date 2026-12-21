@@ -21,6 +21,7 @@ class HabitTile extends StatelessWidget {
     required this.progress,
     required this.streakLabel,
     required this.streakActive,
+    this.dense = false,
     this.atRisk = false,
     this.statusLabel,
     this.actionLabel,
@@ -30,6 +31,7 @@ class HabitTile extends StatelessWidget {
     required this.onLongPress,
   });
 
+  final bool dense;
   final String name;
   final IconData icon;
   final Color color;
@@ -87,7 +89,7 @@ class HabitTile extends StatelessWidget {
         child: AnimatedContainer(
           duration: EmberMotion.duration(context, EmberMotion.emphasis),
           curve: EmberMotion.curve,
-          padding: const EdgeInsets.all(EmberSpace.sm),
+          padding: EdgeInsets.all(dense ? EmberSpace.xs : EmberSpace.sm),
           decoration: BoxDecoration(
             color: surface,
             borderRadius: EmberRadius.cardBorder,
@@ -101,7 +103,7 @@ class HabitTile extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 86),
+                constraints: BoxConstraints(maxWidth: dense ? 72 : 86),
                 child: _HabitRing(
                   progress: progress,
                   color: ringColor,

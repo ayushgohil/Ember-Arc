@@ -15,6 +15,7 @@ import '../common/text_dialogs.dart';
 import '../stats/habit_stats_screen.dart';
 import '../timer/timer_screen.dart';
 import 'habit_log_feedback.dart';
+import 'dashboard_preferences.dart';
 
 enum _HabitDestination { timer, history, edit }
 
@@ -24,6 +25,8 @@ Future<void> showHabitDetails(
 }) async {
   final actions = ref.read(habitActionsProvider);
   final habit = view.habit;
+  final display = ref.read(dashboardPreferencesProvider.notifier);
+  final pinned = ref.read(dashboardPreferencesProvider).pinnedIds.contains(habit.id);
   Future<_HabitDestination?>? sheetDismissed;
   final destination = await showModalBottomSheet<_HabitDestination>(
     context: context,
@@ -71,6 +74,15 @@ Future<void> showHabitDetails(
                           Text(view.schedule.describe(), style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: EmberColors.textMuted)),
                         ],
                       ),
+                    ),
+                    IconButton(
+                      key: Key('dashboard-pin-${habit.id}'),
+                      tooltip: pinned ? strings.dashboardUnpin : strings.dashboardPin,
+                      icon: Icon(pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined, color: EmberColors.accentText),
+                      onPressed: () async {
+                        await display.togglePin(habit.id);
+                        if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+                      },
                     ),
                   ],
                 ),
@@ -211,6 +223,7 @@ Future<void> showHabitDetails(
                     );
                     if (confirmed != true) return;
                     await actions.delete(habit.id);
+                    await display.removePin(habit.id);
                     if (sheetContext.mounted) Navigator.of(sheetContext).pop();
                   },
                 ),
