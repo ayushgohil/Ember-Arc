@@ -98,7 +98,7 @@ void main() {
         frame.dispose();
       } catch(e) { debugPrint("Frame capture: $e"); }
       debugPrint('SCREEN_READY_$name');
-      await Future<void>.delayed(const Duration(seconds: name == "today" ? 6 : 3));
+      await Future<void>.delayed(const Duration(seconds: 5));
     }
     await settle();
     final container = ProviderScope.containerOf(tester.element(find.byType(EmberApp)), listen: false);
