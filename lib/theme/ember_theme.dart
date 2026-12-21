@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../ui/common/ember_navigation.dart';
+import 'ember_design.dart';
 
 /// One complete look for the app: surfaces, accent and text colours.
 class EmberPalette {
@@ -33,6 +34,11 @@ class EmberPalette {
   final Color text;
   final Color textMuted;
   final bool dark;
+
+  EmberColorRoles get roles => EmberColorRoles(
+    background: background, surface: surface, surfaceHigh: surfaceHigh,
+    accent: accent, glow: glow, text: text, muted: textMuted, onAccent: onAccent,
+  );
 
   /// A dark look worked out from a background and two accent colours: the
   /// surfaces step up from the background, and text is near white.
@@ -211,18 +217,26 @@ class EmberColors {
 
   static EmberPalette _palette = emberPalettes.first;
 
+  static EmberColorRoles _roles = _palette.roles;
+
   static EmberPalette get palette => _palette;
-  static void use(EmberPalette palette) => _palette = palette;
+  static EmberColorRoles get roles => _roles;
+  static void use(EmberPalette palette) {
+    if (identical(_palette, palette)) return;
+    _palette = palette;
+    _roles = palette.roles;
+  }
 
   static Color get background => _palette.background;
   static Color get surface => _palette.surface;
   static Color get surfaceHigh => _palette.surfaceHigh;
   static Color get track => _palette.track;
   static Color get ember => _palette.accent;
-  static Color get glow => _palette.glow;
-  static Color get onEmber => _palette.onAccent;
-  static Color get text => _palette.text;
-  static Color get textMuted => _palette.textMuted;
+  static Color get accentText => _roles.primary;
+  static Color get glow => _roles.highlight;
+  static Color get onEmber => _roles.onBrand;
+  static Color get text => _roles.foreground;
+  static Color get textMuted => _roles.secondaryText;
 }
 
 /// Colours a habit can be given.
@@ -251,51 +265,121 @@ const habitPalette = <Color>[
 
 ThemeData emberTheme([EmberPalette? palette]) {
   final p = palette ?? EmberColors.palette;
-  final base = p.dark
-      ? ColorScheme.dark(
-          primary: p.accent,
-          onPrimary: p.onAccent,
-          secondary: p.glow,
-          surface: p.surface,
-          onSurface: p.text,
-          surfaceContainerHighest: p.surfaceHigh,
-          surfaceContainerHigh: p.surfaceHigh,
-          surfaceContainer: p.surface,
-        )
-      : ColorScheme.light(
-          primary: p.accent,
-          onPrimary: p.onAccent,
-          secondary: p.glow,
-          surface: p.surface,
-          onSurface: p.text,
-          surfaceContainerHighest: p.surfaceHigh,
-          surfaceContainerHigh: p.surfaceHigh,
-          surfaceContainer: p.surface,
-        );
+  final roles = identical(p, EmberColors.palette) ? EmberColors.roles : p.roles;
+  final defaultScheme = p.dark ? const ColorScheme.dark() : const ColorScheme.light();
+  final colors = defaultScheme.copyWith(
+    primary: roles.primary,
+    onPrimary: roles.onPrimary,
+    primaryContainer: roles.primaryContainer,
+    onPrimaryContainer: roles.onPrimaryContainer,
+    secondary: roles.highlight,
+    onSecondary: emberReadableForeground(p.onAccent, [roles.highlight]),
+    secondaryContainer: roles.secondaryContainer,
+    onSecondaryContainer: roles.onSecondaryContainer,
+    surface: p.surface,
+    onSurface: roles.foreground,
+    onSurfaceVariant: roles.secondaryText,
+    surfaceContainerLowest: p.background,
+    surfaceContainerLow: p.surface,
+    surfaceContainer: p.surface,
+    surfaceContainerHigh: p.surfaceHigh,
+    surfaceContainerHighest: p.surfaceHigh,
+    surfaceTint: Colors.transparent,
+    outline: roles.outline,
+    outlineVariant: roles.divider,
+    inverseSurface: roles.foreground,
+    onInverseSurface: p.background,
+    inversePrimary: emberReadableForeground(p.accent, [roles.foreground]),
+  );
+  const buttonShape = RoundedRectangleBorder(borderRadius: EmberRadius.controlBorder);
+  final cardShape = RoundedRectangleBorder(
+    borderRadius: EmberRadius.cardBorder,
+    side: BorderSide(color: roles.divider),
+  );
+  OutlineInputBorder fieldBorder(Color color, {double width = 1}) => OutlineInputBorder(
+    borderRadius: EmberRadius.fieldBorder,
+    borderSide: BorderSide(color: color, width: width),
+  );
 
-  return ThemeData(
+  final theme = ThemeData(
     useMaterial3: true,
     pageTransitionsTheme: emberPageTransitionsTheme(),
     brightness: p.dark ? Brightness.dark : Brightness.light,
-    colorScheme: base,
+    colorScheme: colors,
     scaffoldBackgroundColor: p.background,
     appBarTheme: AppBarTheme(
       backgroundColor: p.background,
       surfaceTintColor: Colors.transparent,
-      foregroundColor: p.text,
+      foregroundColor: roles.foreground,
+      elevation: 0,
+      scrolledUnderElevation: 0,
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: p.accent,
-      foregroundColor: p.onAccent,
+      foregroundColor: roles.onBrand,
       shape: const CircleBorder(),
+      elevation: 2,
+      focusElevation: 3,
+    ),
+    cardTheme: CardThemeData(
+      color: p.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: cardShape,
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: p.surfaceHigh,
+      modalBackgroundColor: p.surfaceHigh,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(borderRadius: EmberRadius.sheetBorder),
+      dragHandleColor: roles.secondaryText,
+      elevation: 0,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: p.surfaceHigh,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(
+        Radius.circular(EmberRadius.sheet),
+      )),
+    ),
+    dividerTheme: DividerThemeData(color: roles.divider, thickness: 1, space: 1),
+    chipTheme: const ChipThemeData(shape: StadiumBorder()),
+    listTileTheme: ListTileThemeData(
+      iconColor: roles.secondaryText,
+      textColor: roles.foreground,
+      shape: const RoundedRectangleBorder(borderRadius: EmberRadius.controlBorder),
+    ),
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
+      shape: buttonShape,
+      padding: const EdgeInsets.symmetric(horizontal: EmberSpace.lg, vertical: EmberSpace.md),
+      minimumSize: const Size(48, 40),
+    )),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(
+      shape: buttonShape,
+      side: BorderSide(color: roles.outline),
+      minimumSize: const Size(48, 40),
+    )),
+    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(shape: buttonShape)),
+    elevatedButtonTheme: ElevatedButtonThemeData(style: ElevatedButton.styleFrom(
+      shape: buttonShape,
+      elevation: 1,
+      minimumSize: const Size(48, 40),
+    )),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: colors.inverseSurface,
+      contentTextStyle: TextStyle(color: colors.onInverseSurface),
+      actionTextColor: colors.inversePrimary,
+      shape: const RoundedRectangleBorder(borderRadius: EmberRadius.fieldBorder),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: p.surface,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
+      hintStyle: TextStyle(color: roles.secondaryText),
+      border: fieldBorder(roles.outline),
+      enabledBorder: fieldBorder(roles.outline),
+      focusedBorder: fieldBorder(roles.primary, width: 2),
     ),
   );
+  return theme.copyWith(textTheme: emberTypography(theme.textTheme, roles));
 }

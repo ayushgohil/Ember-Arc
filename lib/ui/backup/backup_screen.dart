@@ -15,6 +15,8 @@ import '../../data/providers.dart';
 import '../../data/reminder_data.dart';
 import '../../notifications/habit_notification_service.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_surface.dart';
+import '../../theme/ember_design.dart';
 import '../privacy/privacy_screen.dart';
 
 class BackupScreen extends ConsumerStatefulWidget {
@@ -128,7 +130,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(strings.backUpRestore)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        padding: EmberSpace.pagePadding,
         children: [
           Text(
             strings.backupInfo,
@@ -188,13 +190,12 @@ class _ActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: EmberColors.surface,
-        borderRadius: BorderRadius.circular(16),
+      padding: const EdgeInsets.only(bottom: EmberSpace.md),
+      child: EmberSurface(
+        padding: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         child: ListTile(
-          leading: Icon(icon, color: EmberColors.ember),
+          leading: Icon(icon, color: EmberColors.accentText),
           title: Text(title),
           subtitle: Text(subtitle),
           trailing: const Icon(Icons.chevron_right_rounded),

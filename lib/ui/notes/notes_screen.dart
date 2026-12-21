@@ -7,6 +7,9 @@ import '../../core/goals.dart' show parseDayKey;
 import '../../data/database.dart';
 import '../../data/providers.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_empty_state.dart';
+import '../common/ember_surface.dart';
+import '../../theme/ember_design.dart';
 import '../common/text_dialogs.dart';
 
 /// Notes that match [query] (in the text or the date), pinned ones first and
@@ -58,7 +61,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       body: notes == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+              padding: EmberSpace.pagePadding,
               children: [
                 TextField(
                   key: const Key('notes-search'),
@@ -72,19 +75,18 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                 const SizedBox(height: 16),
                 if (shown.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 32),
-                    child: Text(
-                      notes.isEmpty ? strings.emptyNotes : strings.noNoteMatchesThat,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: EmberColors.textMuted),
+                    padding: const EdgeInsets.symmetric(vertical: EmberSpace.xxl),
+                    child: EmberEmptyState(
+                      icon: notes.isEmpty ? Icons.note_alt_outlined : Icons.search_off_rounded,
+                      title: notes.isEmpty ? strings.emptyNotes : strings.noNoteMatchesThat,
+                      compact: true,
                     ),
                   ),
                 for (final note in shown)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Material(
-                      color: EmberColors.surface,
-                      borderRadius: BorderRadius.circular(16),
+                    padding: const EdgeInsets.only(bottom: EmberSpace.md),
+                    child: EmberSurface(
+                      padding: EdgeInsets.zero,
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
                         key: Key('note-${note.day}'),
@@ -113,7 +115,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                                 onPressed: () => ref.read(habitActionsProvider).setNotePinned(note.day, !note.pinned),
                                 icon: Icon(
                                   note.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
-                                  color: note.pinned ? EmberColors.ember : EmberColors.textMuted,
+                                  color: note.pinned ? EmberColors.accentText : EmberColors.textMuted,
                                 ),
                               ),
                             ],

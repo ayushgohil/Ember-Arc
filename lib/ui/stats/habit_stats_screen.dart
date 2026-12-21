@@ -12,6 +12,8 @@ import '../../core/streak.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_surface.dart';
+import '../../theme/ember_design.dart';
 import '../common/text_dialogs.dart';
 import '../common/ember_navigation.dart';
 import 'bar_chart.dart';
@@ -69,10 +71,10 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
         title: _title(habit),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        padding: EmberSpace.pagePadding,
         children: [
           _StatsGrid(history: history, color: color),
-          const SizedBox(height: 24),
+          const SizedBox(height: EmberSpace.xl),
           _CalendarCard(
             history: history,
             month: _month ?? DateTime(today.year, today.month),
@@ -81,7 +83,7 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
             onMonthChanged: (m) => setState(() => _month = m),
             onDayTap: (day) => _onDayTap(history, day),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: EmberSpace.xl),
           _ChartCard(
             history: history,
             range: _range,
@@ -140,20 +142,16 @@ class _StatsGrid extends StatelessWidget {
     return GridView(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 10,
-        crossAxisSpacing: 10,
-        mainAxisExtent: 84,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: MediaQuery.textScalerOf(context).scale(14) > 21 ? 1 : 2,
+        mainAxisSpacing: EmberSpace.md,
+        crossAxisSpacing: EmberSpace.md,
+        mainAxisExtent: 84 * (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 2.5),
       ),
       children: [
         for (final t in tiles)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(
-              color: EmberColors.surface,
-              borderRadius: BorderRadius.circular(16),
-            ),
+          EmberSurface(
+            padding: const EdgeInsets.symmetric(horizontal: EmberSpace.md, vertical: 6),
             child: Row(
               children: [
                 Expanded(
@@ -205,9 +203,8 @@ class _CalendarCard extends StatelessWidget {
     final canGoForward = DateTime(month.year, month.month).isBefore(DateTime(today.year, today.month));
     final doneThisMonth = doneDaysInMonth(history.doneDays, month);
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: EmberColors.surface, borderRadius: BorderRadius.circular(16)),
+    return EmberSurface(
+      padding: const EdgeInsets.all(EmberSpace.md),
       child: Column(
         children: [
           Row(
@@ -419,9 +416,8 @@ class _ChartCard extends StatelessWidget {
         summary = strings.yearSummary(_days(total));
         title = strings.daysDonePerMonth;
     }
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: EmberColors.surface, borderRadius: BorderRadius.circular(16)),
+    return EmberSurface(
+      padding: const EdgeInsets.all(EmberSpace.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

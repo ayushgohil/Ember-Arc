@@ -11,6 +11,8 @@ import '../../data/database.dart';
 import '../../data/milestones.dart';
 import '../../data/providers.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_surface.dart';
+import '../../theme/ember_design.dart';
 import '../common/ember_motion.dart';
 
 part 'time_off.dart';
@@ -249,12 +251,8 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Material(
-          color: EmberColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          child: Padding(padding: const EdgeInsets.all(16), child: child),
-        ),
+        padding: const EdgeInsets.only(bottom: EmberSpace.md),
+        child: EmberSurface(child: child),
       );
 }
 

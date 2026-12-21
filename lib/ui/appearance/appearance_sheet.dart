@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/providers.dart';
 import '../../l10n/strings.dart';
 import '../../theme/ember_theme.dart';
+import '../../theme/ember_design.dart';
 import '../../theme/interaction_controller.dart';
 import '../../theme/theme_controller.dart';
 import '../common/ember_motion.dart';
@@ -152,14 +153,14 @@ class _Swatch extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       key: Key('theme-${palette.id}'),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: EmberRadius.cardBorder,
       onTap: onTap,
       child: Container(
         width: 96,
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: palette.background,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: EmberRadius.cardBorder,
           border: Border.all(color: selected ? palette.accent : palette.track, width: selected ? 3 : 1.5),
         ),
         child: Column(

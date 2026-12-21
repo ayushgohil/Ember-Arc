@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_empty_state.dart';
+import '../../theme/ember_design.dart';
 import '../common/ember_motion.dart';
 import 'dashboard.dart';
 import 'up_next_fold.dart';
@@ -23,7 +25,7 @@ class DashboardControls extends ConsumerWidget {
         children: [
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: EmberSpace.page),
             child: Row(
               children: [
                 for (final status in DashboardStatus.values)
@@ -56,7 +58,7 @@ class DashboardControls extends ConsumerWidget {
           ),
           if (dashboard.hasCategories || category != null)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: EmberSpace.page),
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
@@ -160,17 +162,15 @@ class NoMatchingHabits extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
-      child: Column(
-        children: [
-          Icon(Icons.filter_alt_off_outlined, color: EmberColors.textMuted, size: 32),
-          const SizedBox(height: 12),
-          Text(strings.noHabitsMatchTheseFilters, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
-          TextButton(
-            onPressed: () => ref.read(dashboardFilterProvider.notifier).state = const DashboardFilter(),
-            child: Text(strings.clearFilters),
-          ),
-        ],
+      padding: const EdgeInsets.fromLTRB(EmberSpace.page, EmberSpace.xl, EmberSpace.page, EmberSpace.lg),
+      child: EmberEmptyState(
+        compact: true,
+        icon: Icons.filter_alt_off_outlined,
+        title: strings.noHabitsMatchTheseFilters,
+        action: TextButton(
+          onPressed: () => ref.read(dashboardFilterProvider.notifier).state = const DashboardFilter(),
+          child: Text(strings.clearFilters),
+        ),
       ),
     );
   }

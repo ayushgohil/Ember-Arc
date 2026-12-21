@@ -6,7 +6,8 @@ import '../../core/timer.dart';
 import '../../core/habit_icons.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
-import '../../theme/ember_theme.dart';
+import '../common/ember_surface.dart';
+import '../../theme/ember_design.dart';
 import '../common/ember_navigation.dart';
 import 'timer_screen.dart';
 
@@ -30,10 +31,10 @@ class RunningTimersBanner extends ConsumerWidget {
       );
       rows.add(
         Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Material(
-            color: EmberColors.surfaceHigh,
-            borderRadius: BorderRadius.circular(16),
+          padding: const EdgeInsets.only(bottom: EmberSpace.sm),
+          child: EmberSurface(
+            padding: EdgeInsets.zero,
+            raised: true,
             clipBehavior: Clip.antiAlias,
             child: ListTile(
               key: Key('timer-banner-${habit.id}'),
@@ -60,7 +61,7 @@ class RunningTimersBanner extends ConsumerWidget {
     }
     if (rows.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+      padding: const EdgeInsets.fromLTRB(EmberSpace.page, EmberSpace.xs, EmberSpace.page, EmberSpace.sm),
       child: Column(children: rows),
     );
   }

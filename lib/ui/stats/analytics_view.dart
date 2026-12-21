@@ -11,6 +11,8 @@ import '../../data/database.dart';
 import '../../data/providers.dart';
 import '../../l10n/strings.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_surface.dart';
+import '../../theme/ember_design.dart';
 import '../common/ember_motion.dart';
 import '../common/loading_state.dart';
 
@@ -194,7 +196,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> with AutomaticKee
             ),
             const SizedBox(height: 5),
             Text(_dates(_range), key: const Key('analytics-dates'), style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 12),
+            const SizedBox(height: EmberSpace.md),
             if (selected.isEmpty)
               _AnalyticsPanel(child: Column(
                 children: [
@@ -205,19 +207,19 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> with AutomaticKee
               ))
             else ...[
               _AnalyticsPanel(child: _ScoreCard(report.summary())),
-              const SizedBox(height: 12),
+              const SizedBox(height: EmberSpace.md),
               _AnalyticsPanel(child: _TrendCard(report.summary(), _dates(_range.previous))),
-              const SizedBox(height: 12),
+              const SizedBox(height: EmberSpace.md),
               _AnalyticsPanel(child: _PersonalCard(report.summary())),
-              const SizedBox(height: 12),
+              const SizedBox(height: EmberSpace.md),
               _AnalyticsPanel(child: _WeekdaysCard(report)),
-              const SizedBox(height: 12),
+              const SizedBox(height: EmberSpace.md),
               _AnalyticsPanel(child: _MonthsCard(report)),
               if (widget.habitId == null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: EmberSpace.md),
                 _AnalyticsPanel(child: _HabitsCard(report, selected, _select)),
                 if (widget.category == null) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: EmberSpace.md),
                   _AnalyticsPanel(child: _CategoriesCard(report, selected, _select)),
                 ],
               ],
@@ -234,11 +236,7 @@ class _AnalyticsPanel extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Material(
-    borderRadius: BorderRadius.circular(20),
-    color: EmberColors.surface,
-    child: Padding(padding: const EdgeInsets.all(16), child: child),
-  );
+  Widget build(BuildContext context) => EmberSurface(child: child);
 }
 
 String _percent(AnalyticsTotals totals) => totals.percent == null ? '—' : '${totals.percent}%';
