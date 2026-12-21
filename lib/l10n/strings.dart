@@ -1366,6 +1366,17 @@ enum AppLanguage {
         '$total में से $completedDays पूरे · औसत $average%',
         '$total માંથી $completedDays પૂરાં · સરેરાશ $average%',
       );
+  String get quickCheckIn => _pick('Quick check-in', 'तुरंत आदत दर्ज करें', 'ઝટપટ આદત નોંધો');
+  String get quickCheckShowCompleted => _pick('Show completed habits', 'पूरी हुई आदतें दिखाएँ', 'પૂર્ણ આદતો બતાવો');
+  String get quickCheckCustom => _pick('Custom', 'अपनी मात्रा', 'પોતાની માત્રા');
+  String get quickCheckFinishGoal => _pick('Finish goal', 'लक्ष्य पूरा करें', 'લક્ષ્ય પૂરું કરો');
+  String get quickCheckReset => _pick('Reset amount', 'मात्रा रीसेट करें', 'માત્રા રીસેટ કરો');
+  String get quickCheckInvalidAmount => _pick('Enter a valid amount.', 'मान्य मात्रा दर्ज करें।', 'માન્ય માત્રા દાખલ કરો.');
+  String get quickCheckUnavailable => _pick('The habit has changed. Check its current progress.', 'आदत बदल गई है। इसकी वर्तमान प्रगति देखें।', 'આદત બદલાઈ છે. તેની હાલની પ્રગતિ જુઓ.');
+  String get quickCheckUndoChanged => _pick('Progress changed since this check-in. Nothing was overwritten.', 'इस प्रविष्टि के बाद प्रगति बदल गई है। कोई डेटा नहीं बदला गया।', 'આ નોંધ પછી પ્રગતિ બદલાઈ છે. કોઈ ડેટા બદલાયો નથી.');
+  String quickCheckUndone(String name) => _pick('$name: check-in undone', '$name: प्रविष्टि वापस ली गई', '$name: નોંધ પાછી લીધી');
+  String get quickCheckHealthReadOnly => _pick('Synced from Health Connect.', 'Health Connect से सिंक किया गया।', 'Health Connectમાંથી સિંક થયું.');
+  String get quickCheckTimerActive => _pick('A timer is active. Open it to save time.', 'टाइमर सक्रिय है। समय सहेजने के लिए उसे खोलें।', 'ટાઇમર સક્રિય છે. સમય સાચવવા તેને ખોલો.');
   String get dashboardCustomize => _pick('Customize dashboard', 'डैशबोर्ड अपने अनुसार बनाएँ', 'ડૅશબોર્ડ કસ્ટમાઇઝ કરો');
   String get dashboardRingGrid => _pick('Ring grid', 'घेरों वाली ग्रिड', 'વર્તુળોની ગ્રિડ');
   String get dashboardRingGridHint => _pick('The signature Ember Arc progress rings', 'Ember Arc के खास प्रगति घेरे', 'Ember Arcનાં ખાસ પ્રગતિ વર્તુળો');

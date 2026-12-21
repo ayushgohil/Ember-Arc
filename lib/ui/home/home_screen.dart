@@ -34,6 +34,7 @@ import 'habit_details_sheet.dart';
 import 'habit_log_feedback.dart';
 import 'habit_tile.dart';
 import 'home_day_overview.dart';
+import 'quick_check_in_sheet.dart';
 
 String _habitActionLabel(HabitView view) {
   if (view.habit.healthMetric != 0) return strings.refreshHabitHealth;
@@ -183,6 +184,9 @@ class HomeScreen extends ConsumerWidget {
                 day: selectedDay,
                 views: viewsAsync.valueOrNull,
                 showSummary: preferences.showSummary,
+                onQuickCheck: viewsAsync.valueOrNull?.isNotEmpty == true
+                    ? () => showQuickCheckIn(context, selectedDay, viewsAsync.valueOrNull!)
+                    : null,
                 onCustomize: () => showDashboardCustomizeSheet(context),
                 onPickDay: () => _pickDay(context, ref, selectedDay),
                 onToday: () => ref.read(todayProvider.notifier).state = currentDay(),
@@ -445,10 +449,11 @@ class _CategoryHeader extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.day, required this.views, required this.showSummary, required this.onCustomize, required this.onPickDay, required this.onToday, required this.onNote, required this.onNotes, required this.onInsights});
+  const _Header({required this.day, required this.views, required this.showSummary, required this.onQuickCheck, required this.onCustomize, required this.onPickDay, required this.onToday, required this.onNote, required this.onNotes, required this.onInsights});
   final DateTime day;
   final List<HabitView>? views;
   final bool showSummary;
+  final VoidCallback? onQuickCheck;
   final VoidCallback onCustomize;
   final VoidCallback onPickDay;
   final VoidCallback onToday;
@@ -487,6 +492,13 @@ class _Header extends StatelessWidget {
     );
     final tools = Wrap(
       children: [
+        if (onQuickCheck != null)
+          IconButton(
+            key: const Key('home-quick-check'),
+            tooltip: strings.quickCheckIn,
+            onPressed: onQuickCheck,
+            icon: Icon(Icons.playlist_add_check_rounded, color: EmberColors.accentText),
+          ),
         IconButton(
           key: const Key('dashboard-customize'),
           tooltip: strings.dashboardCustomize,
