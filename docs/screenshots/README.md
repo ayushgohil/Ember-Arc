@@ -1,6 +1,6 @@
 # Ember Arc screenshots
 
-The [project README](../../README.md) shows the Android interface from [Ember Arc v0.3.0](https://github.com/ayushgohil/Ember-Arc/releases/tag/v0.3.0). Its banner puts Today between two tilted phones. Six different screens appear below it, each in its own expandable section.
+The [project README](../../README.md) shows the Android interface from [Ember Arc v0.3.0](https://github.com/ayushgohil/Ember-Arc/releases/tag/v0.3.0). Its banner puts Today between two tilted phones. Each of the six expandable sections features a different screen in front of two related views tilted outward.
 
 ## How the gallery was made
 
@@ -10,7 +10,7 @@ The device frames, shadows and background are presentation artwork. The screens 
 
 ## Updating the gallery
 
-Use a clean emulator or a separate test installation. Hide unrelated notifications, check for personal data and let transitions and temporary messages finish before capturing. Keep the dashboard legible in the foreground. Use different pages for the side phones and the individual gallery entries.
+Use a clean emulator or a separate test installation. Hide unrelated notifications, check for personal data and let transitions and temporary messages finish before capturing. Keep the featured phone upright and fully visible. Place two smaller phones behind it, tilted outward by 12 degrees. Use three distinct screens in each image and a different featured screen for each section.
 
 Keep the original demo PNGs and archived collage when updating the promotional artwork. Put new README images in a directory named for the release.
 
