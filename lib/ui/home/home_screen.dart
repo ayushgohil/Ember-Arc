@@ -17,6 +17,7 @@ import '../../theme/ember_design.dart';
 import '../add_habit/add_habit_screen.dart';
 import '../notes/notes_screen.dart';
 import '../review/review_screen.dart';
+import '../recovery/recovery_screen.dart';
 import 'up_next_fold.dart';
 import '../common/text_dialogs.dart';
 import '../common/ember_motion.dart';
@@ -243,6 +244,8 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                   SliverToBoxAdapter(child: DashboardControls(dashboard: dashboard)),
+                  if (selectedDay == currentDay())
+                    const SliverToBoxAdapter(child: HomeRecoveryPrompt()),
                   if (dashboard.visible.isEmpty)
                     const SliverToBoxAdapter(child: NoMatchingHabits())
                   else ...[

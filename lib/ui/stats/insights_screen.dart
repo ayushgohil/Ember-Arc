@@ -12,6 +12,7 @@ import '../../data/database.dart';
 import '../../data/insights.dart';
 import '../../theme/ember_theme.dart';
 import '../common/ember_surface.dart';
+import '../recovery/recovery_screen.dart';
 import '../../theme/ember_design.dart';
 import '../common/ember_motion.dart';
 import '../milestones/milestones_screen.dart';
@@ -112,6 +113,13 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                 builder: (_) => ReviewScreen(initialDay: widget.through, initialMode: ReviewMode.weekly),
               )),
             ),
+            if (widget.mainTab)
+              IconButton(
+                key: const Key('progress-recovery'),
+                tooltip: strings.recoveryTitle,
+                icon: const Icon(Icons.restart_alt_rounded),
+                onPressed: () => openRecoveryScreen(context),
+              ),
             if (widget.mainTab)
               IconButton(
                 key: const Key('progress-milestones'),

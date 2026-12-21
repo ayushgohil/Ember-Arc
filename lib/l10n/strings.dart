@@ -710,6 +710,73 @@ enum AppLanguage {
         'પડકાર કે ટૂંકા લક્ષ્ય માટે. તમારો ઇતિહાસ જળવાશે.',
       );
   String endDateSummary(String dayCount) => _pick('Ends on. $dayCount', 'आखिरी दिन। $dayCount', 'છેલ્લો દિવસ. $dayCount');
+  // Smart habit recovery
+  String get recoveryTitle => _pick('Habit recovery', 'आदत फिर शुरू करें', 'આદત ફરી શરૂ કરો');
+  String get recoveryFreshStart => _pick('A fresh start', 'एक नई शुरुआत', 'એક નવી શરૂઆત');
+  String get recoveryEncouragement => _pick(
+    'An unfinished goal does not erase earlier progress. Choose a habit and take one realistic next step.',
+    'अधूरा लक्ष्य पिछली प्रगति को नहीं मिटाता। एक आदत चुनें और एक व्यावहारिक अगला कदम लें।',
+    'અધૂરું લક્ષ્ય અગાઉની પ્રગતિને ભૂંસતું નથી. એક આદત પસંદ કરો અને શક્ય હોય તેવું એક આગળનું પગલું ભરો.',
+  );
+  String recoveryReadyCount(int count) => _pick(
+    '$count ${count == 1 ? 'habit ready' : 'habits ready'} for a fresh start',
+    '$count आदतें नई शुरुआत के लिए तैयार हैं',
+    '$count આદતો નવી શરૂઆત માટે તૈયાર છે',
+  );
+  String get recoveryHideToday => _pick('Hide recovery prompt today', 'आज यह सुझाव छिपाएँ', 'આજે આ સૂચન છુપાવો');
+  String get recoveryReady => _pick('Ready to restart', 'फिर शुरू करने के लिए तैयार', 'ફરી શરૂ કરવા તૈયાર');
+  String get recoveryRestarted => _pick('Back in motion today', 'आज फिर शुरुआत हुई', 'આજે ફરી શરૂઆત થઈ');
+  String recoveryLastUnfinished(String date) => _pick(
+    'Last unfinished goal period ended $date',
+    'पिछली अधूरी लक्ष्य अवधि $date को समाप्त हुई',
+    'છેલ્લો અધૂરો લક્ષ્ય સમયગાળો $date ના રોજ પૂરો થયો',
+  );
+  String recoveryUnfinishedPeriods(int count) => _pick(
+    '$count recent consecutive unfinished ${count == 1 ? 'goal period' : 'goal periods'}',
+    'हाल की लगातार $count अधूरी लक्ष्य अवधियाँ',
+    'તાજેતરના સતત $count અધૂરા લક્ષ્ય સમયગાળા',
+  );
+  String recoveryPreviousWins(int count) => _pick(
+    '$count recent completed ${count == 1 ? 'goal period still counts' : 'goal periods still count'}',
+    'हाल की $count पूरी लक्ष्य अवधियाँ अब भी गिनी जाती हैं',
+    'તાજેતરના $count પૂરા થયેલા લક્ષ્ય સમયગાળા હજુ ગણાય છે',
+  );
+  String get recoveryNextStep => _pick(
+    'Start with a manageable step and record only what you actually do.',
+    'एक आसान कदम से शुरू करें और केवल वही दर्ज करें जो आप वास्तव में करते हैं।',
+    'શક્ય હોય એવા પગલાથી શરૂઆત કરો અને ખરેખર જે કરો તે જ નોંધો.',
+  );
+  String get recoveryLoggedToday => _pick(
+    'You have recorded real progress today. That is a fresh start, even if the goal is not complete yet.',
+    'आज आपने वास्तविक प्रगति दर्ज की है। यह नई शुरुआत है, भले ही लक्ष्य अभी पूरा न हुआ हो।',
+    'આજે તમે ખરેખર પ્રગતિ નોંધાવી છે. લક્ષ્ય હજુ પૂરું ન થયું હોય તો પણ આ નવી શરૂઆત છે.',
+  );
+  String get recoveryOpenHabit => _pick('Open check-in', 'प्रविष्टि खोलें', 'નોંધ ખોલો');
+  String get recoveryViewProgress => _pick('View progress', 'प्रगति देखें', 'પ્રગતિ જુઓ');
+  String get recoveryReviewGoal => _pick('Review goal', 'लक्ष्य की समीक्षा करें', 'લક્ષ્યની સમીક્ષા કરો');
+  String get recoveryAdjustHint => _pick(
+    'If you change your goal, choose From today to keep earlier goals as they were.',
+    'लक्ष्य बदलने पर पुराने लक्ष्यों को वैसे ही रखने के लिए आज से चुनें।',
+    'લક્ષ્ય બદલો તો અગાઉના લક્ષ્યો યથાવત્ રાખવા આજથી પસંદ કરો.',
+  );
+  String get recoveryEmptyTitle => _pick('No restart suggestions today', 'आज फिर शुरू करने का कोई सुझाव नहीं', 'આજે ફરી શરૂ કરવાનું કોઈ સૂચન નથી');
+  String get recoveryEmptyHint => _pick(
+    'Keep following your own schedule. Come back here whenever you want to review a fresh start.',
+    'अपने तय कार्यक्रम का पालन करते रहें। जब नई शुरुआत की समीक्षा करनी हो, यहाँ लौटें।',
+    'તમારા પોતાના સમયપત્રક પ્રમાણે ચાલતા રહો. નવી શરૂઆતની સમીક્ષા કરવી હોય ત્યારે અહીં પાછા આવો.',
+  );
+  String get recoveryNeedBreak => _pick('Need a break?', 'विराम चाहिए?', 'વિરામ જોઈએ છે?');
+  String get recoveryBreakHint => _pick(
+    'You can plan time off using your existing time-off controls. Nothing is changed automatically.',
+    'मौजूदा छुट्टी नियंत्रण से विराम की योजना बना सकते हैं। कुछ भी अपने आप नहीं बदलता।',
+    'હાલના રજાના નિયંત્રણથી વિરામનું આયોજન કરી શકો છો. કંઈ પણ આપમેળે બદલાતું નથી.',
+  );
+  String get recoveryRulesHint => _pick(
+    'Suggestions use finished goal periods from the last 28 habit days, exclude protected and off days under the goal rules, and skip inactive, Health Connect and limit habits. They never change logs, streaks or goals.',
+    'सुझाव पिछले 28 आदत दिनों की समाप्त लक्ष्य अवधियों पर आधारित हैं। लक्ष्य नियमों के अनुसार सुरक्षित और विराम के दिन, निष्क्रिय आदतें, Health Connect और सीमा वाली आदतें शामिल नहीं होतीं। रिकॉर्ड, सिलसिले या लक्ष्य कभी अपने आप नहीं बदलते।',
+    'સૂચનો છેલ્લા 28 આદતના દિવસોના પૂરા થયેલા લક્ષ્ય સમયગાળા પરથી આવે છે. લક્ષ્યના નિયમો મુજબ સુરક્ષિત દિવસો, વિરામના દિવસો, નિષ્ક્રિય આદતો, Health Connect અને મર્યાદાવાળી આદતો સામેલ નથી. નોંધો, સળંગ ક્રમ કે લક્ષ્યો આપમેળે બદલાતા નથી.',
+  );
+
   // Shareable images
   String get shareCardTitle => _pick('Share progress card', 'प्रगति कार्ड साझा करें', 'પ્રગતિ કાર્ડ શેર કરો');
   String get shareCardFormat => _pick('Image format', 'चित्र का प्रारूप', 'ચિત્રનું સ્વરૂપ');
