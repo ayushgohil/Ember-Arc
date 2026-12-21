@@ -123,7 +123,9 @@ List<int>? libraryReorder({
       libraryStatus(habit, today) == LibraryStatus.active).map((h) => h.id).toList();
   if (visible.length != active.length ||
       oldIndex < 0 || oldIndex >= active.length ||
-      newIndex < 0 || newIndex >= active.length) return null;
+      newIndex < 0 || newIndex >= active.length) {
+    return null;
+  }
   for (var i = 0; i < active.length; i++) {
     if (visible[i] != active[i]) return null;
   }
