@@ -1095,6 +1095,24 @@ enum AppLanguage {
   String get addAHabit => _pick('Add a habit', 'आदत जोड़ें', 'આદત ઉમેરો');
 
   // Habit library
+  String get librarySearch => _pick('Search habits', 'आदतें खोजें', 'આદતો શોધો');
+  String get libraryDefaultOrder => _pick('Default order', 'सामान्य क्रम', 'મૂળ ક્રમ');
+  String get libraryNameOrder => _pick('Name (A–Z)', 'नाम (अ–ज्ञ)', 'નામ (અ–જ્ઞ)');
+  String get libraryNewest => _pick('Newest first', 'नई आदतें पहले', 'નવી આદતો પહેલાં');
+  String get libraryCompletionRate => _pick('Completion rate', 'पूरा होने की दर', 'પૂર્ણતાનો દર');
+  String get librarySort => _pick('Sort habits', 'आदतों का क्रम', 'આદતોનો ક્રમ');
+  String get libraryCategory => _pick('Filter by category', 'श्रेणी से फ़िल्टर करें', 'શ્રેણીથી ફિલ્ટર કરો');
+  String get libraryMoveUp => _pick('Move up', 'ऊपर ले जाएँ', 'ઉપર ખસેડો');
+  String get libraryMoveDown => _pick('Move down', 'नीचे ले जाएँ', 'નીચે ખસેડો');
+  String get libraryReorderDisabled => _pick('Clear filters and select Default order to rearrange habits.', 'आदतों का क्रम बदलने के लिए फ़िल्टर हटाएँ और सामान्य क्रम चुनें।', 'આદતોનો ક્રમ બદલવા ફિલ્ટર દૂર કરો અને મૂળ ક્રમ પસંદ કરો.');
+  String libraryResults(int count) => _pick('$count ${count == 1 ? 'habit' : 'habits'}', '$count आदतें', '$count આદતો');
+  String libraryPausedOn(String date) => _pick('Paused $date', '$date को रुकी', '$date ના રોજ થોભાવેલી');
+  String libraryArchivedOn(String date) => _pick('Archived $date', '$date को संग्रहित', '$date ના રોજ સંગ્રહિત');
+  String libraryActionsFor(String name) => _pick('Actions: $name', 'कार्रवाइयाँ: $name', 'ક્રિયાઓ: $name');
+  String get libraryArchiveConfirm => _pick('Archive this habit?', 'यह आदत संग्रहित करें?', 'આ આદત સંગ્રહિત કરવી?');
+  String get libraryNoProgress => _pick('No progress yet', 'अभी प्रगति नहीं', 'હજુ પ્રગતિ નથી');
+  String get libraryHistoryUnavailable => _pick('Progress unavailable', 'प्रगति उपलब्ध नहीं है', 'પ્રગતિ ઉપલબ્ધ નથી');
+
   String get reorder => _pick('Reorder', 'क्रम बदलें', 'ક્રમ બદલો');
   String get paused => _pick('Paused', 'रुकी हुई', 'થોભાવેલી');
   String get archived => _pick('Archived', 'संग्रहीत', 'સંગ્રહિત');

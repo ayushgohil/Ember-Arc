@@ -317,7 +317,8 @@ HabitHistory buildHistory(Habit habit, GoalTimeline timeline, Map<String, int> a
 }
 
 /// Live history for one habit (by id). Null while loading or if it is gone.
-final habitHistoryProvider = Provider.family<HabitHistory?, int>((ref, id) {
+/// Drop unused family instances when detail or library cards leave the screen.
+final habitHistoryProvider = Provider.autoDispose.family<HabitHistory?, int>((ref, id) {
   ref.watch(dayStartProvider);
   final today = currentDay();
   final habits = ref.watch(allHabitsProvider).valueOrNull;
