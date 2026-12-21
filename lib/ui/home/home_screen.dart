@@ -27,6 +27,7 @@ import 'dashboard_controls.dart';
 import 'habit_details_sheet.dart';
 import 'habit_log_feedback.dart';
 import 'habit_tile.dart';
+import 'home_day_overview.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -247,18 +248,23 @@ class HomeScreen extends ConsumerWidget {
   }
 
   Widget _buildGrid(BuildContext context, WidgetRef ref, List<HabitView> list, DateTime day) {
-    const spacing = 14.0;
+    const spacing = 12.0;
     const sidePadding = 20.0;
     return SliverLayoutBuilder(
       builder: (context, constraints) {
-        final columns = (constraints.crossAxisExtent / 120).floor().clamp(2, 6);
-        final tileWidth = (constraints.crossAxisExtent - sidePadding * 2 - spacing * (columns - 1)) / columns;
+        final available = constraints.crossAxisExtent - sidePadding * 2;
+        // Keep readable text and a generous tap target at large text sizes,
+        // even when that means showing just one card per row.
+        final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+        final minWidth = 112 * scale.clamp(1.0, 2.5);
+        final columns = ((available + spacing) / (minWidth + spacing)).floor().clamp(1, 6);
+        final tileWidth = (available - spacing * (columns - 1)) / columns;
         return SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: sidePadding),
             child: Wrap(
               spacing: spacing,
-              runSpacing: 22,
+              runSpacing: spacing,
               children: [
                 for (final view in list)
                   SizedBox(
@@ -272,6 +278,15 @@ class HomeScreen extends ConsumerWidget {
                       color: Color(view.habit.colorValue),
                       progress: view.progress,
                       celebrateCompletion: !view.habit.limitMode,
+                      statusLabel: view.isProtected
+                          ? strings.streakProtected
+                          : !view.isDueOn(day)
+                              ? strings.offDay
+                              : view.progressText ?? (view.isDone
+                                  ? strings.completed
+                                  : view.progress > 0
+                                      ? '${(view.progress * 100).round()}%'
+                                      : strings.toDo),
                       streakLabel: view.streak.shortLabel,
                       streakActive: view.streak.length > 0,
                       atRisk: view.atRisk && !view.isDone,
@@ -299,7 +314,7 @@ class _CategoryHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 0, 22, 14),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
       child: Row(
         children: [
           Flexible(
@@ -330,130 +345,144 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final total = views?.where((v) => v.isDueOn(day)).length ?? 0;
-    final done = views?.where((v) => v.isDueOn(day) && v.isDone).length ?? 0;
+    final due = views?.where((v) => v.isDueOn(day)).toList() ?? const <HabitView>[];
+    final done = due.where((v) => v.isDone).length;
     final isToday = dayKey(day) == currentDayKey();
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        MediaQuery.sizeOf(context).width < 380 ? 10 : 20, 20,
-        MediaQuery.sizeOf(context).width < 380 ? 10 : 20, 18,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Image.asset(
-                'assets/branding/ember_arc_basic_dark.png',
-                width: 24,
-                height: 24,
-                excludeFromSemantics: true,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text('Ember Arc', style: textTheme.labelLarge?.copyWith(color: EmberColors.ember, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
-                ),
-              ),
-              IconButton(
-                tooltip: strings.milestones,
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => const MilestonesScreen(),
-                )),
-                icon: Icon(Icons.emoji_events_outlined, color: EmberColors.glow),
-              ),
-              IconButton(
-                tooltip: strings.dailyNote,
-                onPressed: onNote,
-                icon: const Icon(Icons.note_alt_outlined),
-              ),
-              IconButton(
-                tooltip: strings.habitLibrary,
-                onPressed: onLibrary,
-                icon: const Icon(Icons.inventory_2_outlined),
-              ),
-              IconButton(
-                key: const Key('appearance-button'),
-                tooltip: strings.lookAndDay,
-                onPressed: () => showAppearanceSheet(context),
-                icon: const Icon(Icons.palette_outlined),
-              ),
-              IconButton(
-                tooltip: strings.backUpRestore,
-                onPressed: onBackup,
-                icon: const Icon(Icons.cloud_upload_outlined),
-              ),
-            ],
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+
+    final brand = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image.asset(
+          'assets/branding/ember_arc_basic_dark.png',
+          width: 26,
+          height: 26,
+          excludeFromSemantics: true,
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            'Ember Arc',
+            style: textTheme.titleSmall?.copyWith(
+              color: EmberColors.ember,
+              fontWeight: FontWeight.w800,
+            ),
           ),
-          const SizedBox(height: 14),
-          InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: onPickDay,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
+        ),
+      ],
+    );
+    final tools = Wrap(
+      children: [
+        IconButton(
+          tooltip: strings.milestones,
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const MilestonesScreen(),
+          )),
+          icon: Icon(Icons.emoji_events_outlined, color: EmberColors.glow),
+        ),
+        IconButton(
+          tooltip: strings.dailyNote,
+          onPressed: onNote,
+          icon: const Icon(Icons.note_alt_outlined),
+        ),
+        IconButton(
+          tooltip: strings.habitLibrary,
+          onPressed: onLibrary,
+          icon: const Icon(Icons.inventory_2_outlined),
+        ),
+        IconButton(
+          key: const Key('appearance-button'),
+          tooltip: strings.lookAndDay,
+          onPressed: () => showAppearanceSheet(context),
+          icon: const Icon(Icons.palette_outlined),
+        ),
+        IconButton(
+          tooltip: strings.backUpRestore,
+          onPressed: onBackup,
+          icon: const Icon(Icons.cloud_upload_outlined),
+        ),
+      ],
+    );
+    // Only the date area opens the picker; adjacent actions have their own
+    // independent targets rather than nested buttons inside the date target.
+    final date = InkWell(
+      key: const Key('home-date-picker'),
+      borderRadius: BorderRadius.circular(12),
+      onTap: onPickDay,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(isToday ? DateFormat('EEEE').format(day) : DateFormat('EEEE, d MMM').format(day),
-                            style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
-                        Text(isToday ? DateFormat('d MMMM').format(day) : strings.pastDayEditYourHistory,
-                            style: textTheme.titleSmall?.copyWith(color: EmberColors.textMuted)),
-                      ],
-                    ),
+                  Text(
+                    isToday ? DateFormat('EEEE').format(day) : DateFormat('EEEE, d MMM').format(day),
+                    style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
                   ),
-                  if (!isToday) TextButton(onPressed: onToday, child: Text(strings.today)),
-                  IconButton(
-                    key: const Key('home-insights'),
-                    tooltip: strings.insights,
-                    onPressed: onInsights,
-                    icon: Icon(Icons.insights_rounded, color: EmberColors.glow),
+                  Text(
+                    isToday ? DateFormat('d MMMM').format(day) : strings.pastDayEditYourHistory,
+                    style: textTheme.bodyMedium?.copyWith(color: EmberColors.textMuted),
                   ),
-                  IconButton(
-                    key: const Key('notes-button'),
-                    tooltip: strings.allNotes,
-                    onPressed: onNotes,
-                    icon: Icon(Icons.sticky_note_2_outlined, color: EmberColors.textMuted),
-                  ),
-                  Icon(Icons.calendar_month_rounded, color: EmberColors.glow),
                 ],
               ),
             ),
-          ),
-          if (total > 0) ...[
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(child: Text(strings.dueSummary(done, total), style: textTheme.bodyMedium)),
-                const SizedBox(width: 10),
-                Text('${(100 * done / total).round()}%',
-                    style: textTheme.titleSmall?.copyWith(color: EmberColors.glow, fontWeight: FontWeight.w700)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            TweenAnimationBuilder<double>(
-              tween: Tween<double>(end: done / total),
-              duration: EmberMotion.duration(context, EmberMotion.emphasis),
-              curve: EmberMotion.curve,
-              builder: (_, value, __) => LinearProgressIndicator(
-                key: const Key('day-progress'),
-                value: value,
-                minHeight: 7,
-                borderRadius: BorderRadius.circular(6),
-                color: EmberColors.ember,
-                backgroundColor: EmberColors.track,
-                semanticsLabel: strings.dueHabitsCompleted,
-              ),
-            ),
-          ] else if (views?.isNotEmpty ?? false) ...[
-            const SizedBox(height: 12),
-            Text(strings.noHabitsDueOnThisDay, style: textTheme.bodyMedium?.copyWith(color: EmberColors.textMuted)),
+            const SizedBox(width: 4),
+            Icon(Icons.calendar_month_rounded, color: EmberColors.glow, size: 20),
           ],
-        ],
+        ),
+      ),
+    );
+    final dayTools = Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (!isToday) TextButton(onPressed: onToday, child: Text(strings.today)),
+        IconButton(
+          key: const Key('home-insights'),
+          tooltip: strings.insights,
+          onPressed: onInsights,
+          icon: Icon(Icons.insights_rounded, color: EmberColors.glow),
+        ),
+        IconButton(
+          key: const Key('notes-button'),
+          tooltip: strings.allNotes,
+          onPressed: onNotes,
+          icon: Icon(Icons.sticky_note_2_outlined, color: EmberColors.textMuted),
+        ),
+      ],
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final stacked = constraints.maxWidth < 350 || scale > 1.25;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (stacked) ...[
+                brand,
+                Align(alignment: Alignment.centerRight, child: tools),
+              ] else
+                Row(children: [Expanded(child: brand), tools]),
+              const SizedBox(height: 10),
+              if (stacked || (!isToday && constraints.maxWidth < 430)) ...[
+                date,
+                Align(alignment: Alignment.centerRight, child: dayTools),
+              ] else
+                Row(children: [Expanded(child: date), dayTools]),
+              if (views?.isNotEmpty ?? false) ...[
+                const SizedBox(height: 10),
+                HomeDayOverview(
+                  key: ValueKey(dayKey(day)),
+                  done: done,
+                  total: due.length,
+                ),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -530,7 +559,7 @@ class _UpNextState extends ConsumerState<_UpNext> {
     ];
     final pending = ordered.where((v) => v.isDueOn(day) && !v.isDone).length;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 22),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -539,12 +568,21 @@ class _UpNextState extends ConsumerState<_UpNext> {
             borderRadius: BorderRadius.circular(8),
             onTap: () => ref.read(upNextFoldProvider.notifier).set(!open),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
+              padding: const EdgeInsets.symmetric(vertical: 10),
               child: Row(
                 children: [
-                  Text(strings.upNext, style: Theme.of(context).textTheme.labelLarge?.copyWith(letterSpacing: strings == AppLanguage.en ? 1.8 : 0, fontWeight: FontWeight.w800)),
-                  const Spacer(),
-                  Text(strings.remaining(pending), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: EmberColors.textMuted)),
+                  Expanded(
+                    child: Text(strings.upNext, style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      letterSpacing: strings == AppLanguage.en ? 1.2 : 0,
+                      fontWeight: FontWeight.w800,
+                    )),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(strings.remaining(pending),
+                      textAlign: TextAlign.end,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: EmberColors.textMuted)),
+                  ),
                   const SizedBox(width: 4),
                   AnimatedRotation(
                     turns: open ? 0.5 : 0,

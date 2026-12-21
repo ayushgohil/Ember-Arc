@@ -78,7 +78,7 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 
 **Tracking**
 - Tap a ring to log a habit or long-press for details, editing, pausing, archiving and deleting
-- Give habits a category in Basics, group their rings, or filter by category and status. The progress bar always covers the full day.
+- Give habits a category in Basics, group their rings, or filter by category and status. The daily progress card always covers the full day. Habit cards show saved counts, goal status, streaks and protected or off days. The grid adapts to screen width and larger text.
 - Normal, negative ("keep under this limit") and timed habits; habits that need several taps a day, such as 8 glasses of water
 - Schedules: every day, chosen weekdays, N times a week, every N days, and weekly, fortnightly, monthly or yearly goals
 - Log past days, add a note for each day, undo, and set the hour your day starts

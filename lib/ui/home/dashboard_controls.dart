@@ -57,49 +57,61 @@ class DashboardControls extends ConsumerWidget {
           if (dashboard.hasCategories || category != null)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  Flexible(
-                    child: TextButton(
-                      key: const Key('category-filter'),
-                      onPressed: () => _chooseCategory(context, ref),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.folder_outlined, size: 18),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              category == null ? strings.allCategories : category.isEmpty ? strings.uncategorized : category,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                  final stackControls = constraints.maxWidth < 320 || scale > 1.25;
+                  final categoryButton = TextButton(
+                    key: const Key('category-filter'),
+                    onPressed: () => _chooseCategory(context, ref),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.folder_outlined, size: 18),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            category == null ? strings.allCategories : category.isEmpty ? strings.uncategorized : category,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          const Icon(Icons.expand_more_rounded, size: 18),
+                        ),
+                        const Icon(Icons.expand_more_rounded, size: 18),
+                      ],
+                    ),
+                  );
+                  final groupButton = FilterChip(
+                    key: const Key('group-rings'),
+                    label: Text(strings.groupRings, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    selected: grouped,
+                    onSelected: (value) => ref.read(groupRingsProvider.notifier).set(value),
+                  );
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(child: categoryButton),
+                          if (category != null)
+                            IconButton(
+                              tooltip: strings.clearCategoryFilter,
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              onPressed: () => ref.read(dashboardFilterProvider.notifier).state =
+                                  DashboardFilter(status: filter.status),
+                            ),
+                          if (dashboard.canGroup && !stackControls)
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: groupButton,
+                              ),
+                            ),
                         ],
                       ),
-                    ),
-                  ),
-                  if (category != null)
-                    IconButton(
-                      tooltip: strings.clearCategoryFilter,
-                      icon: const Icon(Icons.close_rounded, size: 18),
-                      onPressed: () => ref.read(dashboardFilterProvider.notifier).state =
-                          DashboardFilter(status: filter.status),
-                    ),
-                  if (dashboard.canGroup)
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: FilterChip(
-                          key: const Key('group-rings'),
-                          label: Text(strings.groupRings, overflow: TextOverflow.ellipsis),
-                          selected: grouped,
-                          onSelected: (value) => ref.read(groupRingsProvider.notifier).set(value),
-                        ),
-                      ),
-                    ),
-                ],
+                      if (dashboard.canGroup && stackControls) groupButton,
+                    ],
+                  );
+                },
               ),
             ),
         ],
@@ -153,7 +165,7 @@ class NoMatchingHabits extends ConsumerWidget {
         children: [
           Icon(Icons.filter_alt_off_outlined, color: EmberColors.textMuted, size: 32),
           const SizedBox(height: 12),
-          Text(strings.noHabitsMatchTheseFilters, style: Theme.of(context).textTheme.titleMedium),
+          Text(strings.noHabitsMatchTheseFilters, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
           TextButton(
             onPressed: () => ref.read(dashboardFilterProvider.notifier).state = const DashboardFilter(),
             child: Text(strings.clearFilters),

@@ -19,6 +19,7 @@ class HabitTile extends StatelessWidget {
     required this.streakLabel,
     required this.streakActive,
     this.atRisk = false,
+    this.statusLabel,
     this.celebrateCompletion = true,
     required this.onTap,
     required this.onLongPress,
@@ -34,6 +35,9 @@ class HabitTile extends StatelessWidget {
   /// Skipping today would end the streak: the flame turns into a warning.
   final bool atRisk;
 
+  /// A concise saved-state label, such as a count, off day or protection.
+  final String? statusLabel;
+
   /// Limit-based goals show their state without a positive-goal celebration.
   final bool celebrateCompletion;
   final VoidCallback onTap;
@@ -42,11 +46,17 @@ class HabitTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final done = progress >= 1;
+    final surface = done
+        ? Color.alphaBlend(color.withValues(alpha: .08), EmberColors.surface)
+        : EmberColors.surface;
+    final ringColor = _readableRingColor(color, surface);
+    final semanticProgress = strings.habitProgress((progress * 100).round(), streakLabel);
 
     return Semantics(
       button: true,
       label: name,
-      value: strings.habitProgress((progress * 100).round(), streakLabel),
+      value: statusLabel == null ? semanticProgress : '$semanticProgress · $statusLabel',
       hint: strings.habitRingHint,
       onTap: onTap,
       onLongPress: onLongPress,
@@ -55,51 +65,95 @@ class HabitTile extends StatelessWidget {
         excludeFromSemantics: true,
         onTap: onTap,
         onLongPress: onLongPress,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _HabitRing(
-              progress: progress,
-              color: color,
-              icon: icon,
-              celebrateCompletion: celebrateCompletion,
+        child: AnimatedContainer(
+          duration: EmberMotion.duration(context, EmberMotion.emphasis),
+          curve: EmberMotion.curve,
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 9),
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: done
+                  ? Color.alphaBlend(ringColor.withValues(alpha: .30), EmberColors.track)
+                  : EmberColors.track,
             ),
-            const SizedBox(height: 8),
-            Text(
-              name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 2),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  atRisk ? Icons.warning_amber_rounded : Icons.local_fire_department_rounded,
-                  key: atRisk ? const Key('streak-at-risk') : null,
-                  size: 14,
-                  color: atRisk ? const Color(0xFFFF5A5F) : (streakActive ? EmberColors.glow : EmberColors.textMuted),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 86),
+                child: _HabitRing(
+                  progress: progress,
+                  color: ringColor,
+                  icon: icon,
+                  celebrateCompletion: celebrateCompletion,
                 ),
-                const SizedBox(width: 2),
-                Flexible(
-                  child: Text(
-                    streakLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: streakActive ? EmberColors.glow : EmberColors.textMuted,
-                    ),
-                  ),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              if (statusLabel != null) ...[
+                const SizedBox(height: 3),
+                Text(
+                  statusLabel!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: textTheme.labelSmall?.copyWith(color: EmberColors.textMuted),
                 ),
               ],
-            ),
-          ],
+              const SizedBox(height: 3),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    atRisk ? Icons.warning_amber_rounded : Icons.local_fire_department_rounded,
+                    key: atRisk ? const Key('streak-at-risk') : null,
+                    size: 14,
+                    color: atRisk ? const Color(0xFFFF5A5F) : (streakActive ? EmberColors.glow : EmberColors.textMuted),
+                  ),
+                  const SizedBox(width: 3),
+                  Flexible(
+                    child: Text(
+                      streakLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: streakActive ? EmberColors.glow : EmberColors.textMuted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// Preserve the chosen habit hue where possible, but keep very pale rings
+/// visible on light palettes (and very dark rings on dark palettes).
+Color _readableRingColor(Color color, Color surface) {
+  final background = surface.computeLuminance();
+  final endpoint = background > .179 ? Colors.black : Colors.white;
+  for (var step = 0; step < 10; step++) {
+    final candidate = Color.lerp(color, endpoint, step / 10)!;
+    final foreground = candidate.computeLuminance();
+    final contrast = foreground > background
+        ? (foreground + .05) / (background + .05)
+        : (background + .05) / (foreground + .05);
+    if (contrast >= 3) return candidate;
+  }
+  return endpoint;
 }
 
 /// The saved progress and the short-lived completion effect have independent
