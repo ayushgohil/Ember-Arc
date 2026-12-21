@@ -1,0 +1,131 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:ember/app.dart';
+import 'package:ember/core/day.dart';
+import 'package:ember/core/streak.dart';
+import 'package:ember/data/database.dart';
+import 'package:ember/data/providers.dart';
+import 'package:ember/main.dart' as app;
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ember/ui/home/dashboard_preferences.dart';
+import 'package:ember/ui/notes/notes_screen.dart';
+import 'package:ember/ui/review/review_screen.dart';
+import 'package:ember/ui/stats/habit_stats_screen.dart';
+import 'package:ember/ui/milestones/milestones_screen.dart';
+import 'package:ember/ui/timer/timer_screen.dart';
+import 'package:ember/core/review.dart';
+
+Future<void> seed() async {
+  final db = AppDatabase();
+  final today = currentDay();
+  try {
+    expect(await db.select(db.habits).get(), isEmpty);
+    final demos = [
+      (name: 'Morning walk', category: 'Health', icon: 'walk', color: 0xFF57C996, target: 1, unit: '', step: 1, timed: false, logged: 1),
+      (name: 'Drink water', category: 'Health', icon: 'water', color: 0xFF5E9BFF, target: 2000, unit: 'ml', step: 250, timed: false, logged: 1250),
+      (name: 'Meditate', category: 'Health', icon: 'meditate', color: 0xFFAE90FF, target: 1, unit: '', step: 1, timed: false, logged: 1),
+      (name: 'Read', category: 'Growth', icon: 'book', color: 0xFFFFB45E, target: 20, unit: 'pages', step: 5, timed: false, logged: 20),
+      (name: 'Deep work', category: 'Growth', icon: 'code', color: 0xFFFF7647, target: 3000, unit: '', step: 1, timed: true, logged: 1500),
+      (name: 'Journal', category: 'Growth', icon: 'journal', color: 0xFFF48FB1, target: 1, unit: '', step: 1, timed: false, logged: 0),
+    ];
+    await db.transaction(() async {
+      for (var h = 0; h < demos.length; h++) {
+        final d = demos[h];
+        final id = await db.insertHabit(HabitsCompanion.insert(
+          name: d.name, category: Value(d.category), iconKey: d.icon,
+          colorValue: d.color, dailyTarget: Value(d.timed ? 1 : d.target),
+          unitLabel: Value(d.unit), stepSize: Value(d.step),
+          taskType: Value(d.timed ? HabitTaskType.timed.index : HabitTaskType.normal.index),
+          targetDurationSeconds: Value(d.timed ? d.target : 1800),
+          sessionSeconds: Value(d.timed ? 1500 : 0),
+          sortOrder: Value(h), createdAt: Value(addDays(today, -83)),
+        ));
+        for (var offset = 83; offset > 0; offset--) {
+          final pattern = (offset * 13 + h * 7 + offset ~/ 7 * 3) % 19;
+          final complete = (offset <= 2) || (h == 0 && offset <= 12) || (h == 3 && offset <= 8) ||
+              pattern < (offset <= 14 ? 15 : 12);
+          final amount = complete ? d.target : (d.target > 1 && pattern < 17 ? (d.target ~/ 2) : 0);
+          if (amount > 0) {
+            await db.setCompletion(habitId: id, day: dayKey(addDays(today, -offset)), amount: amount);
+          }
+        }
+        if (d.logged > 0) await db.setCompletion(habitId: id, day: dayKey(today), amount: d.logged);
+      }
+      await db.setDayNote(day: dayKey(addDays(today, -1)), note: 'A quiet morning walk and twenty pages before work.');
+      await db.setDayNote(day: dayKey(today), note: 'Took the long route by the lake. Saw a kingfisher just before the bridge.');
+      await db.setNotePinned(day: dayKey(today), pinned: true);
+      await db.setDayNote(day: dayKey(addDays(today, -2)), note: 'Left my book on the breakfast table. It made starting easy.');
+      await db.setDayNote(day: dayKey(addDays(today, -4)), note: 'Put my phone in the next room for the first focus session.');
+      await db.setDayNote(day: dayKey(addDays(today, -6)), note: 'Five quiet minutes on the balcony before the city woke up.');
+    });
+  } finally {
+    await db.close();
+  }
+}
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('Capture Ember Arc with sample local history', (tester) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('group_rings', false);
+    await prefs.setBool('welcome_completed', true);
+    await prefs.setString('recovery_prompt_dismissed_day', currentDayKey());
+    await prefs.setString(dashboardPreferencesKey,
+        const DashboardPreferences(upNextOverride: false, density: DashboardDensity.compact).encode());
+    await seed();
+    await app.main();
+    Future<void> settle() async {
+      for (var i = 0; i < 12; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 140));
+        await tester.pump();
+      }
+    }
+    Future<void> capture(String name) async {
+      await settle();
+      debugPrint('SCREEN_READY_$name');
+      await Future<void>.delayed(const Duration(seconds: 3));
+    }
+    await settle();
+    final container = ProviderScope.containerOf(tester.element(find.byType(EmberApp)), listen: false);
+    final db = container.read(databaseProvider);
+    final habits = await db.select(db.habits).get();
+    final walk = habits.singleWhere((h) => h.name == 'Morning walk');
+    final focus = habits.singleWhere((h) => h.name == 'Deep work');
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    Future<void> open(Widget page, String name) async {
+      nav.push(MaterialPageRoute<void>(builder: (_) => page));
+      await capture(name);
+      nav.pop();
+      await settle();
+    }
+    Future<void> tap(String key) async {
+      await tester.tap(find.byKey(Key(key)).first);
+      await settle();
+    }
+    await capture('today');
+    await open(HabitStatsScreen(habitId: walk.id), 'history');
+    await open(const NotesScreen(), 'journal');
+    await open(ReviewScreen(initialDay: currentDay()), 'review');
+    await open(ReviewScreen(initialDay: addDays(startOfWeek(currentDay()), -1),
+        initialMode: ReviewMode.weekly), 'weekly');
+    await open(const MilestonesScreen(), 'milestones');
+    await tap('main-nav-habits');
+    await capture('library');
+    await tap('main-nav-progress');
+    await capture('progress');
+    await tap('analytics-tab');
+    await capture('analytics');
+    await tap('main-nav-today');
+    final now = DateTime.now();
+    await db.startTimer(focus.id, now.subtract(const Duration(minutes: 14, seconds: 37)));
+    await db.pauseTimer(focus.id, now);
+    await open(TimerScreen(habitId: focus.id), 'timer');
+    await tap('home-review');
+    await tap('review-share-card');
+    await capture('share');
+  }, timeout: const Timeout(Duration(minutes: 6)));
+}

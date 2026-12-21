@@ -1,0 +1,70 @@
+name: Capture Ember Arc on Android
+on:
+  push:
+    branches: [docs/ember-arc-gallery]
+    paths: ['.github/workflows/ember-arc-gallery.yml', 'tool/readme_capture/**']
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: github.repository == 'ayushgohil/Ember-Arc'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare Android emulator
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('pubspec.lock', 'android/**/*.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+      - name: Prepare capture driver
+        run: |
+          mkdir -p integration_test
+          cp tool/readme_capture/gallery.txt integration_test/gallery.dart
+          cp tool/readme_capture/driver.txt integration_test/driver.dart
+          sed -i '/^dev_dependencies:/a\  integration_test:\n    sdk: flutter' pubspec.yaml
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+      - name: Render the app on a Pixel emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb shell wm size 1080x2400
+            adb shell wm density 400
+            adb shell settings put global sysui_demo_allowed 1
+            adb shell am broadcast -a com.android.systemui.demo -e command enter
+            adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
+            adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
+            node tool/readme_capture/capture.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ember-arc-android
+          path: gallery/*.png
+          if-no-files-found: error
+          retention-days: 3
