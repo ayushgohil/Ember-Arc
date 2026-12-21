@@ -710,6 +710,39 @@ enum AppLanguage {
         'પડકાર કે ટૂંકા લક્ષ્ય માટે. તમારો ઇતિહાસ જળવાશે.',
       );
   String endDateSummary(String dayCount) => _pick('Ends on. $dayCount', 'आखिरी दिन। $dayCount', 'છેલ્લો દિવસ. $dayCount');
+  // Unified reminder center
+  String get reminderCenter => _pick('Reminder center', 'रिमाइंडर केंद्र', 'રિમાઇન્ડર કેન્દ્ર');
+  String get reminderCenterHint => _pick('Review upcoming reminders and edit their times', 'आने वाले रिमाइंडर और उनके समय बदलें', 'આગામી રિમાઇન્ડર જુઓ અને સમય બદલો');
+  String get reminderUpcoming => _pick('Upcoming', 'आगामी', 'આગામી');
+  String get reminderManage => _pick('Manage reminders', 'रिमाइंडर प्रबंधित करें', 'રિમાઇન્ડર સંચાલિત કરો');
+  String get reminderOn => _pick('Reminders on', 'रिमाइंडर चालू', 'રિમાઇન્ડર ચાલુ');
+  String get reminderInactive => _pick('Inactive', 'निष्क्रिय', 'નિષ્ક્રિય');
+  String get reminderInactiveHint => _pick('Reminders are inactive for this habit.', 'इस आदत के रिमाइंडर निष्क्रिय हैं।', 'આ આદતના રિમાઇન્ડર નિષ્ક્રિય છે.');
+  String get reminderFutureStart => _pick('Starts later', 'बाद में शुरू होगी', 'પછી શરૂ થશે');
+  String get reminderTimesPassed => _pick('Today’s reminder times have passed', 'आज के रिमाइंडर का समय बीत गया है', 'આજના રિમાઇન્ડરનો સમય વીતી ગયો છે');
+  String get reminderPlannedToday => _pick('Planned today', 'आज निर्धारित', 'આજે આયોજન છે');
+  String get reminderCheckingPermission => _pick('Checking notification permission…', 'सूचना की अनुमति जाँच रहे हैं…', 'સૂચનાની પરવાનગી તપાસી રહ્યા છીએ…');
+  String get reminderPermissionOn => _pick('Notifications allowed', 'सूचनाओं की अनुमति है', 'સૂચનાઓની પરવાનગી છે');
+  String get reminderPermissionOff => _pick('Notifications blocked', 'सूचनाएँ बंद हैं', 'સૂચનાઓ બંધ છે');
+  String get reminderPermissionUnknown => _pick('Notification permission unavailable', 'सूचना की अनुमति की जानकारी उपलब्ध नहीं', 'સૂચનાની પરવાનગીની માહિતી ઉપલબ્ધ નથી');
+  String get reminderCheckPermission => _pick('Check notification permission', 'सूचना की अनुमति जाँचें', 'સૂચનાની પરવાનગી તપાસો');
+  String get reminderAllowNotifications => _pick('Allow notifications', 'सूचनाओं की अनुमति दें', 'સૂચનાઓની પરવાનગી આપો');
+  String reminderTodaySummary(int count) => _pick('$count planned today', 'आज $count रिमाइंडर निर्धारित', 'આજે $count રિમાઇન્ડરનું આયોજન');
+  String reminderActiveSummary(int count) => _pick('$count habits with reminders on', '$count आदतों के रिमाइंडर चालू', '$count આદતોના રિમાઇન્ડર ચાલુ');
+  String get reminderNext => _pick('Next planned', 'अगला निर्धारित', 'આગામી આયોજન');
+  String reminderNextDays(int count) => _pick('Next $count habit days', 'अगले $count आदत के दिन', 'આગામી $count આદતના દિવસો');
+  String get reminderForecastHint => _pick(
+    'A forecast from your saved settings, not a delivery log. Android may deliver later; snoozed reminders are not included.',
+    'सहेजी गई सेटिंग के आधार पर अनुमान है, भेजी गई सूचनाओं की सूची नहीं। Android देर से सूचना दे सकता है; स्नूज़ किए रिमाइंडर शामिल नहीं हैं।',
+    'સાચવેલી સેટિંગ પરથી અંદાજ છે, મોકલેલી સૂચનાઓની યાદી નથી. Android મોડેથી સૂચના આપી શકે છે; સ્નૂઝ કરેલા રિમાઇન્ડર સામેલ નથી.',
+  );
+  String get reminderNothingPlanned => _pick('No reminders planned for this period.', 'इस अवधि के लिए कोई रिमाइंडर निर्धारित नहीं है।', 'આ સમયગાળા માટે કોઈ રિમાઇન્ડરનું આયોજન નથી.');
+  String get reminderExtraTime => _pick('Extra reminder', 'अतिरिक्त रिमाइंडर', 'વધારાનો રિમાઇન્ડર');
+  String get reminderEdit => _pick('Edit reminders', 'रिमाइंडर बदलें', 'રિમાઇન્ડર બદલો');
+  String get reminderKeepTimes => _pick('Turn off without losing your saved times.', 'सहेजे गए समय खोए बिना बंद करें।', 'સાચવેલા સમય ગુમાવ્યા વિના બંધ કરો.');
+  String get reminderDuplicateHint => _pick('Reminders at the same time are combined.', 'एक ही समय के रिमाइंडर को मिलाया जाता है।', 'એક જ સમયના રિમાઇન્ડર ભેગા થાય છે.');
+  String get reminderEditConflict => _pick('This habit or its reminders changed. Open it again to edit.', 'यह आदत या इसके रिमाइंडर बदल गए हैं। बदलने के लिए दोबारा खोलें।', 'આ આદત અથવા તેના રિમાઇન્ડર બદલાયા છે. ફેરફાર કરવા ફરી ખોલો.');
+
   String get reminders => _pick('Reminders', 'रिमाइंडर', 'રિમાઇન્ડર');
   String get dailyReminder => _pick('Daily reminder', 'रोज़ का रिमाइंडर', 'રોજનું રિમાઇન્ડર');
   String get reminderHint => _pick(

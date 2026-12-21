@@ -15,6 +15,7 @@ import '../common/ember_surface.dart';
 import '../home/dashboard_customize_sheet.dart';
 import '../home/dashboard_preferences.dart';
 import '../privacy/privacy_screen.dart';
+import '../reminders/reminder_center_screen.dart';
 import 'settings_search.dart';
 import 'accessibility_screen.dart';
 
@@ -60,6 +61,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         showDashboardCustomizeSheet(context);
       case SettingsTarget.accessibility:
         push(const AccessibilityScreen());
+      case SettingsTarget.reminders:
+        push(const ReminderCenterScreen());
       case SettingsTarget.backup:
         push(const BackupScreen());
       case SettingsTarget.backupExport:
@@ -91,6 +94,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     SettingsTarget.motion => Icons.vibration_rounded,
     SettingsTarget.day => Icons.schedule_rounded,
     SettingsTarget.dashboard => Icons.dashboard_outlined,
+    SettingsTarget.reminders => Icons.notifications_outlined,
     SettingsTarget.accessibility => Icons.accessibility_new_rounded,
     SettingsTarget.backup || SettingsTarget.backupExport => Icons.save_alt_rounded,
     SettingsTarget.backupRestore => Icons.restore_rounded,
@@ -254,6 +258,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               title: strings.privacyAutomation, subtitle: lock
                                   ? '${strings.settingsLockEnabled}\n${strings.navigationPrivacyHint}'
                                   : strings.navigationPrivacyHint),
+                          _tile(id: 'settings-reminders', target: SettingsTarget.reminders,
+                              title: strings.reminderCenter, subtitle: strings.reminderCenterHint),
                         ]),
                         _group(context, strings.settingsHelp, [
                           _tile(id: 'settings-about', target: SettingsTarget.about,

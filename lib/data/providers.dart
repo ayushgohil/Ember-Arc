@@ -12,6 +12,7 @@ import '../core/timer.dart';
 import 'database.dart';
 import 'day_start.dart';
 import 'reminder_data.dart';
+import 'reminder_center.dart';
 import '../notifications/habit_notification_service.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -442,6 +443,14 @@ class HabitActions {
       // Past days keep the goal they had; the new one starts today.
       await _db.recordGoalFrom(id, currentDayKey());
     }
+  }
+
+  Future<bool> updateReminderConfiguration(
+    int id, ReminderConfiguration before, ReminderConfiguration next,
+  ) async {
+    final saved = await saveReminderConfiguration(_db, id, before, next, DateTime.now());
+    if (saved) await _syncReminder(id);
+    return saved;
   }
 
   Future<void> _syncReminder(int id) async {

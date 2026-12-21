@@ -93,6 +93,8 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 
 **Smart reminders and snooze**
 
+- Open Reminder center from Settings or the Habits library to review upcoming reminders, check notification permission and manage reminder times without touching goals or history. Forecasts follow the habit schedule and protected days; they are not delivery logs. Turning a reminder off here keeps its saved times.
+
 - In a habit's Schedule, turn on Daily reminder and optionally Smart reminders. Ember Arc learns from the first check-in on each day. After three consistent days it can remind you 15 minutes before your usual time. Your chosen time stays available as a fallback.
 - Smart reminders can show how much is left. Extra reminder times and second nudges stay fixed.
 - Snooze a notification for 10 or 30 minutes without opening Ember Arc. A snooze stays within your habit day. Android may delay delivery.

@@ -15,6 +15,7 @@ import '../common/ember_motion.dart';
 import '../common/ember_navigation.dart';
 import '../common/ember_surface.dart';
 import '../common/loading_state.dart';
+import '../reminders/reminder_center_screen.dart';
 import '../stats/habit_day_summary.dart';
 import '../stats/habit_stats_screen.dart';
 import '../stats/insight_progress.dart';
@@ -234,6 +235,16 @@ class _HabitLibraryScreenState extends ConsumerState<HabitLibraryScreen> {
         appBar: AppBar(
           automaticallyImplyLeading: !widget.mainTab,
           title: Text(widget.mainTab ? strings.habits : strings.habitLibrary),
+          actions: [
+            IconButton(
+              key: const Key('library-reminders'),
+              tooltip: strings.reminderCenter,
+              icon: const Icon(Icons.notifications_outlined),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const ReminderCenterScreen(),
+              )),
+            ),
+          ],
           bottom: TabBar(
             onTap: (_) => FocusScope.of(context).unfocus(),
             isScrollable: _filtered || MediaQuery.sizeOf(context).width < 360 || scale > 1.28,
