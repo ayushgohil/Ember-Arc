@@ -3,7 +3,7 @@ description: Ember Arc — a private, local-first habit and streak tracker for A
 publish_to: "none"
 repository: https://github.com/ayushgohil/Ember-Arc
 issue_tracker: https://github.com/ayushgohil/Ember-Arc/issues
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ">=3.6.0 <4.0.0"
