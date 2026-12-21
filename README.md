@@ -88,6 +88,7 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 - Quick check-in: log due habits for the selected day with one-tap completion, count increments, time presets, custom amounts and undo.
 - Customizable home dashboard: signature ring grid, compact checklist or detailed progress cards, with density, pinned habits and optional summary, Up Next and completed sections
 - Habit templates, a searchable habit library with category filters, sorting, progress summaries, history and quick management actions, and an Up Next list
+- Daily and weekly reviews with calendar navigation, scheduled-goal recaps, closed-period comparisons and private reflections stored as existing day notes
 
 **Smart reminders and snooze**
 

@@ -16,6 +16,7 @@ import '../common/ember_surface.dart';
 import '../../theme/ember_design.dart';
 import '../add_habit/add_habit_screen.dart';
 import '../notes/notes_screen.dart';
+import '../review/review_screen.dart';
 import 'up_next_fold.dart';
 import '../common/text_dialogs.dart';
 import '../common/ember_motion.dart';
@@ -196,6 +197,9 @@ class HomeScreen extends ConsumerWidget {
                 onNote: () => _editDayNote(context, ref, selectedDay),
                 onInsights: () => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => InsightsScreen(through: selectedDay, category: filter.category),
+                )),
+                onReview: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => ReviewScreen(initialDay: selectedDay),
                 )),
                 onNotes: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen())),
               ),
@@ -456,7 +460,7 @@ class _CategoryHeader extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.day, required this.views, required this.showSummary, required this.onQuickCheck, required this.onCustomize, required this.onPickDay, required this.onToday, required this.onNote, required this.onNotes, required this.onInsights});
+  const _Header({required this.day, required this.views, required this.showSummary, required this.onQuickCheck, required this.onCustomize, required this.onPickDay, required this.onToday, required this.onNote, required this.onNotes, required this.onInsights, required this.onReview});
   final DateTime day;
   final List<HabitView>? views;
   final bool showSummary;
@@ -467,6 +471,7 @@ class _Header extends StatelessWidget {
   final VoidCallback onNote;
   final VoidCallback onNotes;
   final VoidCallback onInsights;
+  final VoidCallback onReview;
 
   @override
   Widget build(BuildContext context) {
@@ -566,6 +571,12 @@ class _Header extends StatelessWidget {
           tooltip: strings.insights,
           onPressed: onInsights,
           icon: Icon(Icons.insights_rounded, color: EmberColors.glow),
+        ),
+        IconButton(
+          key: const Key('home-review'),
+          tooltip: strings.reviewTitle,
+          onPressed: onReview,
+          icon: const Icon(Icons.fact_check_outlined),
         ),
         IconButton(
           key: const Key('notes-button'),

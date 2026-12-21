@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../core/habit_icons.dart';
 import '../../core/insights.dart';
+import '../../core/review.dart';
 import '../../core/streak.dart';
 import '../../core/timer.dart';
 import '../../data/database.dart';
@@ -14,6 +15,7 @@ import '../common/ember_surface.dart';
 import '../../theme/ember_design.dart';
 import '../common/ember_motion.dart';
 import '../milestones/milestones_screen.dart';
+import '../review/review_screen.dart';
 import 'activity_heatmap.dart';
 import 'analytics_view.dart';
 import 'insight_progress.dart';
@@ -102,6 +104,14 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
           automaticallyImplyLeading: !widget.mainTab,
           title: Text(widget.mainTab ? strings.navigationProgress : strings.insights),
           actions: [
+            IconButton(
+              key: const Key('progress-review'),
+              tooltip: strings.reviewTitle,
+              icon: const Icon(Icons.fact_check_outlined),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => ReviewScreen(initialDay: widget.through, initialMode: ReviewMode.weekly),
+              )),
+            ),
             if (widget.mainTab)
               IconButton(
                 key: const Key('progress-milestones'),

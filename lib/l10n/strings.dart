@@ -1095,6 +1095,36 @@ enum AppLanguage {
   String get addAHabit => _pick('Add a habit', 'आदत जोड़ें', 'આદત ઉમેરો');
 
   // Habit library
+  String get reviewTitle => _pick('Daily & weekly review', 'दैनिक और साप्ताहिक समीक्षा', 'દૈનિક અને સાપ્તાહિક સમીક્ષા');
+  String get reviewDaily => _pick('Daily review', 'दैनिक समीक्षा', 'દૈનિક સમીક્ષા');
+  String get reviewWeekly => _pick('Weekly review', 'साप्ताहिक समीक्षा', 'સાપ્તાહિક સમીક્ષા');
+  String get reviewPreviousWeek => _pick('Previous week', 'पिछला हफ़्ता', 'અગાઉનું અઠવાડિયું');
+  String get reviewNextWeek => _pick('Next week', 'अगला हफ़्ता', 'આગામી અઠવાડિયું');
+  String get reviewCurrentWeek => _pick('This week', 'इस हफ़्ते', 'આ અઠવાડિયે');
+  String get reviewOpenDay => _pick('Day in progress', 'दिन अभी जारी है', 'દિવસ હજુ ચાલુ છે');
+  String get reviewOpenWeek => _pick('Week in progress', 'हफ़्ता अभी जारी है', 'અઠવાડિયું હજુ ચાલુ છે');
+  String get reviewFixedGoals => _pick('Daily goals met', 'दैनिक लक्ष्य पूरे', 'દૈનિક લક્ષ્યો પૂરાં');
+  String get reviewNoFixedGoals => _pick('No fixed daily goals', 'कोई तय दैनिक लक्ष्य नहीं', 'કોઈ નક્કી દૈનિક લક્ષ્યો નથી');
+  String get reviewFlexible => _pick('Flexible schedule', 'लचीला कार्यक्रम', 'લવચીક સમયપત્રક');
+  String get reviewFlexibleHint => _pick('Flexible goals have no individual daily deadline. Weekly scores use finished goal periods.', 'लचीले लक्ष्यों की किसी एक दिन की समय-सीमा नहीं होती। साप्ताहिक स्कोर में समाप्त लक्ष्य अवधियाँ गिनी जाती हैं।', 'લવચીક લક્ષ્યોની કોઈ એક દિવસની સમયમર્યાદા નથી. સાપ્તાહિક સ્કોરમાં પૂરા લક્ષ્ય સમયગાળા ગણાય છે.');
+  String get reviewHabitRecap => _pick('Habit recap', 'आदतों का सार', 'આદતોનો સાર');
+  String get reviewDayByDay => _pick('Day by day', 'दिन-दर-दिन', 'દિવસ પ્રમાણે');
+  String get reviewEmptyDay => _pick('No habits were active on this date.', 'इस तारीख़ पर कोई आदत सक्रिय नहीं थी।', 'આ તારીખે કોઈ આદત સક્રિય નહોતી.');
+  String get reviewEmptyWeek => _pick('No habits were active this week.', 'इस हफ़्ते कोई आदत सक्रिय नहीं थी।', 'આ અઠવાડિયે કોઈ આદત સક્રિય નહોતી.');
+  String reviewLogs(int count) => _pick('$count ${count == 1 ? 'habit log' : 'habit logs'}', '$count आदत रिकॉर्ड', '$count આદત નોંધો');
+  String reviewLoggedDays(int count) => _pick('$count ${count == 1 ? 'day' : 'days'} logged', '$count दिन दर्ज', '$count દિવસ નોંધ્યા');
+  String reviewMetDays(int count) => _pick('$count ${count == 1 ? 'day' : 'days'} met', '$count दिन लक्ष्य पूरे', '$count દિવસ લક્ષ્ય પૂરાં');
+  String get reviewReflection => _pick('Daily reflection', 'दिन पर विचार', 'દિવસનું ચિંતન');
+  String get reviewReflectionPrompt => _pick('What went well? What would you like to do differently?', 'क्या अच्छा रहा? आप क्या अलग करना चाहेंगे?', 'શું સારું થયું? તમે શું અલગ કરવા માંગો છો?');
+  String get reviewAddReflection => _pick('Add reflection', 'विचार लिखें', 'ચિંતન ઉમેરો');
+  String get reviewEditReflection => _pick('Edit reflection', 'विचार बदलें', 'ચિંતન બદલો');
+  String get reviewReflections => _pick('Reflections this week', 'इस हफ़्ते के विचार', 'આ અઠવાડિયાનાં ચિંતન');
+  String get reviewNoReflections => _pick('No reflections yet. Open a day to add one.', 'अभी कोई विचार नहीं। जोड़ने के लिए दिन खोलें।', 'હજી કોઈ ચિંતન નથી. ઉમેરવા દિવસ ખોલો.');
+  String get reviewClosedGoals => _pick('Finished goal periods', 'समाप्त लक्ष्य अवधियाँ', 'પૂરા લક્ષ્ય સમયગાળા');
+  String get reviewComparedLastWeek => _pick('Compared with the same closed days last week', 'पिछले हफ़्ते के समान समाप्त दिनों से तुलना', 'ગયા અઠવાડિયાના સમાન પૂરા દિવસો સાથે સરખામણી');
+  String get reviewHistoryHint => _pick('Pause and archive dates follow saved history; earlier pause intervals are unavailable.', 'रोकने और संग्रह की तारीख़ें सहेजे गए इतिहास से आती हैं; पुरानी रोक की अवधियाँ उपलब्ध नहीं हैं।', 'વિરામ અને સંગ્રહની તારીખો સાચવેલા ઇતિહાસ મુજબ છે; અગાઉના વિરામના સમયગાળા ઉપલબ્ધ નથી.');
+  String get reviewNoteUnavailable => _pick('Could not load reflections.', 'विचार लोड नहीं हो सके।', 'ચિંતન લોડ થઈ શક્યાં નહીં.');
+
   String get librarySearch => _pick('Search habits', 'आदतें खोजें', 'આદતો શોધો');
   String get libraryDefaultOrder => _pick('Default order', 'सामान्य क्रम', 'મૂળ ક્રમ');
   String get libraryNameOrder => _pick('Name (A–Z)', 'नाम (अ–ज्ञ)', 'નામ (અ–જ્ઞ)');
