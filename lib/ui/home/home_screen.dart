@@ -16,6 +16,7 @@ import '../notes/notes_screen.dart';
 import 'up_next_fold.dart';
 import '../common/text_dialogs.dart';
 import '../common/ember_motion.dart';
+import '../common/ember_navigation.dart';
 import '../common/loading_state.dart';
 import '../backup/backup_screen.dart';
 import '../library/habit_library_screen.dart';
@@ -227,7 +228,10 @@ class HomeScreen extends ConsumerWidget {
                         views: dashboard.visible,
                         day: selectedDay,
                         onTap: (view) => _handleHabitTap(context, ref, view, selectedDay),
-                        onDetails: (view) => showHabitDetails(context, ref, view, selectedDay),
+                        onDetails: (view) => showHabitDetails(
+                          context, ref, view, selectedDay,
+                          heroTag: (habitId: view.habit.id, day: dayKey(selectedDay), origin: HabitHeroOrigin.upNext),
+                        ),
                         onReorder: (ids) => ref.read(habitActionsProvider).reorder(ids),
                       ),
                     ),
@@ -298,6 +302,7 @@ class HomeScreen extends ConsumerWidget {
                       icon: habitIconFor(view.habit.iconKey),
                       color: Color(view.habit.colorValue),
                       progress: view.progress,
+                      heroTag: (habitId: view.habit.id, day: dayKey(day), origin: HabitHeroOrigin.grid),
                       celebrateCompletion: !view.habit.limitMode,
                       statusLabel: view.isProtected
                           ? strings.streakProtected
@@ -314,7 +319,12 @@ class HomeScreen extends ConsumerWidget {
                       onTap: () => _handleHabitTap(context, ref, view, day),
                       onLongPress: () {
                         EmberHaptics.confirmation(context);
-                        showHabitDetails(context, ref, view, day);
+                        showHabitDetails(
+                          context, ref, view, day,
+                          heroTag: view.progress < 1
+                              ? (habitId: view.habit.id, day: dayKey(day), origin: HabitHeroOrigin.grid)
+                              : null,
+                        );
                       },
                     ),
                   ),
@@ -642,7 +652,14 @@ class _UpNextState extends ConsumerState<_UpNext> {
                   leading: CircleAvatar(
                     radius: 18,
                     backgroundColor: Color(view.habit.colorValue).withValues(alpha: .16),
-                    child: Icon(done ? Icons.check_rounded : habitIconFor(view.habit.iconKey), size: 18, color: Color(view.habit.colorValue)),
+                    // Keep the habit identity stable (the trailing check
+                    // already communicates completion).
+                    child: HabitSharedIcon(
+                      tag: (habitId: view.habit.id, day: dayKey(day), origin: HabitHeroOrigin.upNext),
+                      icon: habitIconFor(view.habit.iconKey),
+                      size: 18,
+                      color: Color(view.habit.colorValue),
+                    ),
                   ),
                   title: Text(view.habit.name, maxLines: 1, overflow: TextOverflow.ellipsis),
                   subtitle: Text(done ? strings.completed : view.isProtected ? strings.streakProtected

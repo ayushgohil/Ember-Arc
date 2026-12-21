@@ -15,6 +15,7 @@ import 'theme/ember_theme.dart';
 import 'theme/interaction_controller.dart';
 import 'theme/theme_controller.dart';
 import 'ui/common/ember_motion.dart';
+import 'ui/common/ember_navigation.dart';
 import 'ui/welcome/welcome_screen.dart';
 import 'ui/timer/timer_screen.dart';
 import 'widgets/home_screen_widget.dart';
@@ -202,6 +203,7 @@ class _EmberAppState extends ConsumerState<EmberApp>
     final palette = ref.watch(activePaletteProvider);
     final interaction = ref.watch(interactionPreferencesProvider);
     EmberColors.use(palette);
+    final reduceNavigation = interaction.reduceMotion || EmberMotion.reduced(context);
     return MaterialApp(
       navigatorKey: _navigatorKey,
       scaffoldMessengerKey: _messengerKey,
@@ -210,10 +212,10 @@ class _EmberAppState extends ConsumerState<EmberApp>
       supportedLocales: supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       debugShowCheckedModeBanner: false,
-      theme: emberTheme(palette),
-      themeAnimationDuration: interaction.reduceMotion
-          ? Duration.zero
-          : EmberMotion.duration(context, EmberMotion.standard),
+      theme: emberTheme(palette).copyWith(
+        pageTransitionsTheme: emberPageTransitionsTheme(reduceMotion: reduceNavigation),
+      ),
+      themeAnimationDuration: reduceNavigation ? Duration.zero : EmberMotion.standard,
       themeAnimationCurve: EmberMotion.curve,
       builder: (context, child) => EmberInteractionScope(
         preferences: interaction,

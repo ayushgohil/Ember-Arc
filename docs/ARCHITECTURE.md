@@ -70,9 +70,15 @@ Schema 14 adds a category label to each habit. Older rows and JSON backups defau
 
 Use `EmberMotion` in `lib/ui/common/ember_motion.dart` for app-controlled animation durations and curves rather than per-widget constants. Press feedback is 110 ms, quick transitions 160 ms, standard transitions 220 ms, emphasis 320 ms and progress 420 ms. The existing habit-created celebration retains its one-shot timeline. For habit rings, start at the stored progress and animate only subsequent changes; Flutter's implicit animations can retarget from the currently displayed value.
 
-`EmberInteractionScope` sits above the navigator and merges the user's Reduce motion choice with Android's accessibility preference. App-controlled decorative transitions use zero duration for reduced motion, and bottom sheets use the no-animation style. Native page routes and functional progress indicators retain their framework behavior. `EmberPressable` provides visual press feedback without changing the outer gesture target or replacing existing accessibility actions. Use `EmberHaptics` for explicit app haptics so they honor the user’s preference independently of motion.
+`EmberInteractionScope` sits above the navigator and merges the user's Reduce motion choice with Android's accessibility preference. App-controlled decorative transitions use zero duration for reduced motion, and bottom sheets use the no-animation style. Functional progress indicators retain their framework behavior. `EmberPressable` provides visual press feedback without changing the outer gesture target or replacing existing accessibility actions. Use `EmberHaptics` for explicit app haptics so they honor the user’s preference independently of motion.
 
 `lib/theme/interaction_controller.dart` stores both choices in SharedPreferences and loads them at startup. These are device-local UI preferences, not habit data, and do not change the backup schema.
+
+### Page and shared-element transitions
+
+`emberPageTransitionsTheme` in `lib/ui/common/ember_navigation.dart` keeps Material routes and Android's native predictive-back transition builder. App page and bottom-sheet entrances use 320 ms; exits use 220 ms. Reduced motion uses zero-duration Android page routes and sheets, bypasses decorative page transitions, and disables shared-element flights. Navigator state, back guards, dialogs and deep links retain their existing behavior.
+
+`HabitSharedIcon` shares only the stable habit glyph. A tag contains its habit ID, viewed day and source (grid, Up Next, ended library or timer banner), so the same habit may appear more than once without competing Hero tags. Destination headers can use the selected habit snapshot during loading; live providers still supply the actual data. Completed grid cards use normal routes instead of flying a hidden glyph. Menu-to-page navigation waits for the sheet's overlay to finish dismissing, avoiding overlapping animations.
 
 ### Habit completion feedback
 

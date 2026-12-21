@@ -6,18 +6,22 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../core/day.dart';
 import '../../core/goals.dart';
+import '../../core/habit_icons.dart';
 import '../../core/timer.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
 import '../../theme/ember_theme.dart';
+import '../common/ember_navigation.dart';
 
 /// Sessions longer than this (4 hours) ask for confirmation before saving.
 const longSessionSeconds = 4 * 3600;
 
 /// Full-screen timer for a timed habit.
 class TimerScreen extends ConsumerStatefulWidget {
-  const TimerScreen({super.key, required this.habitId});
+  const TimerScreen({super.key, required this.habitId, this.heroTag, this.initialHabit});
   final int habitId;
+  final HabitHeroTag? heroTag;
+  final Habit? initialHabit;
 
   @override
   ConsumerState<TimerScreen> createState() => _TimerScreenState();
@@ -44,6 +48,13 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
     }
   }
 
+  Widget _title(Habit habit) => HabitNavigationTitle(
+    name: habit.name,
+    icon: habitIconFor(habit.iconKey),
+    color: Color(habit.colorValue),
+    tag: widget.heroTag,
+  );
+
   @override
   Widget build(BuildContext context) {
     final habits = ref.watch(allHabitsProvider).valueOrNull;
@@ -53,8 +64,9 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
     final habit = habits?.where((h) => h.id == widget.habitId).firstOrNull;
     if (habits == null || timers == null || completions == null || goals == null || habit == null) {
       _syncTicker(false);
+      final initial = habit ?? widget.initialHabit;
       return Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(title: initial == null ? null : _title(initial)),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -85,7 +97,9 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
     final session = plan.sessionAt(total);
 
     return Scaffold(
-      appBar: AppBar(title: Text(habit.name, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(
+        title: _title(habit),
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),

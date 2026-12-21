@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../ui/common/ember_navigation.dart';
+
 /// One complete look for the app: surfaces, accent and text colours.
 class EmberPalette {
   const EmberPalette({
@@ -273,6 +275,7 @@ ThemeData emberTheme([EmberPalette? palette]) {
 
   return ThemeData(
     useMaterial3: true,
+    pageTransitionsTheme: emberPageTransitionsTheme(),
     brightness: p.dark ? Brightness.dark : Brightness.light,
     colorScheme: base,
     scaffoldBackgroundColor: p.background,

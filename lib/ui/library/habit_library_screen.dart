@@ -4,10 +4,12 @@ import 'package:intl/intl.dart';
 
 import '../../l10n/strings.dart';
 import '../../core/day.dart';
+import '../../core/habit_icons.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
 import '../../theme/ember_theme.dart';
 import '../add_habit/add_habit_screen.dart';
+import '../common/ember_navigation.dart';
 import '../stats/habit_stats_screen.dart';
 
 class HabitLibraryScreen extends ConsumerWidget {
@@ -86,12 +88,22 @@ class HabitLibraryScreen extends ConsumerWidget {
                       itemCount: items.length,
                       itemBuilder: (context, index) {
                         final habit = items[index];
+                        final tag = (
+                          habitId: habit.id,
+                          day: dayKey(habit.endDate!),
+                          origin: HabitHeroOrigin.library,
+                        );
                         return ListTile(
-                          leading: const Icon(Icons.history_rounded),
+                          leading: HabitSharedIcon(
+                            tag: tag,
+                            icon: habitIconFor(habit.iconKey),
+                            color: Color(habit.colorValue),
+                            size: 24,
+                          ),
                           title: Text(habit.name),
                           subtitle: Text(strings.endedOn(DateFormat.yMMMd().format(habit.endDate!))),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                            builder: (_) => HabitStatsScreen(habitId: habit.id),
+                            builder: (_) => HabitStatsScreen(habitId: habit.id, heroTag: tag, initialHabit: habit),
                           )),
                           trailing: IconButton(
                             tooltip: strings.editHabit,
