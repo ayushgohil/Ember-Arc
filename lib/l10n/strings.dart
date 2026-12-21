@@ -386,6 +386,40 @@ enum AppLanguage {
   String get goal => _pick('Goal', 'लक्ष्य', 'લક્ષ્ય');
   String get schedule => _pick('Schedule', 'समय', 'સમય');
   String get review => _pick('Review', 'समीक्षा', 'સમીક્ષા');
+  String setupStep(int index, int total, String title) => _pick(
+        'Step $index of $total: $title',
+        '$total में से चरण $index: $title',
+        '$total માંથી પગલું $index: $title',
+      );
+  String get habitPreview => _pick('Habit preview', 'आदत की झलक', 'આદતની ઝલક');
+  String get returnToReview => _pick('Return to review', 'समीक्षा पर लौटें', 'સમીક્ષા પર પાછા જાઓ');
+  String get reviewChanges => _pick('Review changes', 'बदलाव जाँचें', 'ફેરફારો તપાસો');
+  String get reviewChangesHint => _pick(
+        'Check the draft before saving your changes.',
+        'बदलाव सहेजने से पहले जाँच लें।',
+        'ફેરફારો સાચવતાં પહેલાં તપાસો.',
+      );
+  String editSetupSection(String section) => _pick('Edit $section', '$section बदलें', '$section બદલો');
+  String get noCategorySet => _pick('No category', 'कोई श्रेणी नहीं', 'કોઈ શ્રેણી નથી');
+  String get noEndDateSet => _pick('No end date', 'कोई आखिरी तारीख नहीं', 'કોઈ અંતિમ તારીખ નથી');
+  String get noRemindersSet => _pick('Reminders off', 'रिमाइंडर बंद', 'રિમાઇન્ડર બંધ');
+  String get savingHabit => _pick('Saving…', 'सहेज रहे हैं…', 'સાચવી રહ્યાં છીએ…');
+  String get completionUnits => _pick('completions', 'बार', 'વાર');
+  String setupSavedNumber(int number) => _pick(
+        'Will be saved as $number.',
+        '$number के रूप में सहेजा जाएगा।',
+        '$number તરીકે સાચવાશે.',
+      );
+  String setupColor(String hex) => _pick('Colour $hex', 'रंग $hex', 'રંગ $hex');
+  String get clearIconSearch => _pick('Clear icon search', 'चिह्न की खोज हटाएँ', 'ચિહ્નની શોધ સાફ કરો');
+  String get selectWeekdays => _pick('Mon–Fri', 'सोम–शुक्र', 'સોમ–શુક્ર');
+  String get selectWeekend => _pick('Sat–Sun', 'शनि–रवि', 'શનિ–રવિ');
+  String get selectAllDays => _pick('All days', 'सभी दिन', 'બધા દિવસ');
+  String sessionsWithFinal(int count, String regular, String last) => _pick(
+        '$count sessions · $regular each, last $last. You get an alert as each one ends.',
+        '$count सत्र · हर एक $regular, आखिरी $last। हर सत्र के अंत में सूचना मिलेगी।',
+        '$count સત્રો · દરેક $regular, છેલ્લું $last. દરેક સત્ર પૂરું થતાં સૂચના મળશે.',
+      );
   String get learningReminder => _pick(
         'Using your chosen time until 3 days show a pattern.',
         'तीन दिनों में एक जैसा समय दिखने तक आपका चुना समय इस्तेमाल होगा।',
