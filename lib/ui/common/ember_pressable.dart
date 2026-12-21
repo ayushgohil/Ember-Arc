@@ -1,5 +1,8 @@
 import 'package:flutter/gestures.dart' show kPrimaryButton, kTouchSlop;
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+
+import '../../theme/ember_design.dart';
 
 import 'ember_motion.dart';
 
@@ -23,8 +26,13 @@ class EmberPressable extends StatefulWidget {
   State<EmberPressable> createState() => _EmberPressableState();
 }
 
+class _ShowDetailsIntent extends Intent {
+  const _ShowDetailsIntent();
+}
+
 class _EmberPressableState extends State<EmberPressable> {
   bool _pressed = false;
+  bool _showFocus = false;
   int? _pointer;
   Offset? _origin;
 
@@ -45,36 +53,68 @@ class _EmberPressableState extends State<EmberPressable> {
     final reduced = EmberMotion.reduced(context);
     // Pointer feedback starts immediately rather than waiting for the tap
     // recognizer to win the arena. It never handles the actual tap itself.
-    return Listener(
-      behavior: HitTestBehavior.opaque,
-      onPointerDown: (event) {
-        if (_pointer != null || event.buttons != kPrimaryButton) return;
-        _pointer = event.pointer;
-        _origin = event.position;
-        _setPressed(true);
+    return FocusableActionDetector(
+      includeFocusSemantics: !widget.excludeFromSemantics,
+      onShowFocusHighlight: (show) {
+        if (_showFocus != show) setState(() => _showFocus = show);
       },
-      onPointerMove: (event) {
-        if (event.pointer == _pointer &&
-            (event.position - _origin!).distance > kTouchSlop) {
-          _setPressed(false);
-        }
+      shortcuts: {
+        const SingleActivator(LogicalKeyboardKey.enter): const ActivateIntent(),
+        const SingleActivator(LogicalKeyboardKey.space): const ActivateIntent(),
+        if (widget.onLongPress != null)
+          const SingleActivator(LogicalKeyboardKey.f10, shift: true): const _ShowDetailsIntent(),
       },
-      onPointerUp: (event) => _release(event.pointer),
-      onPointerCancel: (event) => _release(event.pointer),
-      child: GestureDetector(
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
+          widget.onTap();
+          return null;
+        }),
+        if (widget.onLongPress != null)
+          _ShowDetailsIntent: CallbackAction<_ShowDetailsIntent>(onInvoke: (_) {
+            widget.onLongPress!();
+            return null;
+          }),
+      },
+      child: Listener(
         behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: widget.excludeFromSemantics,
-        onTapCancel: () => _setPressed(false),
-        onTap: widget.onTap,
-        onLongPress: widget.onLongPress,
-        child: AnimatedScale(
-          scale: _pressed && !reduced ? .97 : 1,
-          duration: EmberMotion.duration(
-            context,
-            _pressed ? EmberMotion.press : EmberMotion.quick,
+        onPointerDown: (event) {
+          if (_pointer != null || event.buttons != kPrimaryButton) return;
+          _pointer = event.pointer;
+          _origin = event.position;
+          _setPressed(true);
+        },
+        onPointerMove: (event) {
+          if (event.pointer == _pointer &&
+              (event.position - _origin!).distance > kTouchSlop) {
+            _setPressed(false);
+          }
+        },
+        onPointerUp: (event) => _release(event.pointer),
+        onPointerCancel: (event) => _release(event.pointer),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: widget.excludeFromSemantics,
+          onTapCancel: () => _setPressed(false),
+          onTap: widget.onTap,
+          onLongPress: widget.onLongPress,
+          child: AnimatedScale(
+            scale: _pressed && !reduced ? .97 : 1,
+            duration: EmberMotion.duration(
+              context,
+              _pressed ? EmberMotion.press : EmberMotion.quick,
+            ),
+            curve: EmberMotion.curve,
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: EmberRadius.cardBorder,
+                border: _showFocus
+                    ? Border.all(color: Theme.of(context).colorScheme.onSurface, width: 2)
+                    : null,
+              ),
+              child: widget.child,
+            ),
           ),
-          curve: EmberMotion.curve,
-          child: widget.child,
         ),
       ),
     );

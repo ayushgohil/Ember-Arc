@@ -22,6 +22,7 @@ class HabitTile extends StatelessWidget {
     required this.streakActive,
     this.atRisk = false,
     this.statusLabel,
+    this.actionLabel,
     this.heroTag,
     this.celebrateCompletion = true,
     required this.onTap,
@@ -40,6 +41,7 @@ class HabitTile extends StatelessWidget {
 
   /// A concise saved-state label, such as a count, off day or protection.
   final String? statusLabel;
+  final String? actionLabel;
 
   final HabitHeroTag? heroTag;
 
@@ -55,14 +57,25 @@ class HabitTile extends StatelessWidget {
     final surface = done
         ? Color.alphaBlend(color.withValues(alpha: .08), EmberColors.surface)
         : EmberColors.surface;
-    final ringColor = _readableRingColor(color, surface);
+    final ringColor = emberReadableForeground(color, [surface], minimum: 3);
     final semanticProgress = strings.habitProgress((progress * 100).round(), streakLabel);
+    final expandedText = MediaQuery.textScalerOf(context).scale(14) >= 21;
+    final muted = emberReadableForeground(EmberColors.textMuted, [surface]);
+    final streakColor = emberReadableForeground(EmberColors.glow, [surface]);
+    final riskColor = emberReadableForeground(const Color(0xFFFF5A5F), [surface], minimum: 3);
 
     return Semantics(
       button: true,
       label: name,
-      value: statusLabel == null ? semanticProgress : '$semanticProgress · $statusLabel',
-      hint: strings.habitRingHint,
+      value: [
+        semanticProgress,
+        if (statusLabel != null) statusLabel!,
+        if (atRisk) strings.streakRiskLabel,
+      ].join(' · '),
+      hint: actionLabel ?? strings.habitRingHint,
+      customSemanticsActions: {
+        CustomSemanticsAction(label: strings.habitDetailsAction): onLongPress,
+      },
       onTap: onTap,
       onLongPress: onLongPress,
       excludeSemantics: true,
@@ -99,8 +112,8 @@ class HabitTile extends StatelessWidget {
               const SizedBox(height: EmberSpace.sm),
               Text(
                 name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                maxLines: expandedText ? null : 2,
+                overflow: expandedText ? TextOverflow.visible : TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
@@ -108,10 +121,10 @@ class HabitTile extends StatelessWidget {
                 const SizedBox(height: EmberSpace.xs),
                 Text(
                   statusLabel!,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: expandedText ? null : 2,
+                  overflow: expandedText ? TextOverflow.visible : TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: textTheme.labelSmall?.copyWith(color: EmberColors.textMuted),
+                  style: textTheme.labelSmall?.copyWith(color: muted),
                 ),
               ],
               const SizedBox(height: EmberSpace.xs),
@@ -122,16 +135,16 @@ class HabitTile extends StatelessWidget {
                     atRisk ? Icons.warning_amber_rounded : Icons.local_fire_department_rounded,
                     key: atRisk ? const Key('streak-at-risk') : null,
                     size: 14,
-                    color: atRisk ? const Color(0xFFFF5A5F) : (streakActive ? EmberColors.glow : EmberColors.textMuted),
+                    color: atRisk ? riskColor : (streakActive ? streakColor : muted),
                   ),
                   const SizedBox(width: 3),
                   Flexible(
                     child: Text(
                       streakLabel,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: expandedText ? null : 1,
+                      overflow: expandedText ? TextOverflow.visible : TextOverflow.ellipsis,
                       style: textTheme.labelSmall?.copyWith(
-                        color: streakActive ? EmberColors.glow : EmberColors.textMuted,
+                        color: streakActive ? streakColor : muted,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -144,22 +157,6 @@ class HabitTile extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Preserve the chosen habit hue where possible, but keep very pale rings
-/// visible on light palettes (and very dark rings on dark palettes).
-Color _readableRingColor(Color color, Color surface) {
-  final background = surface.computeLuminance();
-  final endpoint = background > .179 ? Colors.black : Colors.white;
-  for (var step = 0; step < 10; step++) {
-    final candidate = Color.lerp(color, endpoint, step / 10)!;
-    final foreground = candidate.computeLuminance();
-    final contrast = foreground > background
-        ? (foreground + .05) / (background + .05)
-        : (background + .05) / (foreground + .05);
-    if (contrast >= 3) return candidate;
-  }
-  return endpoint;
 }
 
 /// The saved progress and the short-lived completion effect have independent

@@ -66,6 +66,16 @@ Schema 14 adds a category label to each habit. Older rows and JSON backups defau
 
 `HomeDayOverview` displays saved due counts and percentage independently of filters, with a shared progress tween keyed by date and reduced-motion state. A day without due habits has an explicit no-goals state instead of a misleading completion percentage. Home cards keep the existing keyed completion ring and both accessible actions; they add localized saved-status labels and a display-only contrast adjustment for habit colors on the active surface. Grid columns adapt to available width and text scale, and the header and category controls stack at compact widths. No new settings or persisted data are needed.
 
+### Accessibility and dashboard performance
+
+The progress grid uses lazy sliver rows rather than an eager wrap. Visible and nearby cards retain their saved-state keys, natural text height, and original motion and navigation behavior. At larger font sizes, habit names, statuses and streaks can wrap without a line limit. Ring, warning and text colors are adjusted against the actual card surface without changing saved habit colors.
+
+Habit cards expose the current log action, streak risk, and a named details action to screen readers. Keyboard users can tab to a card, press Enter or Space to log, and press Shift+F10 for details. A visible focus outline is independent of motion. The Up Next toggle announces its state, and the reorder handle has a 48 dp touch target.
+
+Completion and goal history are indexed once per stream emission and shared by Home (including past dates), the real-today widget feed, and individual history. Completion maps are read-only snapshots. Reminder data grouping skips disabled habits while the scheduler still receives the full habit list to cancel disabled reminders. No schema, preference, backup or notification identifiers change.
+
+To check on a phone, scroll a dashboard with many habits, log and undo in a lower row, and revisit a date. Try TalkBack actions, an external keyboard, maximum system text size, light and dark palettes, and reduced motion. For numerical performance measurements, use a profile build on a physical device and compare frame timings for the same dataset; widget tests cover lazy construction and history reuse rather than claiming frame-rate or battery savings.
+
 ## Visual design system
 
 `lib/theme/ember_design.dart` defines a shared 4/8/12/16/20/24/32 logical-pixel spacing scale, 12/16/20/28 dp control, field, card and sheet corners, and the platform-font text hierarchy. `emberTheme` applies these to Material buttons, cards, inputs, app bars, sheets, dialogs, list tiles and feedback. Surfaces use low elevation and a subtle edge rather than stacked shadows; the FAB retains modest elevation.

@@ -182,7 +182,13 @@ class _EmberAppState extends ConsumerState<EmberApp>
     final logs = ref.read(completionsProvider).valueOrNull;
     if (habits == null || protections == null || logs == null) return;
     final now = DateTime.now();
-    final progress = ReminderData.group(logs, now);
+    final enabledIds = {for (final habit in habits) if (habit.reminderEnabled) habit.id};
+    // In particular, a reminder-free app does not need another full history
+    // pass when a habit is logged. Still sync the complete habit list so a
+    // reminder that was just disabled is cancelled.
+    final progress = enabledIds.isEmpty
+        ? const <int, ReminderData>{}
+        : ReminderData.group(logs.where((log) => enabledIds.contains(log.habitId)), now);
     final fingerprint = [
       strings.name, currentDayKey(now), dayStartOffsetMinutes,
       for (final p in protections) '${p.habitId}:${p.startsOn}:${p.endsOn}',
