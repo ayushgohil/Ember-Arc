@@ -16,7 +16,7 @@ The remaining SVGs include stacked lockups, alternative palettes, wordmarks and 
 
 The primary colours are charcoal `#201A18`, ember orange `#FF7848` and cream `#FFE5CA`. Android uses a transparent monochrome silhouette for notifications and for system-tinted icons on supported launchers. The Android vector resources are in `android/app/src/main/res/`; the Dart asset in `assets/branding/` is a PNG export of the primary SVG. The startup logo is a transparent export of the detailed mark.
 
-Existing screenshots in [the gallery](../screenshots/README.md) predate the rebrand. They preserve the real UI captured at the time, including the previous branding.
+The [screenshot gallery](../screenshots/README.md) uses the Ember Arc v0.3.0 interface and the horizontal logo on a dark background.
 
 Wordmark letter shapes are outlined from Space Grotesk, distributed under the [SIL Open Font License](Space-Grotesk-OFL.txt). The project remains licensed under [GPL-3.0](../../LICENSE).
 

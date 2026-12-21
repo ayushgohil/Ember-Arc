@@ -1,20 +1,22 @@
 # Ember Arc screenshots
 
-The [README gallery](ember-gallery.png) assembles original screenshots from an Android emulator running the app under its previous name at commit `d3a88889`. Each panel is a real app view, resized proportionally for the collage, with the transient log notification and Android navigation bar trimmed from the bottom; the [individual PNGs](demo/) retain their captured resolution.
+The [project README](../../README.md) shows the Android interface from [Ember Arc v0.3.0](https://github.com/ayushgohil/Ember-Arc/releases/tag/v0.3.0). Its banner puts Today between two tilted phones. Six different screens appear below it, each in its own expandable section.
 
-The emulator uses an isolated local database populated with six fictional habits (Morning walk, Drink water, Meditate, Read, Focus session, and Journal) and 12 weeks of illustrative progress. The capture also logs Morning walk through the app UI and verifies the saved completion. The focus timer did not pass the capture script’s UI check, so it is not featured in this gallery. No personal information or production data is used.
+## How the gallery was made
 
-## README artwork
+The capture driver ran the Flutter app on a fresh Android 15 Pixel emulator at 1080 × 2400. It filled a local database with twelve weeks of fictional activity for Morning walk, Drink water, Meditate, Read, Deep work and Journal. It used the app's own screens and settings. The entries and check-ins are examples. No personal habit data was used.
 
-The [archived hero banner](promo/ember-banner.png) and five feature cards in [promo/](promo/) were composed before the Ember Arc rebrand. The phone content comes from the unchanged original PNGs above, proportionally resized, with the same bottom snackbar/navigation crop and rounded presentation corners. The README now uses the new [Ember Arc logo system](../branding/README.md). The archived banner and original screenshots preserve the previous branding; the cards do not represent a newer capture or a different app UI.
+The device frames, shadows and background are presentation artwork. The screens come from Android's screenshot output. Each screen keeps its original aspect ratio, with rounded corners where it meets the frame. The banner uses the [Ember Arc horizontal logo](../branding/svg/ember-arc-horizontal-wide-dark.svg).
 
-Keep the existing `demo/` PNGs and `ember-gallery.png` when updating the promotional artwork. Only advertise released functionality in store listings; this README gallery previews the development build.
+## Updating the gallery
+
+Use a clean emulator or a separate test installation. Hide unrelated notifications, check for personal data and let transitions and temporary messages finish before capturing. Keep the dashboard legible in the foreground. Use different pages for the side phones and the individual gallery entries.
+
+Keep the original demo PNGs and archived collage when updating the promotional artwork. Put new README images in a directory named for the release.
 
 ## Capturing store screenshots
 
-Use a clean emulator or test device with the release candidate installed, no personal data, and notifications hidden. A 1080 × 2400 portrait emulator is a useful starting point. Capture real UI at native resolution. Review the current store asset requirements before uploading.
-
-Create fictional habits such as Read, Morning walk, Focus session and Drink water. Use only invented log history and categories. Capture screens in each listing language where practical.
+For store screenshots, capture unframed PNGs at native resolution. Check the current store requirements before uploading and repeat the capture in each supported language where practical.
 
 | Filename | What to show |
 | --- | --- |
@@ -27,7 +29,7 @@ Create fictional habits such as Read, Morning walk, Focus session and Drink wate
 | widgets.png | Home-screen widgets with the test habits |
 | themes.png | Appearance settings and language selection |
 
-Once the required screen is visible, from the repository root with Android platform tools available:
+Once the required screen is visible, run the matching command from the repository root with Android platform tools available.
 
 ```bash
 bash tool/capture_store_screenshot.sh en home
