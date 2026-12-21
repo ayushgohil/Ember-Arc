@@ -262,7 +262,7 @@ class HomeScreen extends ConsumerWidget {
                           padding: const EdgeInsets.symmetric(horizontal: EmberSpace.page, vertical: EmberSpace.sm),
                           child: ListTile(
                             key: const Key('dashboard-completed-toggle'),
-                            shape: RoundedRectangleBorder(borderRadius: EmberRadius.cardBorder),
+                            shape: const RoundedRectangleBorder(borderRadius: EmberRadius.cardBorder),
                             tileColor: EmberColors.surface,
                             leading: Icon(Icons.check_circle_outline_rounded, color: EmberColors.accentText),
                             title: Text('${strings.completed} (${display.completed.length})'),
