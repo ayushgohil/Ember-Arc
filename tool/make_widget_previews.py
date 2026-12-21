@@ -1,30 +1,29 @@
-"""Draws the previews shown in Android's widget picker.
+"""Draw the illustrative Android widget picker previews.
 
-Run from the repo root: python3 tool/make_widget_previews.py
-Writes android/app/src/main/res/drawable-nodpi/ember_preview_*.png and the
-per-widget provider files in android/app/src/main/res/xml.
+From the repo root: python3 tool/make_widget_previews.py (Pillow required).
+The real cards are rendered from data in lib/widgets/card_painter.dart.
+Previews intentionally use sample values and mirror the default dark style.
 """
-import math
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-S = 4  # draw at 4x and shrink for smooth edges
-W = 320
-BG = (33, 27, 24, 255)
-INK = (255, 107, 44, 255)
-def mix(alpha):
-    """INK over BG as one opaque colour (drawing with alpha would punch holes)."""
-    return tuple(round(i * alpha + b * (1 - alpha)) for i, b in zip(INK[:3], BG[:3])) + (255,)
-
-
-FAINT = mix(0.27)
+S = 3
+W = 400
+BG = "#201A18"
+INK = "#FF7848"
+TEXT = "#FFF2E8"
+MUTED = "#CCBDB3"
+TRACK = "#50312A"
+ROW = "#322923"
 OUT = Path("android/app/src/main/res/drawable-nodpi")
-XML = Path("android/app/src/main/res/xml")
 OUT.mkdir(parents=True, exist_ok=True)
 
 
-def font(size):
-    for name in ("DejaVuSans-Bold.ttf", "LiberationSans-Bold.ttf", "Arial Bold.ttf"):
+def font(size, bold=True):
+    for name in (
+        "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf",
+        "LiberationSans-Bold.ttf" if bold else "LiberationSans-Regular.ttf",
+    ):
         try:
             return ImageFont.truetype(name, size * S)
         except OSError:
@@ -32,119 +31,153 @@ def font(size):
     return ImageFont.load_default()
 
 
-def canvas():
-    img = Image.new("RGBA", (W * S, W * S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img, "RGBA")
-    d.rounded_rectangle((0, 0, W * S - 1, W * S - 1), radius=28 * S, fill=BG)
+def px(v):
+    return round(v * S)
+
+
+def box(*coords):
+    return tuple(px(v) for v in coords)
+
+
+def canvas(height=W):
+    img = Image.new("RGBA", (px(W), px(height)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle(box(0, 0, W - 1, height - 1), radius=px(30), fill=BG)
     return img, d
 
 
-def px(v):
-    return int(v * S)
+def text(d, value, x, y, size=26, color=TEXT, align="mm", bold=True):
+    d.text(box(x, y), value, font=font(size, bold), fill=color, anchor=align)
 
 
-def ring(d, cx, cy, r, width, share):
-    box = (px(cx - r), px(cy - r), px(cx + r), px(cy + r))
-    d.ellipse(box, outline=FAINT, width=px(width))
-    d.arc(box, -90, -90 + 360 * share, fill=INK, width=px(width))
+def line(d, points, color, width):
+    d.line([box(*p) for p in points], fill=color, width=px(width), joint="curve")
 
 
-def centered(d, text, cx, cy, size, fill=INK):
-    f = font(size)
-    box = d.textbbox((0, 0), text, font=f)
-    d.text((px(cx) - (box[2] - box[0]) / 2 - box[0], px(cy) - (box[3] - box[1]) / 2 - box[1]), text, font=f, fill=fill)
+def circle(d, x, y, r, **kwargs):
+    d.ellipse(box(x-r, y-r, x+r, y+r), **kwargs)
 
 
-def save(img, name):
-    img.resize((W, W), Image.LANCZOS).save(OUT / f"ember_preview_{name}.png")
+def ring(d, x, y, r, width, share, ink=INK):
+    bounds = box(x-r, y-r, x+r, y+r)
+    d.ellipse(bounds, outline=TRACK, width=px(width))
+    if share >= 1:
+        d.ellipse(bounds, outline=ink, width=px(width))
+    elif share > 0:
+        d.arc(bounds, -90, -90 + 360 * share, fill=ink, width=px(width))
 
 
-# streak
+def book(d, x, y, color=INK, size=22):
+    # A simple pictogram, independent of the font installed by the OS.
+    line(d, [(x, y-size/2), (x-size/2, y-size/2-2), (x-size/2, y+size/2-2),
+             (x, y+size/2), (x+size/2, y+size/2-2), (x+size/2, y-size/2-2),
+             (x, y-size/2), (x, y+size/2)], color, 3)
+
+
+def check(d, x, y, color=INK, size=20):
+    line(d, [(x-size*.45, y), (x-size*.12, y+size*.35), (x+size*.55, y-size*.4)], color, 4)
+
+
+def header(d, title, subtitle):
+    d.rounded_rectangle(box(24, 20, 66, 62), radius=px(13), fill=TRACK)
+    book(d, 45, 41)
+    text(d, title, 77, 41, 30, align="lm")
+    text(d, subtitle, 24, 80, 24, MUTED, align="lm")
+
+
+def save(img, name, height=W):
+    img.resize((W, height), Image.Resampling.LANCZOS).save(OUT / f"ember_preview_{name}.png", optimize=True)
+
+
 img, d = canvas()
-centered(d, "12", 160, 140, 120)
-centered(d, "DAYS STREAK", 160, 245, 22, mix(0.75))
+header(d, "Read", "Current streak")
+# Flame silhouette for this illustrative preview.
+d.polygon([box(200, 114), box(216, 132), box(214, 146), box(200, 154),
+           box(185, 145), box(186, 132), box(195, 137)], fill=INK)
+text(d, "12", 200, 214, 132, INK)
+text(d, "days", 200, 297, 29)
+text(d, "Completed", 200, 349, 25, MUTED)
 save(img, "streak")
 
-# ring
 img, d = canvas()
-ring(d, 160, 140, 88, 20, 0.7)
-d.ellipse((px(140), px(108), px(180), px(148)), fill=INK)
-d.rectangle((px(148), px(144), px(172), px(176)), fill=INK)
-centered(d, "7/10", 160, 270, 28, mix(0.88))
+header(d, "Read", "Today")
+ring(d, 200, 205, 99, 21, .7)
+text(d, "70%", 200, 205, 51)
+text(d, "7/10 pages", 200, 324, 29)
+text(d, "Partial", 200, 361, 23, MUTED)
 save(img, "ring")
 
-# week
 img, d = canvas()
-for i, h in enumerate([0.5, 0.8, 0.3, 1.0, 0.65, 0.9, 0.2]):
-    x = 38 + i * 40
-    top = 235 - 170 * h
-    d.rounded_rectangle((px(x), px(top), px(x + 22), px(235)), radius=px(11), fill=INK)
-    centered(d, "MTWTFSS"[i], x + 11, 270, 20, mix(0.75))
+header(d, "Read", "Week · 2 done")
+for i, share in enumerate([1, .8, 1, .35, .7, None, None]):
+    x = 24 + (352 / 7) * (i + .5)
+    if share is None:
+        line(d, [(x-7, 305), (x+7, 305)], MUTED, 3)
+    else:
+        d.rounded_rectangle(box(x-13, 118, x+13, 310), radius=px(13), fill=TRACK)
+        d.rounded_rectangle(box(x-13, 310-192*share, x+13, 310), radius=px(13), fill=INK)
+    text(d, "MTWTFSS"[i], x, 340, 25, INK if i == 4 else MUTED)
+    if i == 4:
+        circle(d, x, 365, 4, fill=INK)
 save(img, "week")
 
-# trend
 img, d = canvas()
-pts = [0.1, 0.1, 0.2, 0.15, 0.4, 0.35, 0.6, 0.5, 0.7, 0.55, 0.85, 0.8, 0.95]
-xy = [(px(36 + i * (248 / (len(pts) - 1))), px(240 - 150 * v)) for i, v in enumerate(pts)]
-d.line(xy, fill=INK, width=px(7), joint="curve")
-d.ellipse((xy[-1][0] - px(10), xy[-1][1] - px(10), xy[-1][0] + px(10), xy[-1][1] + px(10)), fill=INK)
-d.line((px(36), px(262), px(284), px(262)), fill=FAINT, width=px(2))
+for y in [125, 215, 305]:
+    line(d, [(28, y), (372, y)], TRACK, 2)
+shares = [0, .1, .1, .5, .3, .8, .4, .6, 1, .6, .7, 1, 1, .5, 1, 1, .8, .9, 1, 1, 1, .8, 1, 1, .9, .6, .8, .7, 1, .7]
+header(d, "Read", f"Last 30 days · {shares.count(1)} done")
+pts = [(28 + 344*i/29, 305-180*v) for i, v in enumerate(shares)]
+line(d, pts, INK, 7)
+circle(d, *pts[-1], 9, fill=INK)
+text(d, "20 Oct 26", 28, 347, 23, MUTED, align="lm")
+text(d, "Today", 372, 347, 23, align="rm")
 save(img, "trend")
 
-# month
 img, d = canvas()
-for r in range(5):
-    for c in range(7):
-        x, y = 40 + c * 36, 66 + r * 40
-        n = r * 7 + c
-        if n < 17 and n % 5 != 3:
-            d.ellipse((px(x - 11), px(y - 11), px(x + 11), px(y + 11)), fill=INK)
-        elif n < 17:
-            d.line((px(x - 7), px(y - 7), px(x + 7), px(y + 7)), fill=mix(0.67), width=px(3))
-            d.line((px(x + 7), px(y - 7), px(x - 7), px(y + 7)), fill=mix(0.67), width=px(3))
-        elif n == 17:
-            d.ellipse((px(x - 10), px(y - 10), px(x + 10), px(y + 10)), outline=INK, width=px(3))
-        else:
-            d.ellipse((px(x - 11), px(y - 11), px(x + 11), px(y + 11)), fill=FAINT)
+header(d, "Read", "Nov 2026 · 10 done")
+pitch = 352/7
+for i, letter in enumerate("MTWTFSS"):
+    text(d, letter, 24+pitch*(i+.5), 113, 22, MUTED)
+for day in range(1, 31):
+    i = day + 5
+    x, y = 24+pitch*(i%7+.5), 148+42*(i//7)
+    done = day in [1, 2, 3, 5, 6, 8, 12, 13, 15, 17]
+    if done or day == 18 or day == 16:
+        d.rounded_rectangle(box(x-21, y-18, x+21, y+19), radius=px(11),
+                            fill=INK if done else TRACK, outline=INK if not done else None, width=px(2))
+    text(d, str(day), x, y-3, 22, BG if done else TEXT if day <= 18 else "#76665D")
+    if day < 18 and not done and day != 16:
+        line(d, [(x-3, y+9), (x+3, y+15)], MUTED, 2)
+        line(d, [(x+3, y+9), (x-3, y+15)], MUTED, 2)
 save(img, "month")
 
-# grid
 img, d = canvas()
-for i, share in enumerate([1.0, 0.6, 0.3, 0.8, 0.0, 0.5]):
-    cx, cy = 100 + (i % 2) * 120, 70 + (i // 2) * 88
-    ring(d, cx, cy, 30, 8, share)
-    d.ellipse((px(cx - 9), px(cy - 9), px(cx + 9), px(cy + 9)), fill=INK)
+text(d, "My habits", 24, 33, 29, align="lm")
+text(d, "2 of 6 done", 376, 33, 23, MUTED, align="rm")
+for i, (name, share, color) in enumerate([
+    ("Study", .6, "#85B7FF"), ("Water", .3, "#7AD7BF"),
+    ("Walk", .8, "#F4CD81"), ("Stretch", 0, "#CBA9FF"),
+    ("Read", 1, INK), ("Journal", 1, "#FF98A5"),
+]):
+    x, y = (110 if i % 2 == 0 else 290), 96+(i//2)*106
+    ring(d, x, y, 33, 8, share, color)
+    if share == 1:
+        check(d, x, y, color)
+    else:
+        book(d, x, y, color, size=20)
+    text(d, name, x, y+48, 24)
 save(img, "grid")
 
-# today's list (the older widget, wider)
-img = Image.new("RGBA", (W * S, int(W * 0.6) * S), (0, 0, 0, 0))
-d = ImageDraw.Draw(img, "RGBA")
-d.rounded_rectangle((0, 0, W * S - 1, int(W * 0.6) * S - 1), radius=28 * S, fill=BG)
-f = font(18)
-d.text((px(22), px(16)), "Ember Arc", font=f, fill=INK)
-d.text((px(22), px(40)), "2 of 4 done", font=font(26), fill=(246, 239, 234, 255))
-for i, line in enumerate(["Read", "Workout  29/45 min", "Water  1500/2000"]):
-    d.text((px(22), px(86 + i * 30)), "o  " + line, font=font(20), fill=(246, 239, 234, 255))
-img.resize((W, int(W * 0.6)), Image.LANCZOS).save(OUT / "ember_preview_list.png")
-
-# one provider file per widget so each gets its own preview
-TEMPLATE = """<?xml version="1.0" encoding="utf-8"?>
-<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="110dp"
-    android:minHeight="110dp"
-    android:minResizeWidth="70dp"
-    android:minResizeHeight="70dp"
-    android:targetCellWidth="2"
-    android:targetCellHeight="2"
-    android:updatePeriodMillis="0"
-    android:initialLayout="@layout/ember_card"
-    android:previewImage="@drawable/ember_preview_{kind}"
-    android:description="@string/ember_widget_{kind}"
-    android:resizeMode="horizontal|vertical"
-    android:widgetCategory="home_screen"
-    android:configure="com.nextlyr.ember.EmberWidgetConfigActivity"
-    android:widgetFeatures="reconfigurable" />
-"""
-for kind in ("streak", "ring", "week", "trend", "month", "grid"):
-    (XML / f"ember_{kind}_info.xml").write_text(TEMPLATE.format(kind=kind))
-print("previews written")
+img, d = canvas(250)
+ring(d, 44, 32, 15, 4, .82)
+d.polygon([box(44, 23), box(49, 31), box(48, 37), box(44, 40), box(39, 37), box(39, 31), box(42, 33)], fill=TEXT)
+text(d, "Ember Arc", 66, 32, 18, INK, align="lm")
+text(d, "2 of 5 done", 24, 68, 29, align="lm")
+d.rounded_rectangle(box(24, 92, 376, 100), radius=px(4), fill=TRACK)
+d.rounded_rectangle(box(24, 92, 24+352*.4, 100), radius=px(4), fill=INK)
+for i, label in enumerate(["○ Read", "○ Workout  29/45 min", "○ Water  1500/2000 ml", "+2 more"]):
+    y = 112 + i * 32
+    d.rounded_rectangle(box(24, y, 376, y+28), radius=px(8), fill=ROW)
+    text(d, label, 36, y+14, 19, INK if i == 3 else TEXT, align="lm", bold=False)
+save(img, "list", 250)
+print("Seven widget picker previews written.")

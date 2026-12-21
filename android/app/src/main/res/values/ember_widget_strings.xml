@@ -27,4 +27,8 @@
     <string name="ember_color">Habit colour</string>
     <string name="ember_look">Which look?</string>
     <string name="ember_start">Open Ember Arc to get started</string>
+    <string name="ember_light">Light</string>
+    <string name="ember_widget_refresh">Open Ember Arc to refresh this widget</string>
+    <string name="ember_widget_more">+%1$d more</string>
+    <string name="ember_widget_brand">Ember Arc</string>
 </resources>

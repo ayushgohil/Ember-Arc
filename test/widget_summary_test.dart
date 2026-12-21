@@ -14,6 +14,8 @@ void main() {
   test('counts finished habits and lists unfinished ones first', () {
     final s = buildWidgetSummary([h('Read', done: true), h('Run'), h('Write')]);
     expect(s.summary, '1 of 3 done');
+    expect(s.doneCount, 1);
+    expect(s.totalCount, 3);
     expect([for (final r in s.rows) r.text], ['○ Run', '○ Write', '✓ Read']);
     expect([for (final r in s.rows) r.done], [false, false, true]);
   });

@@ -110,7 +110,7 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 - A calendar you can tap to fix any day, and week, month and year charts you can touch for details
 
 **Widgets and shortcuts**
-- A today's-list widget, plus six card widgets (streak, ring, week, trend, month and grid) in Dark, Glass and Colour styles
+- A today's-list widget, plus six card widgets (streak, ring, week, trend, month and grid) in Dark, Light, Glass and Colour styles
 - A Quick Settings tile that logs your next habit, and launcher shortcuts
 - Broadcast actions for Tasker and similar automation apps
 

@@ -44,9 +44,11 @@ class WidgetRow {
 }
 
 class WidgetSummary {
-  const WidgetSummary({required this.summary, required this.rows});
+  const WidgetSummary({required this.summary, required this.rows, this.doneCount = 0, this.totalCount = 0});
   final String summary;
   final List<WidgetRow> rows;
+  final int doneCount;
+  final int totalCount;
 }
 
 /// Builds the widget's headline and rows. Unfinished habits come first, in
@@ -68,7 +70,7 @@ WidgetSummary buildWidgetSummary(List<WidgetHabit> habits, {int maxRows = 6}) {
   if (ordered.length > visible) {
     rows.add(WidgetRow(strings.moreHabits(ordered.length - visible), done: false));
   }
-  return WidgetSummary(summary: strings.widgetSummary(done, habits.length), rows: rows);
+  return WidgetSummary(summary: strings.widgetSummary(done, habits.length), rows: rows, doneCount: done, totalCount: habits.length);
 }
 
 String _rowText(WidgetHabit h) {

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ember_widget_surface">#FFF7F0</color>
+    <color name="ember_widget_row">#F3E8DF</color>
+    <color name="ember_widget_text">#30231E</color>
+    <color name="ember_widget_muted">#67544B</color>
+    <color name="ember_widget_accent_text">#A6401B</color>
+    <color name="ember_widget_track">#EBD9CD</color>
+</resources>

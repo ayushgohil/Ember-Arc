@@ -8,6 +8,7 @@
         android:id="@+id/ember_card_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:importantForAccessibility="no"
         android:scaleType="fitXY"
         android:src="@drawable/ember_card_shape" />
 
@@ -15,6 +16,17 @@
         android:id="@+id/ember_card_image"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:padding="4dp"
+        android:importantForAccessibility="no"
+        android:padding="3dp"
         android:scaleType="fitCenter" />
+    <TextView
+        android:id="@+id/ember_card_empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        android:gravity="center"
+        android:padding="12dp"
+        android:textSize="14sp"
+        android:textColor="#FFF2E8"
+        android:importantForAccessibility="no" />
 </FrameLayout>

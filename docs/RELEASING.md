@@ -12,6 +12,7 @@ Releases are built by GitHub Actions. Nothing is built or published when you pus
 - [ ] Review the [privacy policy](../PRIVACY.md), [store draft](STORE_LISTING.md) and [screenshot capture plan](screenshots/README.md).
 - [ ] Verify the previous signing certificate and that build numbers increase. Test an upgrade from the previous signed APK.
 - [ ] Check the launcher icon under circle and squircle masks, the Android 13+ themed icon, all seven widgets, the Quick Settings tile, status-bar notification icon, and splash in system light and dark modes.
+- [ ] Verify the six card widgets in Dark, Light, Glass and Colour looks; resize the Today list and inspect its progress and overflow rows. Test widget reconfiguration, background ring and row logging, completed and off-day rings, missing habits, large text and TalkBack.
 - [ ] Restore a pre-rename backup (including a version-1 file if available). The JSON marker remains `"app": "ember"`; only the exported filenames change to `ember-arc-backup-*.json` and `ember-arc-history-*.csv`.
 
 ## Cut a release

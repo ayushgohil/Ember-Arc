@@ -2005,4 +2005,10 @@ enum AppLanguage {
   String calendarWithinCount(int count) => _pick('$count within limit', '$count सीमा में', '$count મર્યાદામાં');
   String calendarOverCount(int count) => _pick('$count over limit', '$count सीमा पार', '$count મર્યાદાથી વધુ');
 
+  // Home-screen widget cards
+  String get widgetLast30Days => _pick('Last 30 days', 'पिछले 30 दिन', 'છેલ્લા 30 દિવસ');
+  String get widgetTapToLog => _pick('Tap to log', 'दर्ज करने के लिए टैप करें', 'નોંધવા ટેપ કરો');
+  String get widgetOpenHabit => _pick('Open app', 'ऐप खोलें', 'ઍપ ખોલો');
+  String get widgetHabitGrid => _pick('My habits', 'मेरी आदतें', 'મારી આદતો');
+
 }
