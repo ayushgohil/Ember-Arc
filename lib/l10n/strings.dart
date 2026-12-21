@@ -1981,4 +1981,28 @@ enum AppLanguage {
         '$completed पूरे · $partial आंशिक · $missed छूटे',
         '$completed પૂરાં · $partial અંશતઃ · $missed છૂટેલાં',
       );
+  // Habit calendar and read-only day review
+  String get calendarPreviousMonth => _pick('Previous month', 'पिछला महीना', 'અગાઉનો મહિનો');
+  String get calendarNextMonth => _pick('Next month', 'अगला महीना', 'આગળનો મહિનો');
+  String get calendarLatestMonth => _pick('Latest month', 'नवीनतम महीना', 'તાજેતરનો મહિનો');
+  String get calendarReviewDays => _pick('Review days', 'दिनों की समीक्षा', 'દિવસો તપાસો');
+  String get calendarReviewHint => _pick('Tap a day to review without changing your log.', 'रिकॉर्ड बदले बिना दिन देखने के लिए टैप करें।', 'નોંધ બદલ્યા વિના દિવસ જોવા ટેપ કરો.');
+  String get calendarQuickLogHint => _pick('Tap to log or reset. Hold a day to review.', 'दर्ज करने या रीसेट करने के लिए टैप करें। दिन देखने के लिए दबाए रखें।', 'નોંધવા અથવા રીસેટ કરવા ટેપ કરો. દિવસ જોવા દબાવી રાખો.');
+  String get calendarReadOnlyHint => _pick('Review only · your history stays unchanged.', 'केवल समीक्षा · आपका रिकॉर्ड नहीं बदलता।', 'માત્ર સમીક્ષા · તમારી નોંધ બદલાતી નથી.');
+  String get calendarPartial => _pick('Partial', 'आंशिक', 'અંશતઃ');
+  String get calendarMissed => _pick('Missed', 'छूटा', 'ચૂકી ગયા');
+  String get calendarNoLog => _pick('No log', 'कोई रिकॉर्ड नहीं', 'કોઈ નોંધ નથી');
+  String get calendarBeforeStart => _pick('Before the habit started', 'आदत शुरू होने से पहले', 'આદત શરૂ થઈ તે પહેલાં');
+  String get calendarAfterEnd => _pick('After the habit ended', 'आदत खत्म होने के बाद', 'આદત પૂરી થઈ તે પછી');
+  String get calendarFuture => _pick('Future day', 'आने वाला दिन', 'આવનારો દિવસ');
+  String get calendarUnavailableHint => _pick('Faded dates are unavailable', 'फीकी तारीख़ें उपलब्ध नहीं हैं', 'ઝાંખી તારીખો ઉપલબ્ધ નથી');
+  String get calendarLogged => _pick('Logged on this day', 'इस दिन दर्ज किया', 'આ દિવસે નોંધ્યું');
+  String get calendarGoalThatDay => _pick('Goal on this day', 'इस दिन का लक्ष्य', 'આ દિવસનું લક્ષ્ય');
+  String get calendarDailyLimit => _pick('Limit on this day', 'इस दिन की सीमा', 'આ દિવસની મર્યાદા');
+  String calendarPartialCount(int count) => _pick('$count partial', '$count आंशिक', '$count અંશતઃ');
+  String calendarMissedCount(int count) => _pick('$count missed', '$count छूटे', '$count ચૂકેલા');
+  String calendarProtectedCount(int count) => _pick('$count protected', '$count सुरक्षित', '$count સુરક્ષિત');
+  String calendarWithinCount(int count) => _pick('$count within limit', '$count सीमा में', '$count મર્યાદામાં');
+  String calendarOverCount(int count) => _pick('$count over limit', '$count सीमा पार', '$count મર્યાદાથી વધુ');
+
 }

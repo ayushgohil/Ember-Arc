@@ -17,6 +17,7 @@ import '../../theme/ember_design.dart';
 import '../common/text_dialogs.dart';
 import '../common/ember_navigation.dart';
 import 'bar_chart.dart';
+import 'habit_calendar.dart';
 import 'insights_screen.dart';
 import 'insight_progress.dart';
 
@@ -76,7 +77,7 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
         children: [
           _StatsGrid(history: history, color: color),
           const SizedBox(height: EmberSpace.xl),
-          _CalendarCard(
+          HabitCalendar(
             history: history,
             month: _month ?? DateTime(today.year, today.month),
             today: today,
@@ -191,170 +192,6 @@ class _StatsGrid extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _CalendarCard extends StatelessWidget {
-  const _CalendarCard({
-    required this.history,
-    required this.month,
-    required this.today,
-    required this.color,
-    required this.onMonthChanged,
-    required this.onDayTap,
-  });
-
-  final HabitHistory history;
-  final DateTime month;
-  final DateTime today;
-  final Color color;
-  final ValueChanged<DateTime> onMonthChanged;
-  final ValueChanged<DateTime> onDayTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final grid = monthGrid(month);
-    final start = startOfDay(history.habit.createdAt);
-    final canGoBack = DateTime(month.year, month.month).isAfter(DateTime(start.year, start.month));
-    final canGoForward = DateTime(month.year, month.month).isBefore(DateTime(today.year, today.month));
-    final doneThisMonth = doneDaysInMonth(history.doneDays, month);
-
-    return EmberSurface(
-      padding: const EdgeInsets.all(EmberSpace.md),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              IconButton(
-                key: const Key('calendar-prev'),
-                onPressed: canGoBack ? () => onMonthChanged(DateTime(month.year, month.month - 1)) : null,
-                icon: const Icon(Icons.chevron_left_rounded),
-              ),
-              Expanded(
-                child: Column(
-                  children: [
-                    Text(DateFormat('MMMM yyyy').format(month), style: Theme.of(context).textTheme.titleMedium),
-                    Text(strings.doneCount(doneThisMonth), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: EmberColors.textMuted)),
-                  ],
-                ),
-              ),
-              IconButton(
-                key: const Key('calendar-next'),
-                onPressed: canGoForward ? () => onMonthChanged(DateTime(month.year, month.month + 1)) : null,
-                icon: const Icon(Icons.chevron_right_rounded),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              for (final name in strings.dayInitials)
-                Expanded(
-                  child: Center(
-                    child: Text(name, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: EmberColors.textMuted)),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          for (final week in grid)
-            Row(
-              children: [
-                for (final day in week)
-                  Expanded(
-                    child: day == null
-                        ? const SizedBox(height: 44)
-                        : _DayCell(
-                            day: day,
-                            state: dayStateFor(
-                              schedule: history.scheduleOn(day),
-                              amount: history.amounts[dayKey(day)] ?? 0,
-                              target: history.targetOn(day),
-                              day: day,
-                              today: today,
-                              start: start,
-                              limit: history.habit.limitMode,
-                              protected: history.protectedDays.contains(dayKey(day)),
-                            ),
-                            isToday: day == currentDay(),
-                            color: color,
-                            onTap: () => onDayTap(day),
-                          ),
-                  ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DayCell extends StatelessWidget {
-  const _DayCell({
-    required this.day,
-    required this.state,
-    required this.isToday,
-    required this.color,
-    required this.onTap,
-  });
-
-  final DateTime day;
-  final DayState state;
-  final bool isToday;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final inactive = state == DayState.beforeStart || state == DayState.future;
-    final Color fill;
-    final Color text;
-    switch (state) {
-      case DayState.done:
-        fill = color;
-        text = EmberColors.onEmber;
-      case DayState.partial:
-        fill = color.withValues(alpha: .35);
-        text = EmberColors.text;
-      case DayState.protected:
-        fill = EmberColors.glow.withValues(alpha: .12);
-        text = EmberColors.glow;
-      case DayState.missed:
-        fill = EmberColors.surfaceHigh;
-        text = EmberColors.text;
-      default:
-        fill = Colors.transparent;
-        text = inactive ? EmberColors.textMuted.withValues(alpha: .4) : EmberColors.textMuted;
-    }
-    return GestureDetector(
-      key: Key('day-${dayKey(day)}'),
-      behavior: HitTestBehavior.opaque,
-      onTap: inactive ? null : onTap,
-      child: SizedBox(
-        height: 44,
-        child: Center(
-          child: Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: fill,
-              shape: BoxShape.circle,
-              border: isToday ? Border.all(color: color, width: 2) : null,
-            ),
-            child: state == DayState.protected
-                ? Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.ac_unit_rounded, size: 12, color: text, semanticLabel: strings.streakProtected),
-                      Text('${day.day}', style: TextStyle(color: text, fontSize: 11)),
-                    ],
-                  )
-                : Text('${day.day}', style: TextStyle(color: text, fontWeight: state == DayState.done ? FontWeight.w700 : FontWeight.w500)),
-          ),
-        ),
-      ),
     );
   }
 }
