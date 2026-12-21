@@ -27,4 +27,8 @@
     <string name="ember_color">आदत का रंग</string>
     <string name="ember_look">कैसा रूप चाहिए?</string>
     <string name="ember_start">शुरू करने के लिए Ember Arc खोलें</string>
+    <string name="ember_light">हल्का</string>
+    <string name="ember_widget_refresh">इस विजेट को रीफ़्रेश करने के लिए Ember Arc खोलें</string>
+    <string name="ember_widget_more">+%1$d और</string>
+    <string name="ember_widget_brand">Ember Arc</string>
 </resources>

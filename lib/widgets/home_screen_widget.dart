@@ -50,6 +50,8 @@ class HomeScreenWidget {
       final data = <String, String>{
         'ember_language': strings.name,
         'ember_summary': summary.summary,
+        'ember_summary_done': '${summary.doneCount}',
+        'ember_summary_total': '${summary.totalCount}',
         for (var i = 0; i < 6; i++) ...{
           'ember_row$i': i < summary.rows.length ? summary.rows[i].text : '',
           'ember_done$i': i < summary.rows.length && summary.rows[i].done ? '1' : '0',
