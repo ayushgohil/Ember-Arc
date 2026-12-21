@@ -1495,6 +1495,56 @@ enum AppLanguage {
   String startsOn(String date) => _pick('Starts $date', 'शुरुआत $date', 'શરૂઆત $date');
 
   // Welcome, about, privacy and accessibility
+  String welcomeStep(int step, int total) => _pick(
+        'Step $step of $total',
+        '$total में से चरण $step',
+        '$totalમાંથી પગલું $step',
+      );
+  String get welcomePrivateTitle => _pick(
+        'Private by design',
+        'निजता का ख़याल',
+        'ગોપનીયતાનું ધ્યાન',
+      );
+  String get welcomePrivateInfo => _pick(
+        'No account needed. Your habit log is stored on your device.',
+        'किसी खाते की ज़रूरत नहीं। आपकी आदतों का रिकॉर्ड आपके फ़ोन पर रहता है।',
+        'ખાતાની જરૂર નથી. તમારી આદતોની નોંધ તમારા ફોનમાં સચવાય છે.',
+      );
+  String get welcomeDemoTitle => _pick(
+        'Try a check-in',
+        'एक आदत दर्ज करके देखें',
+        'એક આદત નોંધી જુઓ',
+      );
+  String get welcomeDemoInfo => _pick(
+        'Tap the practice ring to complete it, then tap again to undo. This example saves nothing.',
+        'अभ्यास के घेरे को पूरा करने के लिए टैप करें, फिर वापस लेने के लिए दोबारा टैप करें। यह उदाहरण कुछ भी सहेजता नहीं है।',
+        'અભ્યાસનું વર્તુળ પૂર્ણ કરવા ટૅપ કરો, પછી પાછું લેવા ફરી ટૅપ કરો. આ ઉદાહરણ કંઈ સાચવતું નથી.',
+      );
+  String get welcomeDemoTap => _pick(
+        'Tap to complete',
+        'पूरा करने के लिए टैप करें',
+        'પૂર્ણ કરવા ટૅપ કરો',
+      );
+  String get welcomeDemoUndo => _pick(
+        'Completed · Tap to undo',
+        'पूरा हुआ · वापस लेने के लिए टैप करें',
+        'પૂર્ણ થયું · પાછું લેવા ટૅપ કરો',
+      );
+  String get welcomeStarterTitle => _pick(
+        'Start with one habit',
+        'एक आदत से शुरू करें',
+        'એક આદતથી શરૂઆત કરો',
+      );
+  String get welcomeStarterInfo => _pick(
+        'Choose a starting point. You can change every detail before you save.',
+        'शुरुआत के लिए एक आदत चुनें। सहेजने से पहले हर जानकारी बदल सकते हैं।',
+        'શરૂઆત માટે એક આદત પસંદ કરો. સાચવતાં પહેલાં દરેક વિગત બદલી શકો છો.',
+      );
+  String get welcomeCustomHabit => _pick(
+        'Create my own habit',
+        'अपनी आदत बनाएँ',
+        'મારી પોતાની આદત બનાવો',
+      );
   String get welcomeToEmber => _pick(
         'Welcome to Ember Arc',
         'Ember Arc में आपका स्वागत है',

@@ -25,8 +25,14 @@ import 'habit_created_screen.dart';
 import 'icon_picker.dart';
 
 class AddHabitScreen extends ConsumerStatefulWidget {
-  const AddHabitScreen({super.key, this.habit});
+  const AddHabitScreen({super.key, this.habit, this.initialTemplate})
+      : assert(habit == null || initialTemplate == null);
+
   final Habit? habit;
+
+  /// An optional manual starter from onboarding. It populates the editable
+  /// draft, not the database. Health permissions still require explicit input.
+  final HabitTemplate? initialTemplate;
 
   @override
   ConsumerState<AddHabitScreen> createState() => _AddHabitScreenState();
@@ -80,7 +86,14 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   void initState() {
     super.initState();
     final h = widget.habit;
-    if (h == null) return;
+    if (h == null) {
+      final starter = widget.initialTemplate;
+      if (starter != null) {
+        _fillTemplate(starter);
+        _nameAutofocus = false;
+      }
+      return;
+    }
     _nameAutofocus = false;
     _startDate = startOfDay(h.createdAt);
     _endDate = h.endDate == null ? null : startOfDay(h.endDate!);
@@ -128,26 +141,29 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   /// Step goals are in the thousands; other counts stay small.
   int get _targetMax => _health == HealthMetric.steps ? 200000 : (_unit.text.trim().isNotEmpty ? 100000 : 999);
 
+  /// Populate a draft without a permission request or a database write.
+  void _fillTemplate(HabitTemplate t) {
+    _name.text = t.name;
+    _icon = t.iconKey;
+    _color = t.color;
+    _taskType = t.taskType;
+    _twoDayRule = false;
+    _limit = false;
+    _writeHealth = false;
+    _health = HealthMetric.none;
+    _unit.text = t.unit;
+    _step.text = '${t.step}';
+    _session.text = t.sessionMinutes > 0 ? '${t.sessionMinutes}' : '';
+    if (t.taskType == HabitTaskType.timed) {
+      _duration.text = '${t.target}';
+    } else {
+      _target.text = '${t.target}';
+    }
+  }
+
   /// Fills the form from a ready-made habit. Everything stays editable.
   Future<void> _applyTemplate(HabitTemplate t) async {
-    setState(() {
-      _name.text = t.name;
-      _icon = t.iconKey;
-      _color = t.color;
-      _taskType = t.taskType;
-      _twoDayRule = false;
-      _limit = false;
-      _writeHealth = false;
-      _health = HealthMetric.none;
-      _unit.text = t.unit;
-      _step.text = '${t.step}';
-      _session.text = t.sessionMinutes > 0 ? '${t.sessionMinutes}' : '';
-      if (t.taskType == HabitTaskType.timed) {
-        _duration.text = '${t.target}';
-      } else {
-        _target.text = '${t.target}';
-      }
-    });
+    setState(() => _fillTemplate(t));
     if (t.health != HealthMetric.none) {
       await _pickHealth(t.health);
       if (!mounted) return;
