@@ -9,7 +9,9 @@ import '../../core/streak.dart';
 import '../../core/timer.dart';
 import '../../data/database.dart';
 import '../../theme/ember_theme.dart';
+import '../../theme/ember_design.dart';
 import '../common/ember_motion.dart';
+import 'insight_progress.dart';
 
 String goalLabel(DailyGoal? goal, Habit habit) {
   if (goal == null) return '—';
@@ -30,9 +32,9 @@ class ActivityHeatmap extends StatelessWidget {
   final List<Habit> habits;
 
   Color _color(double strength) {
-    if (strength == 0) return EmberColors.track;
+    if (strength <= 0) return EmberColors.track;
     final level = strength >= 1 ? 4 : (strength * 3).ceil();
-    return Color.lerp(EmberColors.track, EmberColors.ember, level / 4)!;
+    return Color.lerp(EmberColors.track, EmberColors.accentText, level / 4)!;
   }
 
   @override
@@ -87,7 +89,7 @@ class ActivityHeatmap extends StatelessWidget {
                         child: row.isOdd ? null : FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
-                          child: FittedBox(fit: BoxFit.scaleDown, child: Text(weekdayShortNames[row], style: label)),
+                          child: Text(weekdayShortNames[row], style: label),
                         ),
                       ),
                       for (var column = 0; column < insightWeeks; column++)
@@ -104,17 +106,32 @@ class ActivityHeatmap extends StatelessWidget {
           runSpacing: 6,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            _swatch(null),
-            Text(strings.noGoal, style: label),
-            const SizedBox(width: 6),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _swatch(null),
+                const SizedBox(width: EmberSpace.xs),
+                Flexible(child: Text(strings.noGoal, style: label)),
+              ],
+            ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _swatch(_color(0)),
+                const SizedBox(width: EmberSpace.xs),
+                Flexible(child: Text(strings.heatmapNoProgress, style: label)),
+              ],
+            ),
             Text(strings.less, style: label),
             Row(
               mainAxisSize: MainAxisSize.min,
-              children: [for (var level = 0; level <= 4; level++) _swatch(_color(level / 4))],
+              children: [for (var level = 1; level <= 4; level++) _swatch(Color.lerp(EmberColors.track, EmberColors.accentText, level / 4))],
             ),
             Text(strings.more, style: label),
           ],
         ),
+        const SizedBox(height: EmberSpace.sm),
+        Text(strings.heatmapScaleHint, style: label),
       ],
     );
   }
@@ -126,7 +143,7 @@ class ActivityHeatmap extends StatelessWidget {
         decoration: BoxDecoration(
           color: color,
           borderRadius: BorderRadius.circular(3),
-          border: color == null ? Border.all(color: EmberColors.track) : null,
+          border: color == null ? Border.all(color: EmberColors.textMuted.withValues(alpha: .65)) : null,
         ),
       );
 
@@ -135,27 +152,41 @@ class ActivityHeatmap extends StatelessWidget {
     final day = report.days[index];
     final empty = day.goals.isEmpty;
     final status = empty ? strings.noGoal : strings.dailyProgress(day.met, day.partial);
+    final latest = index == report.days.length - 1;
+    void openDay() {
+      EmberHaptics.selection(context);
+      showModalBottomSheet<void>(
+        context: context,
+        sheetAnimationStyle: EmberMotion.sheetStyle(context),
+        useSafeArea: true,
+        showDragHandle: true,
+        backgroundColor: EmberColors.surfaceHigh,
+        builder: (_) => _DaySheet(days: report.days, habits: habits, initialIndex: index),
+      );
+    }
     return Semantics(
       button: true,
       label: '${DateFormat.yMMMMEEEEd().format(day.date)}, $status',
+      onTap: openDay,
       child: InkWell(
         key: Key('heat-${dayKey(day.date)}'),
-        onTap: () => showModalBottomSheet<void>(
-          context: context,
-          sheetAnimationStyle: EmberMotion.sheetStyle(context),
-          useSafeArea: true,
-          showDragHandle: true,
-          backgroundColor: EmberColors.surfaceHigh,
-          builder: (_) => _DaySheet(days: report.days, habits: habits, initialIndex: index),
-        ),
-        child: Container(
-          margin: const EdgeInsets.all(1.5),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(4),
-            color: empty ? null : _color(day.credit / report.peak),
-            border: index == report.days.length - 1
-                ? Border.all(color: EmberColors.text, width: 1.5)
-                : empty ? Border.all(color: EmberColors.track) : null,
+        onTap: openDay,
+        excludeFromSemantics: true,
+        borderRadius: BorderRadius.circular(6),
+        child: Padding(
+          padding: const EdgeInsets.all(1.5),
+          child: AnimatedContainer(
+            duration: EmberMotion.duration(context, EmberMotion.standard),
+            curve: EmberMotion.curve,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(5),
+              color: empty ? null : _color(day.credit / report.peak),
+              border: latest
+                  ? Border.all(color: EmberColors.text, width: 1.5)
+                  : empty
+                      ? Border.all(color: EmberColors.textMuted.withValues(alpha: .65))
+                      : null,
+            ),
           ),
         ),
       ),
@@ -202,6 +233,23 @@ class _DaySheetState extends State<_DaySheet> {
               ),
             ],
           ),
+          if (entries.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(EmberSpace.lg, 0, EmberSpace.lg, EmberSpace.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(strings.dailyProgress(day.met, day.partial),
+                      style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: EmberSpace.sm),
+                  InsightProgress(
+                    value: day.met / day.goals.length,
+                    partial: day.partial / day.goals.length,
+                    height: 10,
+                  ),
+                ],
+              ),
+            ),
           if (entries.isEmpty)
             Padding(padding: const EdgeInsets.all(24), child: Text(strings.noGoalsOnThisDay))
           else
