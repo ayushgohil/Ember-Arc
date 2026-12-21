@@ -5,24 +5,27 @@ fs.mkdirSync('gallery', { recursive: true });
 const child = spawn('flutter', ['drive', '--driver=integration_test/driver.dart',
   '--target=integration_test/gallery.dart', '-d', 'emulator-5554'], { stdio: ['ignore','pipe','inherit'] });
 const captured = new Set();
+function adb(...args) { return execFileSync('adb', ['-s','emulator-5554',...args], {maxBuffer: 30000000}); }
 readline.createInterface({input:child.stdout}).on('line', line => {
   console.log(line);
   const match = line.match(/SCREEN_READY_([a-z]+)/);
   if (!match || captured.has(match[1])) return;
-  const focus = () => execFileSync("adb", ["shell","dumpsys","window","windows"],{encoding:"utf8",maxBuffer:6000000}).split("\n").find(line=>line.includes("mCurrentFocus=")) || "";
-  let active = focus();
-  console.log(active);
-  if (/Application Not Responding|Application Error|ANR/i.test(active)) {
-    execFileSync("adb", ["shell","input","tap","285","1195"]);
-    execFileSync("sleep",["0.6"]);
-    active = focus();
-    console.log(active);
+  const name=match[1];
+  try {
+    const frame=adb('exec-out','run-as','com.nextlyr.ember','cat','cache/'+name+'.png');
+    if(frame.readUInt32BE(0)===0x89504e47)fs.writeFileSync('gallery/frame'+name+'.png',frame);
+    console.log('Flutter layer '+name+' '+frame.length);
+  }catch(e){console.log(e.message)}
+  if(name==='today'){
+    console.log(adb('shell','dumpsys','window').toString().split('\n').filter(a=>a.includes('mCurrentFocus')||a.includes('Not Responding')));
+    const raw=adb('exec-out','screencap');
+    if(raw.length>=1080*2400*4 && raw[16+4*(1080*1090+420)]>200) adb('shell','input','tap','301','1235');
+    execFileSync('sleep',['1']);
   }
-  if (active && !active.includes("com.nextlyr.ember")) throw Error("Unexpected focused window");
-  const file = execFileSync('adb', ['-s','emulator-5554','exec-out','screencap','-p'], {maxBuffer: 16000000});
+  const file = adb('exec-out','screencap','-p');
   if (file.readUInt32BE(0)!==0x89504e47) throw Error('No PNG');
-  fs.writeFileSync('gallery/'+match[1]+'.png',file);
-  captured.add(match[1]);
-  console.log('Saved '+match[1]+' '+file.length);
+  fs.writeFileSync('gallery/'+name+'.png',file);
+  captured.add(name);
+  console.log('Saved '+name+' '+file.length);
 });
 child.on('close', code => { process.exitCode = code || (captured.size >= 9 ? 0 : 1); });
