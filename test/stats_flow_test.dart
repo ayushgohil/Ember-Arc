@@ -16,18 +16,25 @@ Future<void> settle(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<AppDatabase> startApp(WidgetTester tester, {bool timed = false, bool quantity = false}) async {
+Future<AppDatabase> startApp(
+  WidgetTester tester, {
+  bool timed = false,
+  bool quantity = false,
+  DateTime? createdAt,
+  Future<void> Function(AppDatabase, int)? seed,
+}) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(411, 900);
   addTearDown(tester.view.reset);
 
   final db = AppDatabase.forTesting(NativeDatabase.memory());
-  await tester.runAsync(
+  final id = (await tester.runAsync(
     () => db.insertHabit(
       HabitsCompanion.insert(
         name: 'DSA learning',
         iconKey: 'code',
         colorValue: 0xFFFF6B2C,
+        createdAt: Value(createdAt ?? currentDay()),
         dailyTarget: Value(quantity ? 500 : 1),
         stepSize: Value(quantity ? 250 : 1),
         unitLabel: Value(quantity ? 'ml' : ''),
@@ -36,7 +43,8 @@ Future<AppDatabase> startApp(WidgetTester tester, {bool timed = false, bool quan
         ),
       ),
     ),
-  );
+  ))!;
+  if (seed != null) await tester.runAsync(() => seed(db, id));
   await tester.pumpWidget(
     ProviderScope(
       overrides: [databaseProvider.overrideWithValue(db)],
@@ -79,11 +87,102 @@ void main() {
     await shutDown(tester, db);
   });
 
+  testWidgets('month review inspects historical goals and notes without logging',
+      timeout: const Timeout(Duration(seconds: 45)), (tester) async {
+    final today = currentDay();
+    final oldDay = DateTime(today.year, today.month - 1, 12);
+    final key = dayKey(oldDay);
+    final db = await startApp(
+      tester,
+      quantity: true,
+      createdAt: DateTime(oldDay.year, oldDay.month),
+      seed: (db, id) async {
+        await db.setCompletion(habitId: id, day: key, amount: 250);
+        await db.setDayNote(day: key, note: 'A steady start');
+        await db.update(db.habits).write(const HabitsCompanion(dailyTarget: Value(750)));
+        await db.recordGoalFrom(id, dayKey(DateTime(today.year, today.month)));
+      },
+    );
+    final habit = (await tester.runAsync(() => db.select(db.habits).getSingle()))!;
+    await openStats(tester);
+    final previous = find.byKey(const Key('calendar-prev'));
+    await tester.ensureVisible(previous);
+    await tester.pumpAndSettle();
+    await tester.tap(previous);
+    await tester.pumpAndSettle();
+    expect(tester.widget<IconButton>(previous).onPressed, isNull);
+    expect(find.text('1 partial'), findsOneWidget);
+
+    // Long press is always read-only, even in quick-log mode.
+    final cell = find.byKey(Key('day-$key'));
+    await tester.ensureVisible(cell);
+    await tester.pumpAndSettle();
+    await tester.longPress(cell);
+    await settle(tester);
+    expect(tester.widget<Text>(find.byKey(const Key('calendar-detail-amount'))).data, '250 ml');
+    expect(tester.widget<Text>(find.byKey(const Key('calendar-detail-target'))).data, '500 ml');
+    expect(tester.widget<Text>(find.byKey(const Key('calendar-detail-status'))).data, 'Partial');
+    expect(find.text('A steady start'), findsOneWidget);
+    expect(await tester.runAsync(() => db.loggedAmount(habit.id, key)), 250);
+
+    await tester.tap(find.byKey(const Key('calendar-detail-next')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(find.byKey(const Key('calendar-detail-status'))).data, 'Missed');
+    expect(find.text('A steady start'), findsNothing);
+    expect(await tester.runAsync(() => db.loggedAmount(habit.id, dayKey(addDays(oldDay, 1)))), 0);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    // Review mode makes a normal tap non-mutating.
+    final review = find.byKey(const Key('calendar-review-mode'));
+    await tester.ensureVisible(review);
+    await tester.pumpAndSettle();
+    await tester.tap(review);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(cell);
+    await tester.pumpAndSettle();
+    await tester.tap(cell);
+    await settle(tester);
+    expect(find.byKey(const Key('calendar-detail-date')), findsOneWidget);
+    expect(await tester.runAsync(() => db.loggedAmount(habit.id, key)), 250);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    final latest = find.byKey(const Key('calendar-latest'));
+    await tester.ensureVisible(latest);
+    await tester.pumpAndSettle();
+    await tester.tap(latest);
+    await tester.pumpAndSettle();
+    expect(find.byKey(Key('day-$key')), findsNothing);
+    expect(tester.widget<IconButton>(find.byKey(const Key('calendar-next'))).onPressed, isNull);
+    final todayCell = find.byKey(Key('day-${dayKey(today)}'));
+    await tester.ensureVisible(todayCell);
+    await tester.pumpAndSettle();
+    await tester.tap(todayCell);
+    await settle(tester);
+    expect(tester.widget<Text>(find.byKey(const Key('calendar-detail-target'))).data, '750 ml');
+    expect(tester.widget<IconButton>(find.byKey(const Key('calendar-detail-next'))).onPressed, isNull);
+    expect(await tester.runAsync(() => db.loggedAmount(habit.id, dayKey(today))), 0);
+    await shutDown(tester, db);
+  });
+
   testWidgets('open stats, log today on the calendar, undo it, switch charts', (
     tester,
   ) async {
     final db = await startApp(tester);
+    final habit = (await tester.runAsync(() => db.select(db.habits).getSingle()))!;
     await openStats(tester);
+    final scrollable = find.byType(Scrollable).first;
+
+    Future<void> verifyStreak(int amount, String streak, String count) async {
+      expect(await tester.runAsync(() => db.loggedAmount(habit.id, currentDayKey())), amount);
+      // ensureVisible on a calendar cell may move the stats tiles outside
+      // the ListView's cached extent. Return to the top to assert the UI.
+      tester.state<ScrollableState>(scrollable).position.jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(find.text(streak), findsWidgets);
+      expect(find.text(count), findsOneWidget);
+    }
 
     expect(find.text('Current streak'), findsOneWidget);
     expect(find.text('Best streak'), findsOneWidget);
@@ -97,14 +196,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(todayCell);
     await settle(tester);
-    expect(find.text('1 day'), findsWidgets);
-    expect(find.text('1 done'), findsOneWidget);
+    await verifyStreak(1, '1 day', '1 done');
 
     // Tap again to undo.
+    await tester.ensureVisible(todayCell);
+    await tester.pumpAndSettle();
     await tester.tap(todayCell);
     await settle(tester);
-    expect(find.text('0 days'), findsWidgets);
-    expect(find.text('0 done'), findsOneWidget);
+    await verifyStreak(0, '0 days', '0 done');
 
     // Switch the chart range.
     await tester.ensureVisible(find.text('Year'));
