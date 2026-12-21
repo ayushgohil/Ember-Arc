@@ -1,4 +1,5 @@
 import '../../l10n/strings.dart';
+import '../../core/journal.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Both dialogs own their TextEditingController in their State.
@@ -16,7 +17,7 @@ Future<String?> showNoteDialog(
   required String title,
   String initialText = '',
   String hintText = '',
-  int maxLength = 1000,
+  int maxLength = journalDefaultNoteLimit,
 }) {
   return showDialog<String>(
     context: context,
@@ -24,7 +25,7 @@ Future<String?> showNoteDialog(
       title: title,
       initialText: initialText,
       hintText: hintText,
-      maxLength: maxLength,
+      maxLength: journalNoteLimit(initialText, minimum: maxLength),
     ),
   );
 }

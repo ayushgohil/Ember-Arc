@@ -353,6 +353,9 @@ class HabitActions {
       _db.getDayNote(day: dayKey(day));
   Future<void> saveNote(DateTime day, String note) =>
       _db.setDayNote(day: dayKey(day), note: note);
+
+  Future<bool> saveNoteIfUnchanged(DateTime day, String expected, String note) =>
+      _db.setDayNoteIfUnchanged(day: dayKey(day), expected: expected, note: note);
   Future<void> setNotePinned(String day, bool pinned) => _db.setNotePinned(day: day, pinned: pinned);
   Future<int> add({
     required String name, required String iconKey, required int colorValue,

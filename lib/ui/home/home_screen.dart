@@ -201,7 +201,7 @@ class HomeScreen extends ConsumerWidget {
                 onReview: () => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => ReviewScreen(initialDay: selectedDay),
                 )),
-                onNotes: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen())),
+                onNotes: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => NotesScreen(initialDay: selectedDay))),
               ),
             ),
             if (activeVacation != null && selectedDay == currentDay())
@@ -580,7 +580,7 @@ class _Header extends StatelessWidget {
         ),
         IconButton(
           key: const Key('notes-button'),
-          tooltip: strings.allNotes,
+          tooltip: strings.journalTitle,
           onPressed: onNotes,
           icon: Icon(Icons.sticky_note_2_outlined, color: EmberColors.textMuted),
         ),

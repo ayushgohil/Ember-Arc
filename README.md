@@ -89,6 +89,7 @@ Choose English, हिन्दी (Hindi) or ગુજરાતી (Gujarati) u
 - Customizable home dashboard: signature ring grid, compact checklist or detailed progress cards, with density, pinned habits and optional summary, Up Next and completed sections
 - Habit templates, a searchable habit library with category filters, sorting, progress summaries, history and quick management actions, and an Up Next list
 - Daily and weekly reviews with calendar navigation, scheduled-goal recaps, closed-period comparisons and private reflections stored as existing day notes
+- Private journal with a searchable month-grouped timeline, calendar, pinned entries, full-screen editor and optional reflection prompts
 
 **Smart reminders and snooze**
 

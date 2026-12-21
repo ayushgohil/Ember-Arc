@@ -20,6 +20,7 @@ import '../common/ember_surface.dart';
 import '../common/loading_state.dart';
 import '../common/text_dialogs.dart';
 import '../stats/habit_stats_screen.dart';
+import '../notes/journal_editor_screen.dart';
 import '../stats/insight_progress.dart';
 
 /// A quiet, read-only recap of saved habit progress. The reflection editor
@@ -196,6 +197,9 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                         date: window.selected,
                         saving: _saving,
                         onEdit: () => _reflect(window.selected),
+                        onOpenJournal: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => JournalEditorScreen(day: window.selected),
+                        )),
                         onRetry: () => ref.invalidate(allNotesProvider),
                       ),
                       const SizedBox(height: EmberSpace.lg),
@@ -561,11 +565,12 @@ class _WeekHabit extends StatelessWidget {
 
 class _ReflectionCard extends StatelessWidget {
   const _ReflectionCard({required this.notes, required this.date, required this.saving,
-    required this.onEdit, required this.onRetry});
+    required this.onEdit, required this.onOpenJournal, required this.onRetry});
   final AsyncValue<List<DayNote>> notes;
   final DateTime date;
   final bool saving;
   final VoidCallback onEdit;
+  final VoidCallback onOpenJournal;
   final VoidCallback onRetry;
 
   @override
@@ -591,11 +596,23 @@ class _ReflectionCard extends StatelessWidget {
                 Text(note?.note ?? strings.reviewReflectionPrompt,
                     key: const Key('review-reflection-text'), maxLines: 6, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: EmberSpace.sm),
-                TextButton.icon(
-                  key: const Key('review-edit-reflection'),
-                  onPressed: saving ? null : onEdit,
-                  icon: const Icon(Icons.edit_note_rounded),
-                  label: Text(note == null ? strings.reviewAddReflection : strings.reviewEditReflection),
+                Wrap(
+                  spacing: EmberSpace.sm,
+                  runSpacing: EmberSpace.xs,
+                  children: [
+                    TextButton.icon(
+                      key: const Key('review-edit-reflection'),
+                      onPressed: saving ? null : onEdit,
+                      icon: const Icon(Icons.edit_note_rounded),
+                      label: Text(note == null ? strings.reviewAddReflection : strings.reviewEditReflection),
+                    ),
+                    TextButton.icon(
+                      key: const Key('review-open-journal'),
+                      onPressed: saving ? null : onOpenJournal,
+                      icon: const Icon(Icons.menu_book_rounded),
+                      label: Text(strings.journalOpen),
+                    ),
+                  ],
                 ),
               ],
             );

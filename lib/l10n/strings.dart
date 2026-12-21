@@ -1307,6 +1307,42 @@ enum AppLanguage {
       );
   String get remove => _pick('Remove', 'हटाएँ', 'દૂર કરો');
 
+  // Journal
+  String get journalTitle => _pick('Journal', 'डायरी', 'ડાયરી');
+  String get journalTimeline => _pick('Timeline', 'समयरेखा', 'સમયરેખા');
+  String get journalCalendar => _pick('Calendar', 'कैलेंडर', 'કૅલેન્ડર');
+  String get journalWriteToday => _pick('Write today', 'आज लिखें', 'આજે લખો');
+  String get journalChooseDate => _pick('Choose a date', 'तारीख़ चुनें', 'તારીખ પસંદ કરો');
+  String get journalPinned => _pick('Pinned', 'पिन किए गए', 'પિન કરેલી');
+  String get journalPinnedOnly => _pick('Pinned only', 'सिर्फ़ पिन किए गए', 'માત્ર પિન કરેલી');
+  String get journalClearSearch => _pick('Clear search', 'खोज हटाएँ', 'શોધ સાફ કરો');
+  String journalEntryCount(int count) => _pick('$count ${count == 1 ? 'entry' : 'entries'}', '$count प्रविष्टियाँ', '$count નોંધો');
+  String journalThisMonth(int count) => _pick('$count this month', 'इस महीने $count', 'આ મહિને $count');
+  String get journalEmpty => _pick('Start with a small reflection whenever you feel ready.', 'जब आप तैयार हों, एक छोटा विचार लिखकर शुरू करें।', 'જ્યારે તૈયાર હો ત્યારે નાનકડા ચિંતનથી શરૂઆત કરો.');
+  String get journalNoPinned => _pick('No pinned entries yet.', 'अभी कोई पिन की गई प्रविष्टि नहीं है।', 'હજી કોઈ પિન કરેલી નોંધ નથી.');
+  String get journalHasEntry => _pick('Has journal entry', 'डायरी प्रविष्टि है', 'ડાયરી નોંધ છે');
+  String get journalNoEntry => _pick('No journal entry', 'डायरी प्रविष्टि नहीं है', 'ડાયરી નોંધ નથી');
+  String get journalCalendarHint => _pick('Choose any available day to write or revisit an entry.', 'लिखने या पुरानी प्रविष्टि देखने के लिए उपलब्ध दिन चुनें।', 'લખવા અથવા જૂની નોંધ જોવા ઉપલબ્ધ દિવસ પસંદ કરો.');
+  String get journalLoadFailed => _pick('Could not load your journal.', 'डायरी लोड नहीं हो सकी।', 'ડાયરી લોડ થઈ શકી નહીં.');
+  String get journalEntryTitle => _pick('Journal entry', 'डायरी प्रविष्टि', 'ડાયરી નોંધ');
+  String get journalWriteHint => _pick('Write whatever is on your mind…', 'मन में जो है, लिखें…', 'મનમાં જે છે તે લખો…');
+  String get journalPrompts => _pick('Writing prompts', 'लिखने के संकेत', 'લખવાના સંકેતો');
+  String get journalPromptWin => _pick('What went well today?', 'आज क्या अच्छा रहा?', 'આજે શું સારું થયું?');
+  String get journalPromptGratitude => _pick('What am I grateful for?', 'मैं किसके लिए आभारी हूँ?', 'હું શેના માટે આભારી છું?');
+  String get journalPromptLearn => _pick('What did I learn?', 'मैंने क्या सीखा?', 'હું શું શીખ્યો?');
+  String get journalPromptTomorrow => _pick('One small step for tomorrow?', 'कल के लिए एक छोटा कदम?', 'આવતીકાલ માટે એક નાનું પગલું?');
+  String journalWords(int count) => _pick('$count ${count == 1 ? 'word' : 'words'}', '$count शब्द', '$count શબ્દો');
+  String get journalLimitReached => _pick('This entry has reached its writing limit.', 'यह प्रविष्टि लिखने की सीमा तक पहुँच गई है।', 'આ નોંધ લખવાની મર્યાદાએ પહોંચી છે.');
+  String get journalUnsaved => _pick('Discard unsaved writing?', 'बिना सहेजा लेखन छोड़ दें?', 'ન સાચવેલું લખાણ છોડી દો?');
+  String get journalUnsavedHint => _pick('Your previously saved entry will not change.', 'पहले सहेजी गई प्रविष्टि नहीं बदलेगी।', 'અગાઉ સાચવેલી નોંધ બદલાશે નહીં.');
+  String get journalKeepWriting => _pick('Keep writing', 'लिखते रहें', 'લખવાનું ચાલુ રાખો');
+  String get journalDelete => _pick('Delete this entry?', 'यह प्रविष्टि मिटाएँ?', 'આ નોંધ કાઢી નાખવી છે?');
+  String get journalDeleteHint => _pick('Only this journal entry will be removed. Habit logs are unchanged.', 'केवल यह डायरी प्रविष्टि मिटेगी। आदत रिकॉर्ड नहीं बदलेंगे।', 'માત્ર આ ડાયરી નોંધ કાઢી નખાશે. આદત નોંધો બદલાશે નહીં.');
+  String get journalChanged => _pick('Entry changed elsewhere', 'प्रविष्टि कहीं और बदल गई', 'નોંધ બીજે બદલાઈ છે');
+  String get journalChangedHint => _pick('The saved entry has changed. Reload it to avoid overwriting your writing, or keep your draft open.', 'सहेजी गई प्रविष्टि बदल गई है। उसे फिर लोड करें ताकि लेखन न मिटे, या अपना मसौदा खुला रखें।', 'સાચવેલી નોંધ બદલાઈ છે. લખાણ ન ભૂંસાય તે માટે ફરી લોડ કરો અથવા ડ્રાફ્ટ ખુલ્લો રાખો.');
+  String get journalReload => _pick('Reload entry', 'प्रविष्टि फिर लोड करें', 'નોંધ ફરી લોડ કરો');
+  String get journalOpen => _pick('Open in journal', 'डायरी में खोलें', 'ડાયરીમાં ખોલો');
+
   // Notes
   String get searchNotes => _pick('Search notes', 'नोट खोजें', 'નોંધો શોધો');
   String get emptyNotes => _pick(
