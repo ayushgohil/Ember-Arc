@@ -15,6 +15,8 @@ import '../common/ember_surface.dart';
 import '../../theme/ember_design.dart';
 import '../common/ember_motion.dart';
 import '../common/loading_state.dart';
+import 'bar_chart.dart';
+import 'insight_progress.dart';
 
 typedef SelectAnalyticsScope = void Function({int? habitId, String? category});
 
@@ -212,7 +214,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> with AutomaticKee
               const SizedBox(height: EmberSpace.md),
               _AnalyticsPanel(child: _PersonalCard(report.summary())),
               const SizedBox(height: EmberSpace.md),
-              _AnalyticsPanel(child: _WeekdaysCard(report)),
+              _AnalyticsPanel(child: _WeekdaysCard(report, key: ValueKey((widget.habitId, widget.category)))),
               const SizedBox(height: EmberSpace.md),
               _AnalyticsPanel(child: _MonthsCard(report)),
               if (widget.habitId == null) ...[
@@ -263,18 +265,20 @@ class _ScoreCard extends StatelessWidget {
         Text(totals.total == 0 ? strings.analysisNoPeriods : strings.analysisCompleted(totals.completed, totals.total)),
         if (totals.rate != null) ...[
           const SizedBox(height: 10),
-          LinearProgressIndicator(
-            value: totals.rate, color: EmberColors.ember, backgroundColor: EmberColors.track,
-            semanticsLabel: strings.analysisConsistency,
+          InsightProgress(
+            value: totals.rate!,
+            partial: totals.partial / totals.total,
+            height: 12,
+            semanticLabel: strings.analysisConsistency,
           ),
           const SizedBox(height: 10),
           Wrap(
             spacing: 14,
             runSpacing: 8,
             children: [
-              Text('${totals.completed} · ${strings.analysisMet}'),
-              Text('${totals.partial} · ${strings.analysisPartial}'),
-              Text('${totals.missed} · ${strings.analysisMissed}'),
+              _OutcomeLegend(totals.completed, strings.analysisMet, EmberColors.roles.primary),
+              _OutcomeLegend(totals.partial, strings.analysisPartial, InsightProgress.partialColor(EmberColors.roles.primary)),
+              _OutcomeLegend(totals.missed, strings.analysisMissed, EmberColors.track),
             ],
           ),
         ],
@@ -284,6 +288,31 @@ class _ScoreCard extends StatelessWidget {
       ],
     );
   }
+}
+
+class _OutcomeLegend extends StatelessWidget {
+  const _OutcomeLegend(this.count, this.label, this.color);
+  final int count;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(3),
+          border: Border.all(color: EmberColors.textMuted.withValues(alpha: .45)),
+        ),
+      ),
+      const SizedBox(width: EmberSpace.xs),
+      Flexible(child: Text('$count · $label')),
+    ],
+  );
 }
 
 class _TrendCard extends StatelessWidget {
@@ -347,9 +376,10 @@ class _PersonalCard extends StatelessWidget {
 }
 
 class _RateRow extends StatelessWidget {
-  const _RateRow(this.label, this.totals);
+  const _RateRow(this.label, this.totals, {this.showOutcomes = false});
   final String label;
   final AnalyticsTotals totals;
+  final bool showOutcomes;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -366,8 +396,11 @@ class _RateRow extends StatelessWidget {
         ),
         if (totals.rate != null) ...[
           const SizedBox(height: 4),
-          LinearProgressIndicator(value: totals.rate, color: EmberColors.ember,
-              backgroundColor: EmberColors.track, semanticsLabel: label),
+          InsightProgress(
+            value: totals.rate!,
+            partial: showOutcomes ? totals.partial / totals.total : 0,
+            semanticLabel: label,
+          ),
           Text(strings.analysisCompleted(totals.completed, totals.total), style: Theme.of(context).textTheme.bodySmall),
         ],
       ],
@@ -376,10 +409,17 @@ class _RateRow extends StatelessWidget {
 }
 
 class _WeekdaysCard extends StatelessWidget {
-  const _WeekdaysCard(this.report);
+  const _WeekdaysCard(this.report, {super.key});
   final AnalyticsReport report;
 
   String _day(int weekday) => DateFormat.EEEE().format(DateTime(2024, 1, weekday));
+
+  String _detail(int weekday, AnalyticsTotals totals) {
+    final detail = totals.total == 0
+        ? strings.analysisNoPeriods
+        : '${_percent(totals)} · ${strings.analysisCompleted(totals.completed, totals.total)}';
+    return '${_day(weekday)} · $detail';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -393,7 +433,25 @@ class _WeekdaysCard extends StatelessWidget {
         const SizedBox(height: 6),
         Text(best.isEmpty ? strings.analysisNoBestDay : strings.analysisBestDays(best.map(_day).join(', '))),
         const SizedBox(height: 8),
-        for (var i = 0; i < weekdays.length; i++) _RateRow(_day(i + 1), weekdays[i]),
+        if (weekdays.any((day) => day.total > 0))
+          EmberBarChart(
+            key: const Key('analytics-weekday-chart'),
+            values: [for (final day in weekdays) day.rate ?? 0],
+            labels: [for (var i = 1; i <= weekdays.length; i++) DateFormat.E().format(DateTime(2024, 1, i))],
+            available: [for (final day in weekdays) day.total > 0],
+            maxValue: 1,
+            color: EmberColors.ember,
+            axisTop: '100%',
+            axisMid: '50%',
+            valueTexts: [for (final day in weekdays) _percent(day)],
+            tooltips: [
+              for (var i = 0; i < weekdays.length; i++)
+                _detail(i + 1, weekdays[i]),
+            ],
+            seriesId: (report.range.start, report.range.end),
+            emptyLabel: strings.chartInteractionHint,
+            highlightLast: false,
+          ),
         Text(strings.analysisWeekdayHint, style: text.bodySmall?.copyWith(color: EmberColors.textMuted)),
       ],
     );
@@ -416,7 +474,7 @@ class _MonthsCard extends StatelessWidget {
         const SizedBox(height: 8),
         if (months.isEmpty) Text(strings.analysisNoPeriods),
         for (final month in months.entries) ...[
-          _RateRow(DateFormat.yMMM().format(month.key), month.value),
+          _RateRow(DateFormat.yMMM().format(month.key), month.value, showOutcomes: true),
           Text(strings.analysisMonthCounts(month.value.completed, month.value.partial, month.value.missed),
               style: text.bodySmall?.copyWith(color: EmberColors.textMuted)),
           const SizedBox(height: 8),

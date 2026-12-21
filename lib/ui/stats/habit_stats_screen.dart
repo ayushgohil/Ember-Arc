@@ -18,6 +18,7 @@ import '../common/text_dialogs.dart';
 import '../common/ember_navigation.dart';
 import 'bar_chart.dart';
 import 'insights_screen.dart';
+import 'insight_progress.dart';
 
 enum _Range { week, month, year }
 
@@ -146,7 +147,7 @@ class _StatsGrid extends StatelessWidget {
         crossAxisCount: MediaQuery.textScalerOf(context).scale(14) > 21 ? 1 : 2,
         mainAxisSpacing: EmberSpace.md,
         crossAxisSpacing: EmberSpace.md,
-        mainAxisExtent: 84 * (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 2.5),
+        mainAxisExtent: 96 * (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 2.5),
       ),
       children: [
         for (final t in tiles)
@@ -166,6 +167,22 @@ class _StatsGrid extends StatelessWidget {
                         alignment: Alignment.centerLeft,
                         child: Text(t.$2, style: Theme.of(context).textTheme.titleLarge),
                       ),
+                      if (t.$3 == Icons.pie_chart_rounded ||
+                          (t.$3 == Icons.local_fire_department_rounded &&
+                              stats.bestStreak.length > 0 &&
+                              stats.currentStreak.unit == stats.bestStreak.unit)) ...[
+                        const SizedBox(height: EmberSpace.xs),
+                        InsightProgress(
+                          value: t.$3 == Icons.pie_chart_rounded
+                              ? stats.completionRate
+                              : stats.currentStreak.length / stats.bestStreak.length,
+                          color: color,
+                          height: 4,
+                          semanticLabel: t.$3 == Icons.pie_chart_rounded
+                              ? strings.completion
+                              : strings.streakBestComparison,
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -452,11 +469,8 @@ class _ChartCard extends StatelessWidget {
             valueTexts: figures,
             tooltips: tooltips,
             highlightLast: range != _Range.month,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            strings.chartInteractionHint,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: EmberColors.textMuted),
+            seriesId: (history.habit.id, today),
+            emptyLabel: strings.chartInteractionHint,
           ),
         ],
       ),

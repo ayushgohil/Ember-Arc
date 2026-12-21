@@ -1296,6 +1296,12 @@ enum AppLanguage {
         '$start – $end · विवरण के लिए दिन पर टैप करें',
         '$start – $end · વિગત માટે દિવસ પર ટૅપ કરો',
       );
+  String get heatmapNoProgress => _pick('No progress', 'कोई प्रगति नहीं', 'કોઈ પ્રગતિ નથી');
+  String get heatmapScaleHint => _pick(
+        'Colour intensity shows relative activity in this view.',
+        'रंग की गहराई इस दृश्य में सापेक्ष गतिविधि दिखाती है।',
+        'રંગની ગાઢતા આ દૃશ્યમાં સાપેક્ષ પ્રવૃત્તિ બતાવે છે.',
+      );
   String get noGoal => _pick('No goal', 'कोई लक्ष्य नहीं', 'લક્ષ્ય નથી');
   String get less => _pick('Less', 'कम', 'ઓછું');
   String get more => _pick('More', 'ज़्यादा', 'વધુ');
@@ -1312,6 +1318,11 @@ enum AppLanguage {
   String get stats => _pick('Stats', 'आँकड़े', 'આંકડા');
   String get habitInsights => _pick('Habit insights', 'आदत का विश्लेषण', 'આદતનું વિશ્લેષણ');
   String get currentStreak => _pick('Current streak', 'मौजूदा सिलसिला', 'હાલનો સળંગ ક્રમ');
+  String get streakBestComparison => _pick(
+        'Current streak compared with your best',
+        'सबसे लंबे सिलसिले की तुलना में मौजूदा सिलसिला',
+        'સૌથી લાંબા ક્રમની સરખામણીમાં હાલનો ક્રમ',
+      );
   String get bestStreak => _pick('Best streak', 'सबसे लंबा सिलसिला', 'સૌથી લાંબો ક્રમ');
   String get totalDone => _pick('Total done', 'कुल बार पूरा', 'કુલ વાર પૂરું');
   String doneCount(int count) => _pick('$count done', '$count पूरे', '$count પૂરાં');

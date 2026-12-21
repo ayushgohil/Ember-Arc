@@ -15,6 +15,7 @@ import '../../theme/ember_design.dart';
 import '../common/ember_motion.dart';
 import 'activity_heatmap.dart';
 import 'analytics_view.dart';
+import 'insight_progress.dart';
 
 class InsightsScreen extends ConsumerStatefulWidget {
   const InsightsScreen({super.key, required this.through, this.habitId, this.category});
@@ -272,7 +273,29 @@ class _WeekComparison extends StatelessWidget {
         const SizedBox(height: 10),
         row(strings.weekComparison, dates, heading: true),
         Divider(color: EmberColors.track, height: 8),
-        row(strings.goalsMet, (w) => '${w.met}'),
+        row(strings.goalsMet, (w) {
+          final total = w.days.fold<int>(0, (sum, day) => sum + day.goals.length);
+          return '${w.met} / $total';
+        }),
+        Row(
+          children: [
+            const Spacer(flex: 4),
+            for (final week in [current, previous])
+              Expanded(
+                flex: 3,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: EmberSpace.sm),
+                  child: week.hasGoals
+                      ? InsightProgress(
+                          value: week.met / week.days.fold<int>(0, (sum, day) => sum + day.goals.length),
+                          color: week == current ? EmberColors.ember : EmberColors.textMuted,
+                          height: 6,
+                        )
+                      : const SizedBox(height: 6),
+                ),
+              ),
+          ],
+        ),
         if (single?.limitMode != true) row(strings.partialGoals, (w) => '${w.partial}'),
         row(strings.daysWithProgress, (w) => '${w.activeDays}'),
         if (single != null)
