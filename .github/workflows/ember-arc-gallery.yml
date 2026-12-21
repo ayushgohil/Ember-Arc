@@ -54,6 +54,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: |
+            adb shell settings put global hide_error_dialogs 1
             adb shell wm size 1080x2400
             adb shell wm density 400
             adb shell settings put global sysui_demo_allowed 1

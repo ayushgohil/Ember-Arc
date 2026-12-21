@@ -75,7 +75,7 @@ void main() {
     await prefs.setBool('welcome_completed', true);
     await prefs.setString('recovery_prompt_dismissed_day', currentDayKey());
     await prefs.setString(dashboardPreferencesKey,
-        const DashboardPreferences(upNextOverride: false, density: DashboardDensity.compact).encode());
+        const DashboardPreferences(upNextOverride: false, density: DashboardDensity.comfortable).encode());
     await seed();
     await app.main();
     Future<void> settle() async {
